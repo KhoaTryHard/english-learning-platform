@@ -5,6 +5,7 @@ import { listAdmin, readAdmin, recordId, recordTitle, writeAdmin } from './api';
 import type { AdminKind, AdminRecord, Draft } from './api';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
+import { InlineReveal } from '../../shared/ui/Motion';
 
 const labels: Record<AdminKind, string> = {
   users: 'Người dùng',
@@ -128,9 +129,11 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
       </div>
       {!!parents.error && <ErrorState error={parents.error} retry={parents.retry} />}
       {success && (
-        <p className="notice success" role="status">
-          {success}
-        </p>
+        <InlineReveal revealKey={success}>
+          <p className="notice success" role="status">
+            {success}
+          </p>
+        </InlineReveal>
       )}
       {open && (
         <AdminEditor
@@ -154,9 +157,14 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
       ) : !list.data?.length ? (
         <Empty title={applied ? 'Không có kết quả phù hợp.' : 'Chưa có dữ liệu.'} />
       ) : (
-        <div className="panel admin-table-wrap">
+        <div
+          className="panel admin-table-wrap"
+          role="region"
+          aria-labelledby="admin-record-list"
+          tabIndex={0}
+        >
           <table className="admin-table">
-            <caption>
+            <caption id="admin-record-list">
               {labels[kind]} · {list.data.length} bản ghi
             </caption>
             <thead>
@@ -407,162 +415,168 @@ function EditorForm({
     }
   }
   return (
-    <section className="panel admin-editor" aria-label="Chỉnh sửa bản ghi">
-      <div className="between">
-        <h2 tabIndex={-1} ref={titleRef}>
-          {id ? 'Chi tiết và chỉnh sửa' : 'Tạo bản nháp mới'}
-        </h2>
-        <button className="text-button" disabled={busy} onClick={onClose}>
-          Đóng chỉnh sửa
-        </button>
-      </div>
-      {readonlyAdmin ? (
-        <p className="notice">Tài khoản Admin chỉ đọc tại đây.</p>
-      ) : (
-        <p className="muted">
-          {id
-            ? 'Cấp cha và định danh được giữ nguyên.'
-            : 'Bản ghi mới chưa xuất bản. Hoàn thiện nội dung trước khi bật hiển thị.'}
-        </p>
-      )}
-      {row && (
-        <p className="admin-id">
-          ID: {recordId(row)}
-          {'courseId' in row && ` · Course: ${row.courseId}`}
-          {'moduleId' in row && ` · Module: ${row.moduleId}`}
-          {'lessonId' in row && ` · Lesson: ${row.lessonId}`}
-        </p>
-      )}
-      <FormError error={error} />
-      {!!parents.error && <ErrorState error={parents.error} retry={parents.retry} />}
-      <form onSubmit={(e) => void submit(e)} aria-busy={busy}>
-        <fieldset disabled={busy || !!readonlyAdmin} className="admin-form-grid">
-          {needsParent && (
-            <label>
-              {kind === 'modules' ? 'Khóa học' : kind === 'lessons' ? 'Module' : 'Bài học'}
-              <select
-                required
-                value={
-                  draft[
-                    kind === 'modules' ? 'courseId' : kind === 'lessons' ? 'moduleId' : 'lessonId'
-                  ]
-                }
-                onChange={(e) =>
-                  set(
-                    kind === 'modules' ? 'courseId' : kind === 'lessons' ? 'moduleId' : 'lessonId',
-                    e.target.value,
-                  )
-                }
-                disabled={parents.loading || !!parents.error}
-              >
-                <option value="">Chọn cấp cha</option>
-                {parents.data?.map((p) => (
-                  <option key={recordId(p)} value={recordId(p)}>
-                    {recordTitle(p)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {kind === 'users' && (
-            <>
-              <label>
-                Email
-                <input value={row && 'email' in row ? row.email : ''} readOnly />
-              </label>
-              {text('fullName', 'Họ tên', 100, false)}
-              <label>
-                Trạng thái tài khoản
-                <select value={draft.status} onChange={(e) => set('status', e.target.value)}>
-                  <option value="ACTIVE">Hoạt động</option>
-                  <option value="BLOCKED">Đã chặn</option>
-                </select>
-              </label>
-            </>
-          )}
-          {kind === 'courses' && text('name', 'Tên khóa học', 200)}
-          {['modules', 'lessons', 'learning-contents'].includes(kind) &&
-            text('title', 'Tiêu đề', 200)}
-          {['modules', 'lessons'].includes(kind) && (
-            <label>
-              Thứ tự
-              <input
-                type="number"
-                min={1}
-                step={1}
-                required
-                value={draft.orderNo}
-                onChange={(e) => set('orderNo', e.target.value)}
-              />
-            </label>
-          )}
-          {kind === 'lessons' && text('content', 'Nội dung bài học', 20000, true, true)}
-          {kind === 'vocabulary' && (
-            <>
-              {text('word', 'Từ vựng', 128)}
-              {text('meaning', 'Nghĩa', 500)}
-              {text('phonetic', 'Phiên âm', 128, false)}
-              {text('example', 'Ví dụ', 1000, false, true)}
-            </>
-          )}
-          {kind === 'learning-contents' && (
-            <>
-              <label>
-                Loại học liệu
-                <select
-                  value={draft.type}
-                  disabled={!!id}
-                  onChange={(e) => set('type', e.target.value)}
-                >
-                  <option value="GRAMMAR">Grammar</option>
-                  <option value="LISTENING">Listening</option>
-                  <option value="READING">Reading</option>
-                </select>
-              </label>
-              {draft.type === 'LISTENING' ? (
-                <label>
-                  URL nghe HTTPS
-                  <input
-                    type="url"
-                    required
-                    pattern="https://.*"
-                    maxLength={2048}
-                    value={draft.resourceUrl}
-                    onChange={(e) => set('resourceUrl', e.target.value)}
-                  />
-                </label>
-              ) : (
-                text('text', 'Nội dung học liệu', 20000, true, true)
-              )}
-            </>
-          )}
-          {id && kind !== 'users' && (
-            <label className="admin-checkbox">
-              <input
-                type="checkbox"
-                checked={draft.published === 'true'}
-                onChange={(e) => set('published', String(e.target.checked))}
-              />
-              Xuất bản
-            </label>
-          )}
-        </fieldset>
-        {kind === 'lessons' && (
-          <p className="notice">
-            Xuất bản bài học cần Exercise cuối bài sẵn sàng. Nếu kiểm tra không đạt hoặc dịch vụ
-            gián đoạn, thay đổi chưa được xác nhận.
+    <InlineReveal revealKey={`${kind}-${id || 'new'}`}>
+      <section className="panel admin-editor" aria-label="Chỉnh sửa bản ghi">
+        <div className="between">
+          <h2 tabIndex={-1} ref={titleRef}>
+            {id ? 'Chi tiết và chỉnh sửa' : 'Tạo bản nháp mới'}
+          </h2>
+          <button className="text-button" disabled={busy} onClick={onClose}>
+            Đóng chỉnh sửa
+          </button>
+        </div>
+        {readonlyAdmin ? (
+          <p className="notice">Tài khoản Admin chỉ đọc tại đây.</p>
+        ) : (
+          <p className="muted">
+            {id
+              ? 'Cấp cha và định danh được giữ nguyên.'
+              : 'Bản ghi mới chưa xuất bản. Hoàn thiện nội dung trước khi bật hiển thị.'}
           </p>
         )}
-        {!readonlyAdmin && (
-          <button
-            className="button"
-            type="submit"
-            disabled={busy || (needsParent && (parents.loading || !!parents.error))}
-          >
-            {busy ? 'Đang lưu…' : 'Lưu thay đổi'}
-          </button>
+        {row && (
+          <p className="admin-id">
+            ID: {recordId(row)}
+            {'courseId' in row && ` · Course: ${row.courseId}`}
+            {'moduleId' in row && ` · Module: ${row.moduleId}`}
+            {'lessonId' in row && ` · Lesson: ${row.lessonId}`}
+          </p>
         )}
-      </form>
-    </section>
+        <FormError error={error} />
+        {!!parents.error && <ErrorState error={parents.error} retry={parents.retry} />}
+        <form onSubmit={(e) => void submit(e)} aria-busy={busy}>
+          <fieldset disabled={busy || !!readonlyAdmin} className="admin-form-grid">
+            {needsParent && (
+              <label>
+                {kind === 'modules' ? 'Khóa học' : kind === 'lessons' ? 'Module' : 'Bài học'}
+                <select
+                  required
+                  value={
+                    draft[
+                      kind === 'modules' ? 'courseId' : kind === 'lessons' ? 'moduleId' : 'lessonId'
+                    ]
+                  }
+                  onChange={(e) =>
+                    set(
+                      kind === 'modules'
+                        ? 'courseId'
+                        : kind === 'lessons'
+                          ? 'moduleId'
+                          : 'lessonId',
+                      e.target.value,
+                    )
+                  }
+                  disabled={parents.loading || !!parents.error}
+                >
+                  <option value="">Chọn cấp cha</option>
+                  {parents.data?.map((p) => (
+                    <option key={recordId(p)} value={recordId(p)}>
+                      {recordTitle(p)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {kind === 'users' && (
+              <>
+                <label>
+                  Email
+                  <input value={row && 'email' in row ? row.email : ''} readOnly />
+                </label>
+                {text('fullName', 'Họ tên', 100, false)}
+                <label>
+                  Trạng thái tài khoản
+                  <select value={draft.status} onChange={(e) => set('status', e.target.value)}>
+                    <option value="ACTIVE">Hoạt động</option>
+                    <option value="BLOCKED">Đã chặn</option>
+                  </select>
+                </label>
+              </>
+            )}
+            {kind === 'courses' && text('name', 'Tên khóa học', 200)}
+            {['modules', 'lessons', 'learning-contents'].includes(kind) &&
+              text('title', 'Tiêu đề', 200)}
+            {['modules', 'lessons'].includes(kind) && (
+              <label>
+                Thứ tự
+                <input
+                  type="number"
+                  min={1}
+                  step={1}
+                  required
+                  value={draft.orderNo}
+                  onChange={(e) => set('orderNo', e.target.value)}
+                />
+              </label>
+            )}
+            {kind === 'lessons' && text('content', 'Nội dung bài học', 20000, true, true)}
+            {kind === 'vocabulary' && (
+              <>
+                {text('word', 'Từ vựng', 128)}
+                {text('meaning', 'Nghĩa', 500)}
+                {text('phonetic', 'Phiên âm', 128, false)}
+                {text('example', 'Ví dụ', 1000, false, true)}
+              </>
+            )}
+            {kind === 'learning-contents' && (
+              <>
+                <label>
+                  Loại học liệu
+                  <select
+                    value={draft.type}
+                    disabled={!!id}
+                    onChange={(e) => set('type', e.target.value)}
+                  >
+                    <option value="GRAMMAR">Grammar</option>
+                    <option value="LISTENING">Listening</option>
+                    <option value="READING">Reading</option>
+                  </select>
+                </label>
+                {draft.type === 'LISTENING' ? (
+                  <label>
+                    URL nghe HTTPS
+                    <input
+                      type="url"
+                      required
+                      pattern="https://.*"
+                      maxLength={2048}
+                      value={draft.resourceUrl}
+                      onChange={(e) => set('resourceUrl', e.target.value)}
+                    />
+                  </label>
+                ) : (
+                  text('text', 'Nội dung học liệu', 20000, true, true)
+                )}
+              </>
+            )}
+            {id && kind !== 'users' && (
+              <label className="admin-checkbox">
+                <input
+                  type="checkbox"
+                  checked={draft.published === 'true'}
+                  onChange={(e) => set('published', String(e.target.checked))}
+                />
+                Xuất bản
+              </label>
+            )}
+          </fieldset>
+          {kind === 'lessons' && (
+            <p className="notice">
+              Xuất bản bài học cần Exercise cuối bài sẵn sàng. Nếu kiểm tra không đạt hoặc dịch vụ
+              gián đoạn, thay đổi chưa được xác nhận.
+            </p>
+          )}
+          {!readonlyAdmin && (
+            <button
+              className="button"
+              type="submit"
+              disabled={busy || (needsParent && (parents.loading || !!parents.error))}
+            >
+              {busy ? 'Đang lưu…' : 'Lưu thay đổi'}
+            </button>
+          )}
+        </form>
+      </section>
+    </InlineReveal>
   );
 }

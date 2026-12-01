@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { useAuth } from '../auth/AuthProvider';
 import { useLearning } from '../learning-setup/LearningProvider';
 import { api } from '../../shared/api/platform';
 import { FormError, PageHeading } from '../../shared/ui/States';
-import avatar from '../../shared/assets/figma/profile-imgAvatar.svg';
+import { EASE_OUT_QUINT } from '../../shared/ui/Motion';
 
 export function ProfilePage() {
   const { user, setUser } = useAuth();
@@ -39,15 +40,25 @@ export function ProfilePage() {
         Quản lý thông tin cơ bản và thiết lập học hiện tại.
       </PageHeading>
       <div className="profile-grid">
-        <section className="panel stack">
-          <div className="profile-avatar">
-            <img src={avatar} alt="" />
+        <motion.section
+          className="panel stack"
+          initial={{ opacity: 0.92, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0, ease: EASE_OUT_QUINT }}
+        >
+          <div className="profile-avatar" aria-hidden="true">
+            {(user?.fullName || user?.email || 'H').slice(0, 1).toUpperCase()}
           </div>
           <h2>{user?.fullName || 'Học viên'}</h2>
           <p className="muted">{user?.email}</p>
           <span className="badge">Learner</span>
-        </section>
-        <section className="panel stack">
+        </motion.section>
+        <motion.section
+          className="panel stack"
+          initial={{ opacity: 0.92, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.05, ease: EASE_OUT_QUINT }}
+        >
           <h2>Thông tin cơ bản</h2>
           <form onSubmit={save} className="stack">
             <label>
@@ -64,24 +75,37 @@ export function ProfilePage() {
             </div>
             <FormError error={error} />
             {success && (
-              <p role="status" className="notice success">
+              <motion.p
+                role="status"
+                className="notice success"
+                initial={{ opacity: 0.9, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
+              >
                 Đã cập nhật hồ sơ.
-              </p>
+              </motion.p>
             )}
             <button type="submit" disabled={busy} className="button">
               {busy ? 'Đang lưu…' : 'Lưu thay đổi'}
             </button>
           </form>
-        </section>
+        </motion.section>
       </div>
-      <section className="panel stack">
+      <motion.section
+        className="panel stack"
+        initial={{ opacity: 0.92, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, delay: 0.1, ease: EASE_OUT_QUINT }}
+      >
         <h2>Khóa học & trình độ hiện tại</h2>
         <p>{course?.name || 'Chưa chọn khóa học'}</p>
         <Link className="button secondary" to="/setup">
           Cập nhật lựa chọn
         </Link>
-        <p className="muted">Thay đổi Course hoặc Level không xóa Learning History cũ.</p>
-      </section>
+        <p className="muted">
+          Thay đổi khóa học hoặc trình độ không làm mất lịch sử học tập trước đó.
+        </p>
+      </motion.section>
     </>
   );
 }

@@ -1,9 +1,11 @@
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { api } from '../../shared/api/platform';
 import { useLearning } from '../learning-setup/LearningProvider';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, Loading, PageHeading } from '../../shared/ui/States';
+import { EASE_OUT_QUINT, MotionProgress, ProgressRing } from '../../shared/ui/Motion';
 
 export function ProgressPage() {
   const { setup, course, loading, error, refresh } = useLearning();
@@ -30,15 +32,17 @@ export function ProgressPage() {
       <PageHeading title="Tiến độ học tập">
         Theo dõi mức độ hoàn thành của khóa {course?.name || 'hiện tại'}.
       </PageHeading>
-      <button className="button secondary" onClick={resource.retry}>
-        Làm mới tiến độ
-      </button>
       {!resource.data ? (
         <Empty title="Chưa có khóa học hiện tại.">
           <Link to="/setup">Chọn khóa học và trình độ →</Link>
         </Empty>
       ) : (
-        <section className="panel stack">
+        <motion.section
+          className="panel stack"
+          initial={{ opacity: 0.92, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: EASE_OUT_QUINT }}
+        >
           <div className="between">
             <div>
               <h2>{course?.name}</h2>
@@ -46,31 +50,36 @@ export function ProgressPage() {
                 {resource.data.completedLessons}/{resource.data.totalLessons} bài học hoàn thành
               </p>
             </div>
-            <strong className="score">
-              {resource.data.progressPercent == null ? '—' : `${resource.data.progressPercent}%`}
-            </strong>
+            {resource.data.progressPercent !== null && (
+              <ProgressRing percent={resource.data.progressPercent} size={84} hideTextFromSR />
+            )}
           </div>
           {resource.data.progressPercent !== null && (
-            <progress
+            <MotionProgress
               value={resource.data.progressPercent}
               max={100}
-              aria-label="Tiến độ khóa học"
+              ariaLabel="Tiến độ khóa học"
             />
           )}
           <p className="muted">
             {resource.data.totalLessons === 0
               ? 'Chưa có bài học để tính tỷ lệ.'
-              : 'Tiến độ = số bài hoàn thành / tổng số bài của khóa × 100%.'}
+              : 'Tỷ lệ được tính trên toàn bộ bài học trong khóa.'}
           </p>
           <small>
-            Chỉ hoàn thành bài tập cuối bài mới tính hoàn thành Lesson; làm lại không cộng trùng. Dữ
-            liệu có thể đang đồng bộ.
+            Hoàn thành bài tập cuối bài để ghi nhận tiến độ. Làm lại không tính thêm lượt hoàn
+            thành.
           </small>
           <small className="muted">
             Cập nhật: {new Date(resource.data.generatedAt).toLocaleString('vi-VN')} · Đồng bộ dần
           </small>
-          <Link to="/history">Xem lịch sử học tập →</Link>
-        </section>
+          <div className="inline-actions">
+            <Link to="/history">Xem lịch sử học tập →</Link>
+            <button className="button secondary" onClick={resource.retry}>
+              Làm mới tiến độ
+            </button>
+          </div>
+        </motion.section>
       )}
     </>
   );
@@ -93,7 +102,7 @@ export function HistoryPage() {
   return (
     <>
       <PageHeading title="Lịch sử học tập">
-        Toàn bộ hoạt động được giữ lại, kể cả sau khi đổi Course hoặc Level.
+        Kết quả vẫn được giữ khi bạn đổi khóa học hoặc trình độ.
       </PageHeading>
       <button className="button secondary" onClick={history.retry}>
         Làm mới lịch sử
@@ -120,18 +129,46 @@ export function HistoryPage() {
         </label>
       </div>
       {!items.length ? (
-        <Empty title="Chưa có lịch sử phù hợp." />
+        <Empty
+          title={
+            courseId || search
+              ? 'Không tìm thấy kết quả phù hợp.'
+              : 'Chưa có lượt làm được ghi nhận.'
+          }
+        >
+          {courseId || search ? (
+            <button
+              className="button secondary"
+              onClick={() => {
+                setCourseId('');
+                setSearch('');
+              }}
+            >
+              Xóa bộ lọc
+            </button>
+          ) : (
+            <Link to="/courses">Xem khóa học →</Link>
+          )}
+        </Empty>
       ) : (
-        <div className="table-scroll">
+        <motion.div
+          className="table-scroll"
+          role="region"
+          aria-label="Bảng lịch sử học tập"
+          tabIndex={0}
+          initial={{ opacity: 0.92, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
+        >
           <table>
             <caption>Các lượt làm đã hoàn thành, bao gồm lượt làm lại</caption>
             <thead>
               <tr>
-                <th>KHÓA HỌC</th>
-                <th>HOẠT ĐỘNG</th>
-                <th>TRÌNH ĐỘ THỜI ĐIỂM LÀM</th>
-                <th>NGÀY</th>
-                <th>KẾT QUẢ</th>
+                <th scope="col">Khóa học</th>
+                <th scope="col">Hoạt động</th>
+                <th scope="col">Trình độ lúc làm bài</th>
+                <th scope="col">Ngày</th>
+                <th scope="col">Kết quả</th>
               </tr>
             </thead>
             <tbody>
@@ -152,7 +189,7 @@ export function HistoryPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </motion.div>
       )}
       <p className="notice">
         Khóa và trình độ của kết quả được giữ theo thời điểm làm bài. Kết quả có thể cần thêm thời

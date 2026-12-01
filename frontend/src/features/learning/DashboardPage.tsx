@@ -1,10 +1,12 @@
 import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { useAuth } from '../auth/AuthProvider';
 import { useLearning } from '../learning-setup/LearningProvider';
 import { api } from '../../shared/api/platform';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, Loading, PageHeading } from '../../shared/ui/States';
+import { EASE_OUT_QUINT, MotionLink, MotionProgress, ProgressRing } from '../../shared/ui/Motion';
 import { loadCourseTree } from './courseTree';
 
 export function DashboardPage() {
@@ -34,18 +36,118 @@ export function DashboardPage() {
         </Empty>
       </>
     );
-  const first = content.data?.modules.flatMap((m) => m.lessons)[0];
+  const firstModule = content.data?.modules.find((module) => module.lessons.length > 0);
+  const first = firstModule?.lessons[0];
   const progress = dashboard.data?.progress;
   return (
     <>
-      <PageHeading
-        eyebrow="HÔM NAY, HỌC THÊM MỘT CHÚT"
-        title={`Chào ${user?.fullName || 'bạn'}, mình học tiếp nhé.`}
-      >
-        Một bài học rõ ràng, một bước tiến trong tiếng Anh.
+      <PageHeading title={`Chào ${user?.fullName || 'bạn'}, tiếp tục học nhé!`}>
+        {course ? `Bạn đang học khóa ${course.name}.` : 'Theo dõi quá trình học tập của bạn.'}
       </PageHeading>
+      <div className="dashboard-feature-grid">
+        <motion.section
+          className="panel dashboard-feature"
+          initial={{ opacity: 0.92, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0, ease: EASE_OUT_QUINT }}
+        >
+          <span className="badge">KHÓA HỌC HIỆN TẠI</span>
+          <div className="between dashboard-course-heading">
+            <div>
+              <h2>{course?.name}</h2>
+              {dashboard.loading ? (
+                <Loading text="Đang tải tiến độ…" />
+              ) : dashboard.error ? (
+                <ErrorState error={dashboard.error} retry={dashboard.retry} />
+              ) : (
+                <p className="muted">
+                  {progress
+                    ? `${progress.completedLessons}/${progress.totalLessons} bài học đã hoàn thành`
+                    : 'Chưa có dữ liệu tiến độ'}
+                </p>
+              )}
+            </div>
+            {progress?.progressPercent != null && (
+              <ProgressRing percent={progress.progressPercent} size={80} hideTextFromSR />
+            )}
+          </div>
+          {progress?.progressPercent != null && (
+            <MotionProgress
+              value={progress.progressPercent}
+              max={100}
+              ariaLabel="Tiến độ khóa học"
+            />
+          )}
+          {progress && (
+            <small className="muted">Tiến độ có thể cập nhật chậm sau khi nộp bài.</small>
+          )}
+          <Link className="button" to={`/courses/${setup.courseId}`}>
+            Xem lộ trình →
+          </Link>
+        </motion.section>
+        <motion.section
+          className="panel dashboard-feature"
+          initial={{ opacity: 0.92, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.05, ease: EASE_OUT_QUINT }}
+        >
+          <span className="badge dashboard-lesson-badge">BÀI HỌC ĐẦU TIÊN</span>
+          {content.loading ? (
+            <Loading />
+          ) : content.error ? (
+            <ErrorState error={content.error} retry={content.retry} />
+          ) : first ? (
+            <>
+              <p className="purple">{firstModule?.title}</p>
+              <h2>{first.title}</h2>
+              <Link className="button secondary" to={`/lessons/${first.lessonId}`}>
+                Mở bài học →
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="muted">Chưa có bài học khả dụng.</p>
+              <Link to={`/courses/${setup.courseId}`}>Xem khóa học →</Link>
+            </>
+          )}
+        </motion.section>
+      </div>
+      <motion.section
+        className="panel dashboard-history"
+        initial={{ opacity: 0.92, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, delay: 0.1, ease: EASE_OUT_QUINT }}
+      >
+        <div className="between">
+          <h2>Hoạt động gần đây</h2>
+          <Link to="/history">Xem lịch sử →</Link>
+        </div>
+        {dashboard.loading ? (
+          <Loading text="Đang tải lịch sử…" />
+        ) : dashboard.error ? (
+          <p className="muted">Lịch sử chưa tải được.</p>
+        ) : dashboard.data?.recentHistory.length ? (
+          <div className="dashboard-history-list">
+            {dashboard.data.recentHistory.slice(0, 3).map((item) => (
+              <MotionLink
+                key={item.submissionId}
+                to={`/results/${item.resultId}`}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.99 }}
+              >
+                <strong>
+                  {item.assessmentType} · {item.scorePercent}%
+                </strong>
+                <small>{new Date(item.completedAt).toLocaleDateString('vi-VN')}</small>
+              </MotionLink>
+            ))}
+          </div>
+        ) : (
+          <p className="muted">Chưa có hoạt động học được ghi nhận.</p>
+        )}
+      </motion.section>
       <button
-        className="button secondary"
+        className="button secondary dashboard-refresh"
         onClick={() => {
           dashboard.retry();
           content.retry();
@@ -54,99 +156,6 @@ export function DashboardPage() {
       >
         Làm mới tổng quan
       </button>
-      <div className="learning-focus">
-        <section className="continue-card stack">
-          <span className="badge">BÀI HỌC TRONG KHÓA</span>
-          <h2>{first?.title || course?.name}</h2>
-          <p>Học từ vựng, mẫu câu và luyện tập theo từng bài.</p>
-          <small>{course?.name}</small>
-          {content.loading ? (
-            <Loading />
-          ) : content.error ? (
-            <ErrorState error={content.error} retry={content.retry} />
-          ) : first ? (
-            <Link className="button" to={`/lessons/${first.lessonId}`}>
-              Mở bài học →
-            </Link>
-          ) : (
-            <Link className="button" to={`/courses/${setup.courseId}`}>
-              Xem khóa học →
-            </Link>
-          )}
-          <hr />
-          <small>Từ vựng · Ngữ pháp · Nghe · Đọc · Bài tập</small>
-        </section>
-        <aside className="specimen stack">
-          <p className="eyebrow">MỖI NGÀY, MỘT BƯỚC TIẾN</p>
-          <blockquote>
-            Một câu nhỏ.
-            <br />
-            Một bước tự tin hơn.
-          </blockquote>
-          <p className="muted">Học theo nhịp của bạn, thực hành sau mỗi bài học.</p>
-          <hr />
-          <Link to="/assessments">Luyện tập Quiz / Test →</Link>
-        </aside>
-      </div>
-      {dashboard.loading ? (
-        <Loading text="Đang tải tiến độ…" />
-      ) : dashboard.error ? (
-        <ErrorState error={dashboard.error} retry={dashboard.retry} />
-      ) : (
-        <section className="panel stack">
-          <div className="between">
-            <strong>{course?.name}</strong>
-            <span className="purple">
-              {progress?.progressPercent == null
-                ? 'Chưa có tỷ lệ tiến độ'
-                : `${progress.completedLessons}/${progress.totalLessons} bài học · ${progress.progressPercent}%`}
-            </span>
-          </div>
-          {progress?.progressPercent != null && (
-            <progress value={progress.progressPercent} max={100} aria-label="Tiến độ khóa học" />
-          )}
-          <small className="muted">
-            Tiến độ có thể cần thêm thời gian đồng bộ sau khi nộp bài.
-          </small>
-        </section>
-      )}
-      <div className="learning-focus">
-        <section className="panel stack">
-          <h2>Trong khóa học của bạn</h2>
-          {content.data?.modules
-            .flatMap((m) => m.lessons)
-            .slice(0, 3)
-            .map((lesson) => (
-              <Link className="lesson-row" key={lesson.lessonId} to={`/lessons/${lesson.lessonId}`}>
-                <span className="lesson-number">{lesson.orderNo}</span>
-                <strong>{lesson.title}</strong>
-                <span className="purple">Mở bài →</span>
-              </Link>
-            ))}
-        </section>
-        <section className="panel stack">
-          <h2>Nhìn lại bước tiến</h2>
-          {dashboard.data?.recentHistory.length ? (
-            dashboard.data.recentHistory.map((item) => (
-              <Link key={item.submissionId} to={`/results/${item.resultId}`}>
-                <strong>
-                  {item.assessmentType} · {item.scorePercent}%
-                </strong>
-                <p className="muted">{new Date(item.completedAt).toLocaleDateString('vi-VN')}</p>
-              </Link>
-            ))
-          ) : (
-            <p className="muted">
-              {dashboard.loading
-                ? 'Đang tải lịch sử…'
-                : dashboard.error
-                  ? 'Lịch sử chưa tải được.'
-                  : 'Chưa có hoạt động học được ghi nhận.'}
-            </p>
-          )}
-          <Link to="/history">Xem lịch sử học tập →</Link>
-        </section>
-      </div>
     </>
   );
 }

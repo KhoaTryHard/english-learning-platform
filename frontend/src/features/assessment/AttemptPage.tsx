@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { LayoutGroup, motion } from 'motion/react';
 import type { Schema } from '../../shared/api/client';
 import { api } from '../../shared/api/platform';
 import { useResource } from '../../shared/hooks/useResource';
-import { ErrorState, FormError, Loading } from '../../shared/ui/States';
+import { BrandMark, ErrorState, FormError, Loading } from '../../shared/ui/States';
+import { EASE_OUT_QUINT, SPRING_PILL } from '../../shared/ui/Motion';
 import { AnswerQueue, formatTime, remainingSeconds } from './answerQueue';
 import selector from '../../shared/assets/figma/exercise-imgSelector.svg';
 import selectedSelector from '../../shared/assets/figma/exercise-imgSelector1.svg';
@@ -24,6 +26,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
   const [attempt, setAttempt] = useState(initial);
   const [answers, setAnswers] = useState(initial.answers);
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [pending, setPending] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<unknown>();
@@ -34,6 +37,8 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
   });
   const submitLock = useRef(false);
   const timeoutHandled = useRef(false);
+  const questionTitle = useRef<HTMLHeadingElement>(null);
+  const focusQuestion = useRef(false);
   const [queue] = useState(
     () => new AnswerQueue((snapshot) => api.answers(initial.attemptId, snapshot)),
   );
@@ -45,6 +50,21 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
   );
   const expired = seconds === 0;
   const terminal = attempt.status !== 'IN_PROGRESS';
+  useEffect(() => {
+    if (!focusQuestion.current) return;
+    focusQuestion.current = false;
+    questionTitle.current?.focus();
+  }, [index]);
+
+  function goToQuestion(next: number) {
+    if (next === index) {
+      questionTitle.current?.focus();
+      return;
+    }
+    setDirection(next > index ? 1 : -1);
+    focusQuestion.current = true;
+    setIndex(next);
+  }
 
   const accept = useCallback(
     (next: Schema<'Attempt'>) => {
@@ -159,7 +179,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
     <div className="focus-page">
       <header className="focus-header">
         <Link to="/" className="brand">
-          L / <span>LinguaTrack</span>
+          <BrandMark />
         </Link>
         <strong>{attempt.deadlineAt === null ? 'Bài tập cuối bài' : 'Quiz / Test'}</strong>
         {seconds !== null ? (
@@ -177,19 +197,34 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
       <main className={`assessment-focus ${attempt.deadlineAt === null ? 'exercise-layout' : ''}`}>
         <aside className="panel question-navigation">
           <h2>Câu hỏi</h2>
-          <nav aria-label="Chọn câu hỏi" className="question-grid">
-            {attempt.questions.map((q, i) => (
-              <button
-                className={`${i === index ? 'current' : answers.some((a) => a.questionId === q.questionId) ? 'answered' : ''}`}
-                key={q.questionId}
-                aria-current={i === index ? 'step' : undefined}
-                aria-label={`Câu ${i + 1}`}
-                onClick={() => setIndex(i)}
-              >
-                {i + 1}
-              </button>
-            ))}
-          </nav>
+          <LayoutGroup id="attempt-grid">
+            <nav aria-label="Chọn câu hỏi" className="question-grid">
+              {attempt.questions.map((q, i) => (
+                <button
+                  className={[
+                    i === index && 'current',
+                    answers.some((a) => a.questionId === q.questionId) && 'answered',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  key={q.questionId}
+                  aria-current={i === index ? 'step' : undefined}
+                  aria-label={`Câu ${i + 1} · ${answers.some((a) => a.questionId === q.questionId) ? 'đã chọn đáp án' : 'chưa chọn đáp án'}`}
+                  onClick={() => goToQuestion(i)}
+                >
+                  {i === index && (
+                    <motion.span
+                      layoutId="attempt-question-ring"
+                      className="question-current-ring"
+                      aria-hidden="true"
+                      transition={SPRING_PILL}
+                    />
+                  )}
+                  <span>{i + 1}</span>
+                </button>
+              ))}
+            </nav>
+          </LayoutGroup>
           <p className="muted">
             {answers.length} đã trả lời · {attempt.questions.length - answers.length} còn lại
           </p>
@@ -208,7 +243,13 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
           <Link to={`/assessments/${attempt.assessmentId}`}>Về thông tin bài</Link>
         </aside>
         <div className="question-workspace stack">
-          <section className="panel question-card stack">
+          <motion.section
+            key={question.questionId}
+            className="panel question-card stack"
+            initial={{ opacity: 0.94, x: direction * 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
+          >
             <span className="badge">
               CÂU {index + 1} / {attempt.questions.length}
             </span>
@@ -217,7 +258,9 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
                 ? 'Chọn một đáp án.'
                 : 'Chọn Đúng hoặc Sai.'}
             </p>
-            <h1>{question.content}</h1>
+            <h1 ref={questionTitle} tabIndex={-1}>
+              {question.content}
+            </h1>
             <fieldset className="answer-options" disabled={submitting || expired || terminal}>
               <legend className="sr-only">Đáp án câu {index + 1}</legend>
               {question.questionType === 'SINGLE_CHOICE'
@@ -226,9 +269,10 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
                       answer?.questionType === 'SINGLE_CHOICE' &&
                       answer.optionId === option.optionId;
                     return (
-                      <label
+                      <motion.label
                         className={`answer-option ${selected ? 'selected' : ''}`}
                         key={option.optionId}
+                        whileTap={{ scale: 0.992 }}
                       >
                         <input
                           type="radio"
@@ -246,16 +290,17 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
                         <img src={selected ? selectedSelector : selector} alt="" />
                         <span>{String.fromCharCode(65 + i)}</span>
                         <span>{option.text}</span>
-                      </label>
+                      </motion.label>
                     );
                   })
                 : [true, false].map((value) => {
                     const selected =
                       answer?.questionType === 'TRUE_FALSE' && answer.value === value;
                     return (
-                      <label
+                      <motion.label
                         className={`answer-option ${selected ? 'selected' : ''}`}
                         key={String(value)}
+                        whileTap={{ scale: 0.992 }}
                       >
                         <input
                           type="radio"
@@ -272,11 +317,11 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
                         />
                         <img src={selected ? selectedSelector : selector} alt="" />
                         <span>{value ? 'Đúng' : 'Sai'}</span>
-                      </label>
+                      </motion.label>
                     );
                   })}
             </fieldset>
-          </section>
+          </motion.section>
           <FormError error={error} />
           <FormError error={syncError} />
           {!!(error || syncError) && (
@@ -297,14 +342,14 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
             <button
               className="button secondary"
               disabled={index === 0}
-              onClick={() => setIndex((i) => i - 1)}
+              onClick={() => goToQuestion(index - 1)}
             >
               <img src={arrowLeft} alt="" /> Câu trước
             </button>
             <button
               className="button secondary"
               disabled={index === attempt.questions.length - 1}
-              onClick={() => setIndex((i) => i + 1)}
+              onClick={() => goToQuestion(index + 1)}
             >
               Câu tiếp theo <img src={arrowRight} alt="" />
             </button>
@@ -316,7 +361,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
               {submitting ? 'Đang nộp bài…' : 'Nộp bài'}
             </button>
           </div>
-          <p className="muted">
+          <p className="muted" role={expired ? 'status' : undefined}>
             {expired
               ? 'Đã hết thời gian trên đồng hồ. Đang đối chiếu kết quả với máy chủ; bài được chấm theo đáp án đã lưu.'
               : attempt.deadlineAt === null

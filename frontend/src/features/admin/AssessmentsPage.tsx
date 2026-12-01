@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { allPages, mutate, request, type Schema } from '../../shared/api/client';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
+import { InlineReveal } from '../../shared/ui/Motion';
 
 type Assessment = Schema<'Assessment'>;
 type Detail = Schema<'AssessmentDetail'>;
@@ -110,9 +111,14 @@ export function AdminAssessmentsPage() {
       ) : !list.data?.length ? (
         <Empty title="Chưa có bài phù hợp." />
       ) : (
-        <div className="panel admin-table-wrap">
+        <div
+          className="panel admin-table-wrap"
+          role="region"
+          aria-labelledby="admin-assessment-list"
+          tabIndex={0}
+        >
           <table className="admin-table">
-            <caption>Exercise / Quiz / Test</caption>
+            <caption id="admin-assessment-list">Exercise / Quiz / Test</caption>
             <thead>
               <tr>
                 <th scope="col">Tên bài</th>
@@ -271,145 +277,162 @@ function AssessmentForm({
     onPending(value);
   };
   return (
-    <section className="panel stack">
-      <h2>{initial ? 'Cấu hình bài và câu hỏi' : 'Tạo bài nháp'}</h2>
-      <form className="stack" onSubmit={(e) => void save(e)}>
-        <fieldset disabled={busy} className="stack">
-          <label>
-            Tên bài
-            <input
-              required
-              maxLength={200}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </label>
-          <label>
-            Loại bài
-            <select
-              disabled={!!initial}
-              value={type}
-              onChange={(e) => setType(e.target.value as Assessment['type'])}
-            >
-              {['EXERCISE', 'QUIZ', 'TEST'].map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-          </label>
-          {initial ? (
-            <p>
-              Khóa học: {initial.courseId} · Bài học: {initial.lessonId || 'Không gắn bài học'}
-            </p>
-          ) : (
-            <>
+    <InlineReveal revealKey={initial?.assessmentId || 'new'}>
+      <section className="panel admin-editor stack">
+        <div className="between">
+          <h2>{initial ? 'Cấu hình bài và câu hỏi' : 'Tạo bài nháp'}</h2>
+          <button type="button" className="text-button" disabled={busy} onClick={onClose}>
+            Đóng chỉnh sửa
+          </button>
+        </div>
+        <form className="stack" onSubmit={(e) => void save(e)}>
+          <fieldset disabled={busy} className="stack">
+            <div className="admin-form-grid">
               <label>
-                Khóa học của bài
-                <select
+                Tên bài
+                <input
                   required
-                  value={courseId}
-                  onChange={(e) => {
-                    setCourseId(e.target.value);
-                    setLessonId('');
-                  }}
+                  maxLength={200}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </label>
+              <label>
+                Loại bài
+                <select
+                  disabled={!!initial}
+                  value={type}
+                  onChange={(e) => setType(e.target.value as Assessment['type'])}
                 >
-                  <option value="">Chọn khóa học</option>
-                  {courses.data?.map((c) => (
-                    <option key={c.courseId} value={c.courseId}>
-                      {c.name}
-                    </option>
+                  {['EXERCISE', 'QUIZ', 'TEST'].map((t) => (
+                    <option key={t}>{t}</option>
                   ))}
                 </select>
               </label>
-              <label>
-                Bài học liên kết
-                <select
-                  required={type === 'EXERCISE'}
-                  value={lessonId}
-                  onChange={(e) => setLessonId(e.target.value)}
-                >
-                  <option value="">
-                    {type === 'EXERCISE' ? 'Chọn bài học' : 'Không gắn bài học'}
-                  </option>
-                  {lessons.data
-                    ?.filter((l) => l.courseId === courseId)
-                    .map((l) => (
-                      <option key={l.lessonId} value={l.lessonId}>
-                        {l.title}
+              {!initial && (
+                <>
+                  <label>
+                    Khóa học của bài
+                    <select
+                      required
+                      value={courseId}
+                      onChange={(e) => {
+                        setCourseId(e.target.value);
+                        setLessonId('');
+                      }}
+                    >
+                      <option value="">Chọn khóa học</option>
+                      {courses.data?.map((c) => (
+                        <option key={c.courseId} value={c.courseId}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Bài học liên kết
+                    <select
+                      required={type === 'EXERCISE'}
+                      value={lessonId}
+                      onChange={(e) => setLessonId(e.target.value)}
+                    >
+                      <option value="">
+                        {type === 'EXERCISE' ? 'Chọn bài học' : 'Không gắn bài học'}
                       </option>
-                    ))}
-                </select>
-              </label>
-              {courses.error ? <ErrorState error={courses.error} retry={courses.retry} /> : null}
-              {lessons.error ? <ErrorState error={lessons.error} retry={lessons.retry} /> : null}
-            </>
-          )}
-          {type === 'EXERCISE' ? (
-            <p>Exercise không giới hạn thời gian.</p>
-          ) : (
-            <label>
-              Thời gian (giây)
-              <input
-                type="number"
-                min="1"
-                step="1"
-                required
-                value={seconds}
-                onChange={(e) => setSeconds(e.target.value)}
-              />
-            </label>
-          )}
-          {initial && (
-            <label className="admin-checkbox">
-              <input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} />{' '}
-              Sẵn sàng nhận lượt làm mới
-            </label>
-          )}
-          <p className="muted">
-            Máy chủ xác nhận câu hỏi, đáp án và điều kiện sẵn sàng trước khi lưu.
-          </p>
-          <button className="button" type="submit">
-            {busy ? 'Đang lưu…' : 'Lưu cấu hình'}
-          </button>
-        </fieldset>
-        <FormError error={error} />
-        {notice && <p role="status">{notice}</p>}
-      </form>
-      {initial && (
-        <>
-          <h3>Câu hỏi ({initial.questionCount})</h3>
-          {initial.questions.map((q) => (
-            <div className="between" key={q.questionId}>
-              <p>
-                {q.content} · {q.points} điểm · {q.questionType}
-              </p>
-              <button className="text-button" disabled={busy} onClick={() => setQuestion(q)}>
-                Sửa câu hỏi {q.content}
-              </button>
+                      {lessons.data
+                        ?.filter((l) => l.courseId === courseId)
+                        .map((l) => (
+                          <option key={l.lessonId} value={l.lessonId}>
+                            {l.title}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                </>
+              )}
+              {type !== 'EXERCISE' && (
+                <label>
+                  Thời gian (giây)
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    required
+                    value={seconds}
+                    onChange={(e) => setSeconds(e.target.value)}
+                  />
+                </label>
+              )}
             </div>
-          ))}
-          <button className="button secondary" disabled={busy} onClick={() => setQuestion('new')}>
-            Thêm câu hỏi
-          </button>
-          {question && (
-            <QuestionForm
-              key={question === 'new' ? 'new' : question.questionId}
-              assessmentId={initial.assessmentId}
-              initial={question === 'new' ? undefined : question}
-              onPending={pending}
-              onClose={() => setQuestion(undefined)}
-              onSaved={() => {
-                setQuestion(undefined);
-                reload();
-                onSaved(initial.assessmentId);
-              }}
-            />
-          )}
-        </>
-      )}
-      <button className="text-button" disabled={busy} onClick={onClose}>
-        Đóng chỉnh sửa
-      </button>
-    </section>
+            {initial ? (
+              <p className="admin-id">
+                Khóa học: {initial.courseId} · Bài học: {initial.lessonId || 'Không gắn bài học'}
+              </p>
+            ) : (
+              <>
+                {courses.error ? <ErrorState error={courses.error} retry={courses.retry} /> : null}
+                {lessons.error ? <ErrorState error={lessons.error} retry={lessons.retry} /> : null}
+              </>
+            )}
+            {type === 'EXERCISE' && <p className="muted">Exercise không giới hạn thời gian.</p>}
+            {initial && (
+              <label className="admin-checkbox">
+                <input
+                  type="checkbox"
+                  checked={ready}
+                  onChange={(e) => setReady(e.target.checked)}
+                  aria-describedby="assessment-readiness-help"
+                />{' '}
+                Sẵn sàng nhận lượt làm mới
+              </label>
+            )}
+            {initial && (
+              <p className="muted" id="assessment-readiness-help">
+                Thêm câu hỏi và đáp án hợp lệ trước khi bật. Trạng thái chỉ đổi sau khi máy chủ xác
+                nhận.
+              </p>
+            )}
+            <button className="button" type="submit">
+              {busy ? 'Đang lưu…' : 'Lưu cấu hình'}
+            </button>
+          </fieldset>
+          <FormError error={error} />
+          {notice && <p role="status">{notice}</p>}
+        </form>
+        {initial && (
+          <>
+            <h3>Câu hỏi ({initial.questionCount})</h3>
+            {initial.questions.map((q) => (
+              <div className="between" key={q.questionId}>
+                <p>
+                  {q.content} · {q.points} điểm · {q.questionType}
+                </p>
+                <button className="text-button" disabled={busy} onClick={() => setQuestion(q)}>
+                  Sửa câu hỏi {q.content}
+                </button>
+              </div>
+            ))}
+            <button className="button secondary" disabled={busy} onClick={() => setQuestion('new')}>
+              Thêm câu hỏi
+            </button>
+            {question && (
+              <QuestionForm
+                key={question === 'new' ? 'new' : question.questionId}
+                assessmentId={initial.assessmentId}
+                initial={question === 'new' ? undefined : question}
+                onPending={pending}
+                onClose={() => setQuestion(undefined)}
+                onSaved={() => {
+                  setQuestion(undefined);
+                  reload();
+                  onSaved(initial.assessmentId);
+                }}
+              />
+            )}
+          </>
+        )}
+      </section>
+    </InlineReveal>
   );
 }
 
@@ -497,101 +520,107 @@ function QuestionForm({
     }
   }
   return (
-    <form className="panel stack" onSubmit={(e) => void save(e)}>
-      <h3>{initial ? 'Sửa câu hỏi' : 'Câu hỏi mới'}</h3>
-      <fieldset className="stack" disabled={busy}>
-        <label>
-          Loại câu hỏi
-          <select
-            value={type}
-            onChange={(e) => setType(e.target.value as Question['questionType'])}
-          >
-            <option value="SINGLE_CHOICE">Chọn một đáp án</option>
-            <option value="TRUE_FALSE">Đúng / Sai</option>
-          </select>
-        </label>
-        <label>
-          Nội dung câu hỏi
-          <textarea required value={content} onChange={(e) => setContent(e.target.value)} />
-        </label>
-        <label>
-          Điểm
-          <input
-            type="number"
-            required
-            step="any"
-            value={points}
-            onChange={(e) => setPoints(e.target.value)}
-          />
-        </label>
-        {type === 'TRUE_FALSE' ? (
+    <InlineReveal revealKey={initial?.questionId || 'new'}>
+      <form className="panel stack" onSubmit={(e) => void save(e)}>
+        <h3>{initial ? 'Sửa câu hỏi' : 'Câu hỏi mới'}</h3>
+        <fieldset className="stack" disabled={busy}>
           <label>
-            Đáp án đúng
-            <select required value={answer} onChange={(e) => setAnswer(e.target.value)}>
-              <option value="">Chọn đáp án</option>
-              <option value="true">Đúng</option>
-              <option value="false">Sai</option>
+            Loại câu hỏi
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value as Question['questionType'])}
+            >
+              <option value="SINGLE_CHOICE">Chọn một đáp án</option>
+              <option value="TRUE_FALSE">Đúng / Sai</option>
             </select>
           </label>
-        ) : (
-          <fieldset className="stack">
-            <legend>Lựa chọn và đáp án đúng</legend>
-            {options.map((o, i) => (
-              <div className="stack" key={o.optionId}>
-                <label>
-                  Lựa chọn {i + 1}
-                  <input
-                    required
-                    value={o.text}
-                    onChange={(e) =>
-                      setOptions(
-                        options.map((v) =>
-                          v.optionId === o.optionId ? { ...v, text: e.target.value } : v,
-                        ),
-                      )
-                    }
-                  />
-                </label>
-                <label className="admin-checkbox">
-                  <input
-                    type="radio"
-                    name="correct-option"
-                    checked={correct === o.optionId}
-                    onChange={() => setCorrect(o.optionId)}
-                  />{' '}
-                  Đáp án đúng {i + 1}
-                </label>
-                <button
-                  type="button"
-                  className="text-button"
-                  disabled={options.length <= 2}
-                  onClick={() => {
-                    setOptions(options.filter((v) => v.optionId !== o.optionId));
-                    if (correct === o.optionId) setCorrect('');
-                  }}
-                >
-                  Bỏ lựa chọn {i + 1}
-                </button>
-              </div>
-            ))}
-            <button
-              type="button"
-              className="button secondary"
-              disabled={options.length >= 6}
-              onClick={() => setOptions([...options, { optionId: crypto.randomUUID(), text: '' }])}
-            >
-              Thêm lựa chọn
+          <label>
+            Nội dung câu hỏi
+            <textarea required value={content} onChange={(e) => setContent(e.target.value)} />
+          </label>
+          <label>
+            Điểm
+            <input
+              type="number"
+              required
+              step="any"
+              value={points}
+              onChange={(e) => setPoints(e.target.value)}
+            />
+          </label>
+          {type === 'TRUE_FALSE' ? (
+            <label>
+              Đáp án đúng
+              <select required value={answer} onChange={(e) => setAnswer(e.target.value)}>
+                <option value="">Chọn đáp án</option>
+                <option value="true">Đúng</option>
+                <option value="false">Sai</option>
+              </select>
+            </label>
+          ) : (
+            <fieldset className="stack">
+              <legend>Lựa chọn và đáp án đúng</legend>
+              {options.map((o, i) => (
+                <div className="stack" key={o.optionId}>
+                  <label>
+                    Lựa chọn {i + 1}
+                    <input
+                      required
+                      value={o.text}
+                      onChange={(e) =>
+                        setOptions(
+                          options.map((v) =>
+                            v.optionId === o.optionId ? { ...v, text: e.target.value } : v,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                  <label className="admin-checkbox">
+                    <input
+                      type="radio"
+                      name="correct-option"
+                      checked={correct === o.optionId}
+                      onChange={() => setCorrect(o.optionId)}
+                    />{' '}
+                    Đáp án đúng {i + 1}
+                  </label>
+                  <button
+                    type="button"
+                    className="text-button"
+                    disabled={options.length <= 2}
+                    onClick={() => {
+                      setOptions(options.filter((v) => v.optionId !== o.optionId));
+                      if (correct === o.optionId) setCorrect('');
+                    }}
+                  >
+                    Bỏ lựa chọn {i + 1}
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                className="button secondary"
+                disabled={options.length >= 6}
+                onClick={() =>
+                  setOptions([...options, { optionId: crypto.randomUUID(), text: '' }])
+                }
+              >
+                Thêm lựa chọn
+              </button>
+            </fieldset>
+          )}
+          <div className="inline-actions">
+            <button type="submit" className="button">
+              {busy ? 'Đang lưu…' : 'Lưu câu hỏi'}
             </button>
-          </fieldset>
-        )}
-        <button type="submit" className="button">
-          {busy ? 'Đang lưu…' : 'Lưu câu hỏi'}
-        </button>
-        <button type="button" className="text-button" onClick={onClose}>
-          Hủy câu hỏi
-        </button>
-      </fieldset>
-      <FormError error={error} />
-    </form>
+            <button type="button" className="text-button" onClick={onClose}>
+              Hủy câu hỏi
+            </button>
+          </div>
+        </fieldset>
+        <FormError error={error} />
+      </form>
+    </InlineReveal>
   );
 }

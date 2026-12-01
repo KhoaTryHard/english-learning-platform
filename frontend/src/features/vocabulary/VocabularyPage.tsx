@@ -1,14 +1,222 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { LayoutGroup, motion } from 'motion/react';
 import { api } from '../../shared/api/platform';
+import type { Schema } from '../../shared/api/client';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
+import { MotionProgress, SPRING_CARD, SPRING_FLIP, SPRING_PILL } from '../../shared/ui/Motion';
+import { loadCourseTree } from '../learning/courseTree';
+import { useAnkiStore } from './ankiStore';
+import type { AnkiBucket, AnkiMap } from './ankiStore';
+
+type SavedWord = Schema<'SavedVocabulary'>;
+type DeckScope = 'all' | AnkiBucket;
+
+function isPlayable(word: SavedWord): word is SavedWord & {
+  content: NonNullable<SavedWord['content']>;
+} {
+  return word.availability !== 'UNAVAILABLE' && !!word.content;
+}
+
+function shuffleIds(ids: string[]): string[] {
+  const next = [...ids];
+  for (let i = next.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+}
+
+interface AnkiColumnProps {
+  bucket: DeckScope;
+  titleId: string;
+  title: string;
+  emptyText: string;
+  reviewButtonLabel: string;
+  items: SavedWord[];
+  playableCount: number;
+  records: AnkiMap;
+  hideMeaning: boolean;
+  busyId?: string;
+  onToggleMeaning: () => void;
+  onReviewBucket: () => void;
+  onReviewWord: (vocabularyId: string) => void;
+  onMoveWord: (vocabularyId: string, target: AnkiBucket) => void;
+  onRemoveWord: (vocabularyId: string) => void;
+}
+
+function AnkiColumn({
+  bucket,
+  titleId,
+  title,
+  emptyText,
+  reviewButtonLabel,
+  items,
+  playableCount,
+  records,
+  hideMeaning,
+  busyId,
+  onToggleMeaning,
+  onReviewBucket,
+  onReviewWord,
+  onMoveWord,
+  onRemoveWord,
+}: AnkiColumnProps) {
+  return (
+    <section className="panel anki-column stack" aria-labelledby={titleId}>
+      <div className="between">
+        <div className="inline-actions">
+          <h2 id={titleId}>{title}</h2>
+          <span
+            className={`badge ${bucket === 'all' ? 'neutral' : bucket === 'learning' ? 'urgent' : 'success'}`}
+          >
+            {items.length} từ
+          </span>
+        </div>
+        <div className="inline-actions">
+          <button
+            type="button"
+            className="text-button"
+            disabled={!items.length}
+            onClick={onToggleMeaning}
+          >
+            {hideMeaning ? 'Hiện nghĩa' : 'Ẩn nghĩa'}
+          </button>
+          {bucket !== 'all' && (
+            <button
+              type="button"
+              className="button secondary"
+              disabled={!playableCount}
+              onClick={onReviewBucket}
+            >
+              {reviewButtonLabel}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {!items.length ? (
+        <p className="muted">{emptyText}</p>
+      ) : (
+        items.map((word) => {
+          const entry = records[word.vocabularyId];
+          const targetBucket: AnkiBucket =
+            entry?.bucket === 'remembered' ? 'learning' : 'remembered';
+          const playable = isPlayable(word);
+          const body = (
+            <>
+              <div className="between">
+                <div className="inline-actions">
+                  <h3 lang={word.content ? 'en' : undefined}>
+                    {word.content?.word || 'Từ vựng không khả dụng'}
+                  </h3>
+                  {bucket !== 'all' && (
+                    <span
+                      className={`badge ${
+                        bucket === 'remembered' ? 'success' : entry ? 'urgent' : 'neutral'
+                      }`}
+                    >
+                      {bucket === 'remembered'
+                        ? `Đã nhớ${entry?.reviews ? ` · ${entry.reviews} lượt` : ''}`
+                        : entry
+                          ? `Cần ôn (${entry.reviews})`
+                          : 'Mới'}
+                    </span>
+                  )}
+                </div>
+                <button
+                  className="text-button"
+                  disabled={!!busyId}
+                  onClick={() => onRemoveWord(word.vocabularyId)}
+                >
+                  {busyId === word.vocabularyId ? 'Đang bỏ lưu…' : 'Bỏ lưu'}
+                </button>
+              </div>
+              {!playable ? (
+                <p className="notice">Nguồn từ hiện không khả dụng. Bạn vẫn có thể bỏ lưu.</p>
+              ) : hideMeaning ? (
+                <p className="muted">
+                  Đã ẩn nghĩa — bấm “Hiện nghĩa” hoặc “Ôn thẻ này” để tự kiểm tra.
+                </p>
+              ) : (
+                <>
+                  <p className="purple">
+                    {word.content.phonetic && `${word.content.phonetic} · `}
+                    {word.content.meaning}
+                  </p>
+                  {word.content.example && <p lang="en">{word.content.example}</p>}
+                </>
+              )}
+              {playable && (
+                <div className="anki-word-actions">
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => onReviewWord(word.vocabularyId)}
+                  >
+                    Ôn thẻ này
+                  </button>
+                  {bucket !== 'all' && (
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => onMoveWord(word.vocabularyId, targetBucket)}
+                    >
+                      {targetBucket === 'remembered' ? 'Đánh dấu Đã nhớ →' : '← Chuyển về Chưa nhớ'}
+                    </button>
+                  )}
+                </div>
+              )}
+            </>
+          );
+          return items.length <= 30 ? (
+            <motion.article
+              layout="position"
+              layoutId={`anki-word-${word.vocabularyId}`}
+              transition={SPRING_CARD}
+              className="saved-word"
+              key={word.vocabularyId}
+            >
+              {body}
+            </motion.article>
+          ) : (
+            <article className="saved-word" key={word.vocabularyId}>
+              {body}
+            </article>
+          );
+        })
+      )}
+    </section>
+  );
+}
 
 export function VocabularyPage() {
   const list = useResource(api.vocabulary);
+  const { records, mark } = useAnkiStore();
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState<string>();
+  const [importing, setImporting] = useState(false);
+  const [importNotice, setImportNotice] = useState('');
   const [error, setError] = useState<unknown>();
+
+  const [studying, setStudying] = useState(false);
+  const [filter, setFilter] = useState<DeckScope>('all');
+  const [scope, setScope] = useState<DeckScope>('all');
+  const [roundIds, setRoundIds] = useState<string[] | null>(null);
+  const [cursor, setCursor] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [lastAction, setLastAction] = useState<'flip' | 'step'>('step');
+  const [roundStats, setRoundStats] = useState({ learning: 0, remembered: 0 });
+  const [hideLearningMeaning, setHideLearningMeaning] = useState(false);
+  const [hideAllMeaning, setHideAllMeaning] = useState(false);
+  const [hideRememberedMeaning, setHideRememberedMeaning] = useState(false);
+
+  const flashcardRef = useRef<HTMLButtonElement>(null);
+  const stageRef = useRef<HTMLElement>(null);
+
   async function remove(id: string) {
     setBusy(id);
     setError(undefined);
@@ -21,79 +229,623 @@ export function VocabularyPage() {
       setBusy(undefined);
     }
   }
+
+  async function importFromCourses() {
+    if (importing || !list.data) return;
+    setImporting(true);
+    setError(undefined);
+    setImportNotice('');
+    try {
+      const setup = await api.setup();
+      if (!setup.courseId) {
+        setImportNotice('Hãy chọn khóa học trước khi nạp từ vựng.');
+        return;
+      }
+      const existing = new Set(list.data.map((w) => w.vocabularyId));
+      const tree = await loadCourseTree(setup.courseId);
+      const lessonIds = tree.modules.flatMap((m) => m.lessons.map((l) => l.lessonId));
+      const lessons = await Promise.all(lessonIds.map((id) => api.lesson(id)));
+      const toSave = new Set<string>();
+      for (const lesson of lessons) {
+        for (const word of lesson.vocabulary) {
+          if (!existing.has(word.vocabularyId)) toSave.add(word.vocabularyId);
+        }
+      }
+      if (!toSave.size) {
+        setImportNotice('Tất cả từ vựng trong khóa học hiện tại đã nằm trong sổ từ của bạn.');
+        return;
+      }
+      await Promise.all([...toSave].map((id) => api.saveWord(id)));
+      setRoundIds(null);
+      setCursor(0);
+      setFlipped(false);
+      setRoundStats({ learning: 0, remembered: 0 });
+      setImportNotice(`Đã nạp thêm ${toSave.size} từ vựng từ khóa học hiện tại.`);
+      list.retry();
+    } catch (e) {
+      setError(e);
+    } finally {
+      setImporting(false);
+    }
+  }
+
   if (list.loading) return <Loading />;
   if (list.error) return <ErrorState error={list.error} retry={list.retry} />;
-  const items = list.data!.filter((v) =>
+
+  const allSaved = list.data!;
+  const playableAll = allSaved.filter(isPlayable);
+  const playableLearning = playableAll.filter(
+    (v) => records[v.vocabularyId]?.bucket !== 'remembered',
+  );
+  const playableRemembered = playableAll.filter(
+    (v) => records[v.vocabularyId]?.bucket === 'remembered',
+  );
+  const playableById = new Map(playableAll.map((v) => [v.vocabularyId, v]));
+
+  const scopeCards =
+    scope === 'learning'
+      ? playableLearning
+      : scope === 'remembered'
+        ? playableRemembered
+        : playableAll;
+
+  const activeDeck = roundIds
+    ? roundIds
+        .map((id) => playableById.get(id))
+        .filter((v): v is NonNullable<typeof v> => Boolean(v))
+    : scopeCards;
+
+  const isCompleted = activeDeck.length > 0 && cursor >= activeDeck.length;
+  const activeCard =
+    activeDeck.length > 0 && !isCompleted
+      ? activeDeck[Math.min(cursor, activeDeck.length - 1)]
+      : undefined;
+
+  function startRound(nextScope: DeckScope, focusWordId?: string, shuffle = false) {
+    const baseCards =
+      nextScope === 'learning'
+        ? playableLearning
+        : nextScope === 'remembered'
+          ? playableRemembered
+          : playableAll;
+    const baseIds = baseCards.map((v) => v.vocabularyId);
+    const ids = shuffle ? shuffleIds(baseIds) : baseIds;
+    const startIndex = focusWordId ? Math.max(0, ids.indexOf(focusWordId)) : 0;
+    setStudying(true);
+    setScope(nextScope);
+    setRoundIds(ids);
+    setCursor(startIndex);
+    setFlipped(false);
+    setDirection(1);
+    setLastAction('step');
+    setRoundStats({ learning: 0, remembered: 0 });
+    requestAnimationFrame(() => {
+      stageRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+      flashcardRef.current?.focus();
+    });
+  }
+
+  function shuffleCurrent() {
+    const baseIds = (roundIds ?? scopeCards.map((v) => v.vocabularyId)).filter((id) =>
+      playableById.has(id),
+    );
+    setRoundIds(shuffleIds(baseIds));
+    setCursor(0);
+    setFlipped(false);
+    setDirection(1);
+    setLastAction('step');
+    setRoundStats({ learning: 0, remembered: 0 });
+  }
+
+  function rateCard(vocabularyId: string, bucket: AnkiBucket) {
+    if (!roundIds) {
+      setRoundIds(scopeCards.map((v) => v.vocabularyId));
+    }
+    mark(vocabularyId, bucket);
+    setRoundStats((s) => ({
+      learning: s.learning + (bucket === 'learning' ? 1 : 0),
+      remembered: s.remembered + (bucket === 'remembered' ? 1 : 0),
+    }));
+    setFlipped(false);
+    setDirection(1);
+    setLastAction('step');
+    setCursor((c) => c + 1);
+  }
+
+  function handleStageKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (
+      event.target instanceof HTMLInputElement ||
+      event.target instanceof HTMLTextAreaElement ||
+      event.target instanceof HTMLSelectElement
+    )
+      return;
+    if (!activeCard) return;
+    if (event.key === 'ArrowLeft' && cursor > 0) {
+      event.preventDefault();
+      setFlipped(false);
+      setDirection(-1);
+      setLastAction('step');
+      setCursor(cursor - 1);
+    } else if (event.key === 'ArrowRight' && cursor < activeDeck.length - 1) {
+      event.preventDefault();
+      setFlipped(false);
+      setDirection(1);
+      setLastAction('step');
+      setCursor(cursor + 1);
+    } else if (event.key === '1') {
+      event.preventDefault();
+      rateCard(activeCard.vocabularyId, 'learning');
+    } else if (event.key === '2') {
+      event.preventDefault();
+      rateCard(activeCard.vocabularyId, 'remembered');
+    }
+  }
+
+  const normalizedSearch = search.toLocaleLowerCase('vi');
+  const items = allSaved.filter((v) =>
     `${v.content?.word || ''} ${v.content?.meaning || ''}`
       .toLocaleLowerCase('vi')
-      .includes(search.toLocaleLowerCase('vi')),
+      .includes(normalizedSearch),
   );
+  const learningColumnItems = items.filter((v) => records[v.vocabularyId]?.bucket !== 'remembered');
+  const rememberedColumnItems = items.filter(
+    (v) => records[v.vocabularyId]?.bucket === 'remembered',
+  );
+
+  const activeEntry = activeCard ? records[activeCard.vocabularyId] : undefined;
+  const learningTotal = allSaved.filter(
+    (v) => records[v.vocabularyId]?.bucket !== 'remembered',
+  ).length;
+  const rememberedTotal = allSaved.filter(
+    (v) => records[v.vocabularyId]?.bucket === 'remembered',
+  ).length;
+  const selectedPlayableCount = (
+    filter === 'all' ? playableAll : filter === 'learning' ? playableLearning : playableRemembered
+  ).length;
+  const filterLabel =
+    filter === 'learning' ? 'Chưa nhớ' : filter === 'remembered' ? 'Đã nhớ' : 'Tất cả';
+
   return (
     <>
-      <PageHeading eyebrow="SỔ TỪ VỰNG CỦA BẠN" title="Gặp lại những từ đã học.">
-        Những từ bạn đã lưu từ các bài học, ở cùng một nơi.
+      <PageHeading title="Từ vựng của tôi">
+        Xem các từ đã lưu hoặc chọn Học để ôn bằng flashcard.
       </PageHeading>
-      <label className="search-field">
-        <span className="sr-only">Tìm từ đã lưu</span>
-        <input
-          placeholder="Tìm từ hoặc nghĩa tiếng Việt…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </label>
+
       <FormError error={error} />
-      <div className="learning-focus">
-        <section className="panel vocabulary-list">
-          {!items.length ? (
-            <Empty title={search ? 'Không tìm thấy từ phù hợp.' : 'Bạn chưa lưu từ nào.'}>
-              <Link to="/courses">Mở bài học và chọn “Lưu từ” →</Link>
-            </Empty>
-          ) : (
-            items.map((word) => (
-              <article className="saved-word" key={word.vocabularyId}>
-                <div className="between">
-                  <h2>{word.content?.word || 'Từ vựng không khả dụng'}</h2>
-                  <button
-                    className="text-button"
-                    disabled={!!busy}
-                    onClick={() => void remove(word.vocabularyId)}
-                  >
-                    {busy === word.vocabularyId ? 'Đang bỏ lưu…' : 'Bỏ lưu'}
-                  </button>
+      {importNotice && (
+        <p className="notice success" role="status">
+          {importNotice}
+        </p>
+      )}
+
+      {allSaved.length > 0 && !studying && (
+        <section className="panel vocab-hub stack" aria-label="Bộ từ">
+          <div className="between vocab-hub-bar">
+            <div className="inline-actions vocab-mode-row">
+              <LayoutGroup id="vocab-filter">
+                <div className="segmented-group" role="group" aria-label="Lọc bộ từ">
+                  {(
+                    [
+                      ['all', 'Tất cả', allSaved.length],
+                      ['learning', 'Chưa nhớ', learningTotal],
+                      ['remembered', 'Đã nhớ', rememberedTotal],
+                    ] as const
+                  ).map(([key, label, count]) => {
+                    const active = filter === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        className={`segmented-tab${active ? ' active' : ''}`}
+                        aria-pressed={active}
+                        onClick={() => setFilter(key)}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="vocab-filter-pill"
+                            className="segmented-tab-pill"
+                            aria-hidden="true"
+                            transition={SPRING_PILL}
+                          />
+                        )}
+                        <span className="segmented-tab-label">
+                          {label} ({count})
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
-                {word.availability === 'UNAVAILABLE' || !word.content ? (
-                  <p className="notice">Nguồn từ hiện không khả dụng. Bạn vẫn có thể bỏ lưu.</p>
-                ) : (
-                  <>
-                    <p className="purple">
-                      {word.content.phonetic} · {word.content.meaning}
-                    </p>
-                    {word.content.example && <p>{word.content.example}</p>}
-                  </>
+              </LayoutGroup>
+              <button
+                type="button"
+                className="button vocab-study-trigger"
+                disabled={!selectedPlayableCount}
+                onClick={() => startRound(filter)}
+              >
+                Học
+              </button>
+            </div>
+            <button
+              type="button"
+              className="button secondary"
+              disabled={importing}
+              onClick={() => void importFromCourses()}
+            >
+              {importing ? 'Đang nạp…' : 'Nạp thêm từ khóa học'}
+            </button>
+          </div>
+          <p className="muted">
+            Đang xem <strong>{filterLabel}</strong> ({selectedPlayableCount} từ khả dụng) · Bấm{' '}
+            <strong>Học</strong> để mở Flashcard lật thẻ.
+          </p>
+        </section>
+      )}
+
+      {studying && (
+        <section
+          ref={stageRef}
+          className="panel flashcard-stage stack"
+          aria-label="Học và ôn Flashcard"
+          onKeyDown={handleStageKeyDown}
+        >
+          <div className="between flashcard-stage-header">
+            <div className="stack flashcard-title-group">
+              <h2>Flashcard</h2>
+              <p className="muted">
+                Nhấn vào thẻ để lật · Phím <kbd>1</kbd>: Chưa nhớ · Phím <kbd>2</kbd>: Đã nhớ
+              </p>
+            </div>
+            <div className="inline-actions">
+              <button type="button" className="button secondary" onClick={() => setStudying(false)}>
+                Về danh sách từ
+              </button>
+              <button
+                type="button"
+                className="button secondary"
+                disabled={activeDeck.length < 2}
+                onClick={shuffleCurrent}
+              >
+                Xáo trộn
+              </button>
+              <button
+                type="button"
+                className="button secondary"
+                disabled={!scopeCards.length}
+                onClick={() => startRound(scope)}
+              >
+                Ôn lại từ đầu
+              </button>
+            </div>
+          </div>
+
+          <LayoutGroup id="vocab-scope">
+            <div
+              className="segmented-group flashcard-scope-bar"
+              role="group"
+              aria-label="Bộ thẻ đang ôn"
+            >
+              {(
+                [
+                  ['all', `Tất cả (${playableAll.length})`, playableAll.length === 0],
+                  ['learning', `Chưa nhớ (${playableLearning.length})`, !playableLearning.length],
+                  [
+                    'remembered',
+                    `Đã nhớ (${playableRemembered.length})`,
+                    !playableRemembered.length,
+                  ],
+                ] as const
+              ).map(([key, label, disabled]) => {
+                const active = scope === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`segmented-tab${active ? ' active' : ''}`}
+                    aria-pressed={active}
+                    disabled={disabled}
+                    onClick={() => startRound(key)}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="vocab-scope-pill"
+                        className="segmented-tab-pill"
+                        aria-hidden="true"
+                        transition={SPRING_PILL}
+                      />
+                    )}
+                    <span className="segmented-tab-label">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
+
+          {!activeDeck.length ? (
+            <Empty title="Chưa có từ khả dụng trong bộ thẻ này.">
+              <button type="button" className="button secondary" onClick={() => startRound('all')}>
+                Chuyển sang Tất cả ({playableAll.length})
+              </button>
+            </Empty>
+          ) : isCompleted ? (
+            <motion.div
+              className="flashcard-complete stack"
+              role="status"
+              initial={{ opacity: 0.92, scale: 0.97, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={SPRING_CARD}
+            >
+              <span className="badge success">Hoàn thành lượt ôn</span>
+              <p className="flashcard-complete-title">
+                Bạn vừa ôn xong {activeDeck.length} thẻ: {roundStats.remembered} Đã nhớ ·{' '}
+                {roundStats.learning} Chưa nhớ.
+              </p>
+              <div className="inline-actions">
+                {playableLearning.length > 0 && (
+                  <button type="button" className="button" onClick={() => startRound('learning')}>
+                    Ôn lại {playableLearning.length} từ Chưa nhớ →
+                  </button>
                 )}
-              </article>
-            ))
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => startRound(scope)}
+                >
+                  Học lại bộ thẻ này
+                </button>
+              </div>
+            </motion.div>
+          ) : (
+            activeCard && (
+              <>
+                <MotionProgress
+                  value={cursor}
+                  max={activeDeck.length}
+                  ariaLabel="Tiến độ lượt ôn"
+                />
+                <div className="flashcard-perspective">
+                  <motion.button
+                    ref={flashcardRef}
+                    type="button"
+                    className={`flashcard-card ${flipped ? 'flipped' : ''}`}
+                    aria-expanded={flipped}
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.992 }}
+                    onClick={() => {
+                      setLastAction('flip');
+                      setFlipped((f) => !f);
+                    }}
+                  >
+                    <span className="between flashcard-card-meta">
+                      <span className="eyebrow">
+                        {flipped ? 'MẶT SAU · NGHĨA & VÍ DỤ' : 'MẶT TRƯỚC · TIẾNG ANH'}
+                      </span>
+                      <span className="inline-actions">
+                        <span
+                          className={`badge ${
+                            activeEntry?.bucket === 'remembered'
+                              ? 'success'
+                              : activeEntry?.bucket === 'learning'
+                                ? 'urgent'
+                                : 'neutral'
+                          }`}
+                        >
+                          {activeEntry?.bucket === 'remembered'
+                            ? 'Đã nhớ'
+                            : activeEntry?.bucket === 'learning'
+                              ? 'Chưa nhớ'
+                              : 'Chưa ôn'}
+                        </span>
+                        <span className="muted">
+                          Thẻ {cursor + 1} / {activeDeck.length}
+                        </span>
+                      </span>
+                    </span>
+
+                    <motion.span
+                      key={`${activeCard.vocabularyId}-${flipped ? 'back' : 'front'}`}
+                      className="flashcard-face stack"
+                      initial={{
+                        opacity: 0.92,
+                        rotateX: flipped ? -65 : lastAction === 'flip' ? 65 : 0,
+                        x: lastAction === 'flip' ? 0 : direction * 22,
+                        scale: 0.98,
+                      }}
+                      animate={{ opacity: 1, rotateX: 0, x: 0, scale: 1 }}
+                      transition={SPRING_FLIP}
+                    >
+                      {!flipped ? (
+                        <>
+                          <strong className="flashcard-word" lang="en">
+                            {activeCard.content.word}
+                          </strong>
+                          {activeCard.content.phonetic && (
+                            <span className="purple">{activeCard.content.phonetic}</span>
+                          )}
+                          <span className="muted">
+                            Nhấn vào thẻ hoặc phím Space để lật xem nghĩa
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="flashcard-word-small" lang="en">
+                            {activeCard.content.word}
+                            {activeCard.content.phonetic ? ` · ${activeCard.content.phonetic}` : ''}
+                          </span>
+                          <strong className="flashcard-meaning">
+                            {activeCard.content.meaning}
+                          </strong>
+                          {activeCard.content.example && (
+                            <span className="flashcard-example" lang="en">
+                              “{activeCard.content.example}”
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </motion.span>
+                  </motion.button>
+                </div>
+
+                <div className="between flashcard-controls">
+                  <div className="inline-actions">
+                    <button
+                      type="button"
+                      className="button secondary"
+                      disabled={cursor === 0}
+                      onClick={() => {
+                        setFlipped(false);
+                        setDirection(-1);
+                        setLastAction('step');
+                        setCursor((c) => Math.max(0, c - 1));
+                      }}
+                    >
+                      ← Trước
+                    </button>
+                    <button
+                      type="button"
+                      className="button secondary"
+                      onClick={() => {
+                        setLastAction('flip');
+                        setFlipped((f) => !f);
+                      }}
+                    >
+                      {flipped ? 'Ẩn nghĩa' : 'Lật thẻ'}
+                    </button>
+                    <button
+                      type="button"
+                      className="button secondary"
+                      disabled={cursor >= activeDeck.length - 1}
+                      onClick={() => {
+                        setFlipped(false);
+                        setDirection(1);
+                        setLastAction('step');
+                        setCursor((c) => Math.min(activeDeck.length - 1, c + 1));
+                      }}
+                    >
+                      Tiếp →
+                    </button>
+                  </div>
+                  <div className="inline-actions">
+                    <button
+                      type="button"
+                      className="button anki-again"
+                      onClick={() => rateCard(activeCard.vocabularyId, 'learning')}
+                    >
+                      Chưa nhớ
+                    </button>
+                    <button
+                      type="button"
+                      className="button anki-good"
+                      onClick={() => rateCard(activeCard.vocabularyId, 'remembered')}
+                    >
+                      Đã nhớ
+                    </button>
+                  </div>
+                </div>
+              </>
+            )
           )}
         </section>
-        <aside className="specimen stack">
-          <p className="eyebrow">TỪ ĐƯỢC LƯU</p>
-          <strong className="notebook-count">{list.data!.length}</strong>
-          <h2>
-            Một nơi để tìm lại
-            <br />
-            những từ bạn muốn nhớ.
-          </h2>
-          <hr />
-          <p className="muted">
-            Muốn lưu thêm?
-            <br />
-            Mở bài học và chọn “Lưu từ”.
-          </p>
-          <Link className="button secondary" to="/courses">
-            Về khóa học
-          </Link>
-        </aside>
-      </div>
+      )}
+
+      {!studying && allSaved.length > 0 && (
+        <div className="vocab-toolbar">
+          <label className="search-field">
+            <span className="sr-only">Tìm từ đã lưu</span>
+            <input
+              placeholder="Tìm từ hoặc nghĩa tiếng Việt…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </label>
+        </div>
+      )}
+
+      {!studying &&
+        (!items.length ? (
+          <Empty title={search ? 'Không tìm thấy từ phù hợp.' : 'Bạn chưa lưu từ nào.'}>
+            {search ? (
+              <button className="button secondary" onClick={() => setSearch('')}>
+                Xóa tìm kiếm
+              </button>
+            ) : (
+              <div className="inline-actions">
+                <button
+                  type="button"
+                  className="button"
+                  disabled={importing}
+                  onClick={() => void importFromCourses()}
+                >
+                  {importing ? 'Đang nạp…' : 'Nạp từ vựng từ khóa học để học Flashcard'}
+                </button>
+                <Link className="button secondary" to="/courses">
+                  Mở bài học và chọn “Lưu từ” →
+                </Link>
+              </div>
+            )}
+          </Empty>
+        ) : (
+          <LayoutGroup id="anki-board">
+            <div className="anki-board single-column">
+              {filter === 'all' && (
+                <AnkiColumn
+                  bucket="all"
+                  titleId="anki-col-all"
+                  title="Tất cả từ đã lưu"
+                  emptyText="Chưa có từ đã lưu."
+                  reviewButtonLabel="Học"
+                  items={items}
+                  playableCount={playableAll.length}
+                  records={records}
+                  hideMeaning={hideAllMeaning}
+                  busyId={busy}
+                  onToggleMeaning={() => setHideAllMeaning((v) => !v)}
+                  onReviewBucket={() => startRound('all')}
+                  onReviewWord={(id) => startRound('all', id)}
+                  onMoveWord={mark}
+                  onRemoveWord={(id) => void remove(id)}
+                />
+              )}
+              {filter === 'learning' && (
+                <AnkiColumn
+                  bucket="learning"
+                  titleId="anki-col-learning"
+                  title="Chưa nhớ"
+                  emptyText="Tuyệt vời! Hiện không còn từ nào trong mục Chưa nhớ."
+                  reviewButtonLabel="Ôn lại mục Chưa nhớ"
+                  items={learningColumnItems}
+                  playableCount={playableLearning.length}
+                  records={records}
+                  hideMeaning={hideLearningMeaning}
+                  busyId={busy}
+                  onToggleMeaning={() => setHideLearningMeaning((v) => !v)}
+                  onReviewBucket={() => startRound('learning')}
+                  onReviewWord={(id) => startRound('learning', id)}
+                  onMoveWord={(id, target) => mark(id, target)}
+                  onRemoveWord={(id) => void remove(id)}
+                />
+              )}
+              {filter === 'remembered' && (
+                <AnkiColumn
+                  bucket="remembered"
+                  titleId="anki-col-remembered"
+                  title="Đã nhớ"
+                  emptyText="Chưa có từ nào được đánh dấu Đã nhớ. Bấm “Học” để ôn bằng Flashcard hoặc chọn “Đánh dấu Đã nhớ” ở mục Chưa nhớ."
+                  reviewButtonLabel="Ôn lại mục Đã nhớ"
+                  items={rememberedColumnItems}
+                  playableCount={playableRemembered.length}
+                  records={records}
+                  hideMeaning={hideRememberedMeaning}
+                  busyId={busy}
+                  onToggleMeaning={() => setHideRememberedMeaning((v) => !v)}
+                  onReviewBucket={() => startRound('remembered')}
+                  onReviewWord={(id) => startRound('remembered', id)}
+                  onMoveWord={(id, target) => mark(id, target)}
+                  onRemoveWord={(id) => void remove(id)}
+                />
+              )}
+            </div>
+          </LayoutGroup>
+        ))}
     </>
   );
 }

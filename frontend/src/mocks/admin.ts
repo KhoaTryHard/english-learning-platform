@@ -1,4 +1,6 @@
 import { http, HttpResponse } from 'msw';
+import type { Schema } from '../shared/api/client';
+import { createAdminAssessments, levels } from './data';
 import type { DemoStore } from './data';
 import { recordId, recordTitle } from '../features/admin/api';
 import { isAdminKind } from '../features/admin/AdminPage';
@@ -19,7 +21,170 @@ export function adminHandlers(store: DemoStore, persist: () => void) {
       )
         return error(403, 'CSRF không hợp lệ.');
       const url = new URL(request.url),
-        [, kind, id] = url.pathname.replace('/api/v1', '').split('/').slice(1);
+        [, kind, id, sub, qid] = url.pathname.replace('/api/v1', '').split('/').slice(1);
+      if (kind === 'statistics') {
+        if (request.method !== 'GET') return error(405, 'Thống kê chỉ hỗ trợ đọc.');
+        const courseFilter = url.searchParams.get('courseId') || '';
+        const levelFilter = url.searchParams.get('levelId') || '';
+        if (
+          levelFilter &&
+          (!courseFilter ||
+            !levels.some((l) => l.levelId === levelFilter && l.courseId === courseFilter))
+        )
+          return error(400, 'Trình độ phải thuộc khóa học đã chọn.');
+        const learners = Object.values(store.users).filter((u) => u.profile.role === 'LEARNER');
+        const allCourses = store.adminData.courses as Schema<'Course'>[];
+        const allLessons = store.adminData.lessons as Schema<'Lesson'>[];
+        const allResults = Object.values(store.results).map((r) => r.data);
+        const courses: Schema<'CourseStatistics'>[] = allCourses
+          .filter((c) => !courseFilter || c.courseId === courseFilter)
+          .map((c) => {
+            const cohort = learners.filter((u) => {
+              const setup = store.setups[u.profile.userId];
+              return (
+                setup?.courseId === c.courseId && (!levelFilter || setup.levelId === levelFilter)
+              );
+            });
+            const courseLessonIds = new Set(
+              allLessons.filter((l) => l.courseId === c.courseId).map((l) => l.lessonId),
+            );
+            const averageProgressPercent =
+              cohort.length && courseLessonIds.size
+                ? Number(
+                    (
+                      cohort.reduce((sum, u) => {
+                        const done = (store.completed[u.profile.userId] || []).filter((lid) =>
+                          courseLessonIds.has(lid),
+                        ).length;
+                        return sum + (done / courseLessonIds.size) * 100;
+                      }, 0) / cohort.length
+                    ).toFixed(2),
+                  )
+                : null;
+            const completedLessonCount = learners.reduce((sum, u) => {
+              const setup = store.setups[u.profile.userId];
+              if (levelFilter && setup?.levelId !== levelFilter) return sum;
+              return (
+                sum +
+                (store.completed[u.profile.userId] || []).filter((lid) => courseLessonIds.has(lid))
+                  .length
+              );
+            }, 0);
+            const courseResults = allResults.filter(
+              (r) =>
+                r.courseId === c.courseId && (!levelFilter || r.levelIdAtStart === levelFilter),
+            );
+            const quizTestResults = courseResults.filter((r) => r.assessmentType !== 'EXERCISE');
+            return {
+              courseId: c.courseId,
+              levelId: levelFilter || null,
+              currentLearnerCount: cohort.length,
+              averageProgressPercent,
+              completedLessonCount,
+              attemptCounts: {
+                EXERCISE: courseResults.filter((r) => r.assessmentType === 'EXERCISE').length,
+                QUIZ: courseResults.filter((r) => r.assessmentType === 'QUIZ').length,
+                TEST: courseResults.filter((r) => r.assessmentType === 'TEST').length,
+              },
+              averageQuizTestScorePercent: quizTestResults.length
+                ? Number(
+                    (
+                      quizTestResults.reduce((sum, r) => sum + r.scorePercent, 0) /
+                      quizTestResults.length
+                    ).toFixed(2),
+                  )
+                : null,
+            };
+          });
+        return HttpResponse.json({
+          totalLearners: learners.length,
+          courses,
+          generatedAt: new Date().toISOString(),
+          syncState: 'EVENTUAL',
+        } satisfies Schema<'Statistics'>);
+      }
+      if (kind === 'assessments') {
+        const list = (store.adminAssessments ||= createAdminAssessments());
+        const target = id ? list.find((a) => a.assessmentId === id) : undefined;
+        if (request.method === 'GET') {
+          if (id)
+            return target ? HttpResponse.json(target) : error(404, 'Không tìm thấy bài đánh giá.');
+          const courseFilter = url.searchParams.get('courseId') || '';
+          const typeFilter = url.searchParams.get('type') || '';
+          const filtered = list.filter(
+            (a) =>
+              (!courseFilter || a.courseId === courseFilter) &&
+              (!typeFilter || a.type === typeFilter),
+          );
+          const page = Number(url.searchParams.get('page') || 0),
+            size = Number(url.searchParams.get('size') || 20);
+          return HttpResponse.json({
+            items: filtered.slice(page * size, (page + 1) * size).map((a) => ({
+              assessmentId: a.assessmentId,
+              type: a.type,
+              courseId: a.courseId,
+              lessonId: a.lessonId,
+              title: a.title,
+              timeLimitSeconds: a.timeLimitSeconds,
+              ready: a.ready,
+              questionCount: a.questionCount,
+            })),
+            page,
+            size,
+            totalElements: filtered.length,
+            totalPages: Math.ceil(filtered.length / size),
+          });
+        }
+        if (request.method === 'POST' && !id) {
+          const body = (await request.json()) as Schema<'AssessmentCreate'>;
+          const created: Schema<'AssessmentDetail'> = {
+            assessmentId: crypto.randomUUID(),
+            type: body.type,
+            courseId: body.courseId,
+            lessonId: body.lessonId || null,
+            title: body.title.trim(),
+            timeLimitSeconds: body.type === 'EXERCISE' ? null : body.timeLimitSeconds,
+            ready: false,
+            questionCount: 0,
+            questions: [],
+          };
+          list.push(created);
+          persist();
+          return HttpResponse.json(created, { status: 201 });
+        }
+        if (request.method === 'PATCH' && id && !sub) {
+          if (!target) return error(404, 'Không tìm thấy bài đánh giá.');
+          const body = (await request.json()) as Schema<'AssessmentPatch'>;
+          if (body.ready === true && target.questions.length === 0)
+            return error(409, 'Cần ít nhất một câu hỏi hợp lệ trước khi bật sẵn sàng.');
+          if (body.title !== undefined) target.title = body.title.trim();
+          if (body.timeLimitSeconds !== undefined) target.timeLimitSeconds = body.timeLimitSeconds;
+          if (body.ready !== undefined) target.ready = body.ready;
+          persist();
+          return HttpResponse.json(target);
+        }
+        if (
+          sub === 'questions' &&
+          ((request.method === 'POST' && !qid) || (request.method === 'PUT' && qid))
+        ) {
+          if (!target) return error(404, 'Không tìm thấy bài đánh giá.');
+          const body = (await request.json()) as Schema<'QuestionWrite'>;
+          if (request.method === 'POST') {
+            const added: Schema<'AdminQuestion'> = { ...body, questionId: crypto.randomUUID() };
+            target.questions.push(added);
+            target.questionCount = target.questions.length;
+            persist();
+            return HttpResponse.json(added, { status: 201 });
+          }
+          const idx = target.questions.findIndex((q) => q.questionId === qid);
+          if (idx < 0) return error(404, 'Không tìm thấy câu hỏi.');
+          const updated: Schema<'AdminQuestion'> = { ...body, questionId: qid! };
+          target.questions[idx] = updated;
+          persist();
+          return HttpResponse.json(updated);
+        }
+        return error(405, 'Thao tác không được hỗ trợ.');
+      }
       if (!isAdminKind(kind))
         return error(
           503,

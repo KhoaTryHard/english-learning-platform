@@ -103,7 +103,7 @@ test('Assessment authoring and Statistics error/filter/keyboard states (MOCK con
   await page.getByLabel('Email', { exact: true }).fill(profile.email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill('BrowserFixture2026!');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
-  await expect(page.getByRole('heading', { name: 'Chăm chút từng bài học.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tổng quan quản trị' })).toBeVisible();
   await page.goto('/admin/assessments');
   await page.getByRole('button', { name: `Xem / sửa ${detail.title}` }).click();
   await page.getByRole('button', { name: 'Thêm câu hỏi', exact: true }).click();

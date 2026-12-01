@@ -1,8 +1,10 @@
 import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { api } from '../../shared/api/platform';
 import { useResource } from '../../shared/hooks/useResource';
 import { ErrorState, Loading, PageHeading } from '../../shared/ui/States';
+import { EASE_OUT_QUINT, ProgressRing } from '../../shared/ui/Motion';
 import check from '../../shared/assets/figma/result-imgCircleCheck.svg';
 import clock from '../../shared/assets/figma/result-imgClock.svg';
 import retake from '../../shared/assets/figma/result-imgRotateCcw.svg';
@@ -24,26 +26,41 @@ export function ResultPage() {
         Hoàn thành {new Date(data.completedAt).toLocaleString('vi-VN')}
       </PageHeading>
       <div className="result-grid">
-        <section className="panel stack">
-          <span className="badge success">
+        <motion.section
+          className="panel stack"
+          initial={{ opacity: 0.92, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0, ease: EASE_OUT_QUINT }}
+        >
+          <span className={`badge ${data.status === 'TIMEOUT' ? 'urgent' : 'success'}`}>
             {data.status === 'TIMEOUT' ? 'ĐÃ HẾT GIỜ' : 'ĐÃ HOÀN THÀNH'}
           </span>
           <strong className="score">
             {data.earnedPoints}/{data.maxPoints}
           </strong>
           <p className="muted">Điểm số do máy chủ chấm</p>
-        </section>
-        <section className="panel stack">
+        </motion.section>
+        <motion.section
+          className="panel stack"
+          initial={{ opacity: 0.92, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.05, ease: EASE_OUT_QUINT }}
+        >
           <img className="result-icon" src={check} alt="" />
-          <strong className="score">{data.scorePercent}%</strong>
+          <ProgressRing percent={data.scorePercent} size={84} />
           <p className="muted">Tỷ lệ điểm đạt được</p>
-        </section>
-        <section className="panel stack">
+        </motion.section>
+        <motion.section
+          className="panel stack"
+          initial={{ opacity: 0.92, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.1, ease: EASE_OUT_QUINT }}
+        >
           <img className="result-icon" src={clock} alt="" />
           <strong>Đã lưu kết quả</strong>
           <p className="muted">{new Date(data.completedAt).toLocaleDateString('vi-VN')}</p>
           <small>Các kết quả trước được giữ nguyên.</small>
-        </section>
+        </motion.section>
       </div>
       <div className="inline-actions">
         <Link className="button secondary" to={`/assessments/${data.assessmentId}`}>
@@ -54,7 +71,7 @@ export function ResultPage() {
           className="button"
           to={data.lessonId ? `/lessons/${data.lessonId}` : `/courses/${data.courseId}`}
         >
-          Tiếp tục học
+          {data.lessonId ? 'Về bài học' : 'Về lộ trình'}
           <img src={arrow} alt="" />
         </Link>
       </div>

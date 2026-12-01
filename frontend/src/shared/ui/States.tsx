@@ -63,6 +63,20 @@ export function FormError({ error }: { error: unknown }) {
   );
 }
 
+export function BrandMark({ subtitle }: { subtitle?: string }) {
+  return (
+    <>
+      <span className="brand-mark" aria-hidden="true">
+        L
+      </span>
+      <span className="brand-copy">
+        LinguaTrack
+        {subtitle && <small>{subtitle}</small>}
+      </span>
+    </>
+  );
+}
+
 export function PageHeading({
   eyebrow,
   title,
