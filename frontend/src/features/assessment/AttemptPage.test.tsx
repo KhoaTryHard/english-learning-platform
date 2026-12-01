@@ -71,15 +71,19 @@ it('keeps a save failure visible after a status check until answers are acknowle
   const user = userEvent.setup();
   const attempt = await api.startAttempt(demoId(501), crypto.randomUUID());
   server.use(
-    http.put('*/api/v1/attempts/:id/answers', () =>
-      HttpResponse.json({ message: 'Save failed' }, { status: 503 }),
-    { once: true }),
+    http.put(
+      '*/api/v1/attempts/:id/answers',
+      () => HttpResponse.json({ message: 'Save failed' }, { status: 503 }),
+      { once: true },
+    ),
   );
   let checked = false;
-  server.use(http.get('*/api/v1/attempts/:id', () => {
-    checked = true;
-    return HttpResponse.json(attempt);
-  }));
+  server.use(
+    http.get('*/api/v1/attempts/:id', () => {
+      checked = true;
+      return HttpResponse.json(attempt);
+    }),
+  );
   renderAttempt(attempt.attemptId);
   await user.click(await screen.findByRole('radio', { name: /Could I have the menu/ }));
   await screen.findByText('Save failed');

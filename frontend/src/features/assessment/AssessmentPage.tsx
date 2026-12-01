@@ -1,17 +1,37 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { useAuth } from '../auth/AuthProvider';
 import { useLearning } from '../learning-setup/LearningProvider';
 import { api } from '../../shared/api/platform';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
+import { EASE_OUT_QUINT } from '../../shared/ui/Motion';
 
 export function AssessmentsPage() {
-  const { setup } = useLearning();
+  const { setup, loading: setupLoading, error: setupError, refresh } = useLearning();
   const courseId = setup?.courseId ?? undefined;
   const list = useResource(
-    useCallback((signal: AbortSignal) => api.assessments(courseId, signal), [courseId]),
+    useCallback(
+      (signal: AbortSignal) => (courseId ? api.assessments(courseId, signal) : Promise.resolve([])),
+      [courseId],
+    ),
   );
+  if (setupLoading) return <Loading />;
+  if (setupError) return <ErrorState error={setupError} retry={refresh} />;
+  if (!courseId)
+    return (
+      <>
+        <PageHeading title="Luyện tập Quiz / Test">
+          Mỗi lần làm là một cơ hội luyện tập. Bạn có thể làm lại không giới hạn.
+        </PageHeading>
+        <Empty title="Hãy chọn khóa học trước khi luyện tập.">
+          <Link className="button" to="/setup">
+            Chọn khóa học và trình độ →
+          </Link>
+        </Empty>
+      </>
+    );
   if (list.loading) return <Loading />;
   if (list.error) return <ErrorState error={list.error} retry={list.retry} />;
   return (
@@ -23,8 +43,19 @@ export function AssessmentsPage() {
         <Empty title="Chưa có bài đánh giá khả dụng." />
       ) : (
         <div className="course-grid">
-          {list.data.map((a) => (
-            <article className="panel stack" key={a.assessmentId}>
+          {list.data.map((a, index) => (
+            <motion.article
+              className="panel stack"
+              key={a.assessmentId}
+              initial={{ opacity: 0.92, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.22,
+                delay: Math.min(index, 8) * 0.035,
+                ease: EASE_OUT_QUINT,
+              }}
+              whileHover={{ y: -2 }}
+            >
               <span className="badge">{a.type}</span>
               <h2>{a.title}</h2>
               <p className="muted">
@@ -36,7 +67,7 @@ export function AssessmentsPage() {
               <Link className="button secondary" to={`/assessments/${a.assessmentId}`}>
                 Xem bài →
               </Link>
-            </article>
+            </motion.article>
           ))}
         </div>
       )}
@@ -47,6 +78,7 @@ export function AssessmentsPage() {
 export function AssessmentPage() {
   const { assessmentId = '' } = useParams();
   const { user } = useAuth();
+  const { setup, loading: setupLoading, error: setupError, refresh } = useLearning();
   const metadata = useResource(
     useCallback((signal: AbortSignal) => api.assessment(assessmentId, signal), [assessmentId]),
   );
@@ -83,6 +115,24 @@ export function AssessmentPage() {
   if (metadata.loading) return <Loading />;
   if (metadata.error) return <ErrorState error={metadata.error} retry={metadata.retry} />;
   const assessment = metadata.data!;
+  if (setupLoading) return <Loading />;
+  if (setupError) return <ErrorState error={setupError} retry={refresh} />;
+  if (setup?.courseId !== assessment.courseId)
+    return (
+      <Empty title="Hãy chọn khóa học chứa bài này trước khi bắt đầu.">
+        <div className="inline-actions">
+          <Link
+            className="button"
+            to={`/setup?courseId=${encodeURIComponent(assessment.courseId)}`}
+          >
+            Chọn khóa học này →
+          </Link>
+          <Link className="button secondary" to="/courses">
+            Về danh sách khóa học
+          </Link>
+        </div>
+      </Empty>
+    );
   const inProgress = attempts.data?.filter(
     (a) => a.assessmentId === assessmentId && a.status === 'IN_PROGRESS',
   );
@@ -91,7 +141,12 @@ export function AssessmentPage() {
       <PageHeading eyebrow={assessment.type} title={assessment.title}>
         Hai dạng câu hỏi: Một đáp án và Đúng / Sai.
       </PageHeading>
-      <section className="panel stack">
+      <motion.section
+        className="panel stack"
+        initial={{ opacity: 0.92, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
+      >
         <h2>{assessment.questionCount} câu hỏi</h2>
         <p>
           {assessment.type === 'EXERCISE'
@@ -109,7 +164,7 @@ export function AssessmentPage() {
         >
           {busy ? 'Đang mở bài…' : 'Bắt đầu lượt làm mới →'}
         </button>
-      </section>
+      </motion.section>
       {attempts.loading ? (
         <Loading text="Đang tìm lượt làm chưa hoàn tất…" />
       ) : attempts.error ? (

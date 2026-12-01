@@ -115,7 +115,7 @@ test('LIVE W7: Admin User, hierarchy, resources and atomic XLSX/DOCX import', as
     'utf8',
   ).trim();
   await login(page, adminEmail, secret);
-  await expect(page.getByRole('heading', { name: 'Chăm chút từng bài học.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tổng quan quản trị' })).toBeVisible();
   await page.goto('/admin/users');
   await page.getByLabel('Tìm người dùng').fill(email);
   await page.getByRole('button', { name: 'Áp dụng' }).click();

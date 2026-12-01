@@ -1,9 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
 import { demoStore, server } from '../../../tests/setup';
-import { demoId } from '../../mocks/data';
+import { demoId, vocabulary } from '../../mocks/data';
 import { VocabularyPage } from './VocabularyPage';
 import type { Schema } from '../../shared/api/client';
 
@@ -95,4 +95,59 @@ it('shows a source outage instead of presenting an empty collection and can retr
   expect(screen.queryByText('Bạn chưa lưu từ nào.')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Thử lại' }));
   await screen.findByText('Bạn chưa lưu từ nào.');
+});
+
+it('flips flashcards, sorts words into Chưa nhớ / Đã nhớ columns, and re-reviews each column', async () => {
+  demoStore.saved[demoId(900)] = vocabulary.slice(0, 2).map((w) => ({
+    vocabularyId: w.vocabularyId,
+    addedAt: new Date().toISOString(),
+    availability: 'AVAILABLE',
+    content: {
+      word: w.word,
+      meaning: w.meaning,
+      phonetic: w.phonetic,
+      example: w.example,
+    },
+  }));
+  const user = userEvent.setup();
+  show();
+
+  const study = await screen.findByRole('button', { name: /^Học$/ });
+  expect(screen.queryByRole('region', { name: 'Học và ôn Flashcard' })).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'restaurant' })).toBeVisible();
+  await user.click(study);
+  let stage = await screen.findByRole('region', { name: 'Học và ôn Flashcard' });
+  expect(within(stage).getByText('Thẻ 1 / 2')).toBeVisible();
+  expect(within(stage).queryByText('nhà hàng')).not.toBeInTheDocument();
+
+  await user.click(within(stage).getByRole('button', { name: 'Lật thẻ' }));
+  expect(within(stage).getByText('nhà hàng')).toBeVisible();
+
+  await user.click(within(stage).getByRole('button', { name: /^Đã nhớ$/ }));
+  expect(within(stage).getByText('Thẻ 2 / 2')).toBeVisible();
+
+  await user.click(within(stage).getByRole('button', { name: /^Chưa nhớ$/ }));
+  expect(within(stage).getByText(/Bạn vừa ôn xong 2 thẻ: 1 Đã nhớ · 1 Chưa nhớ/)).toBeVisible();
+
+  await user.click(within(stage).getByRole('button', { name: 'Về danh sách từ' }));
+  const allWords = screen.getByRole('region', { name: 'Tất cả từ đã lưu' });
+  expect(within(allWords).getByRole('heading', { name: 'restaurant' })).toBeVisible();
+  expect(within(allWords).getByRole('heading', { name: 'reservation' })).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Đã nhớ' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Chưa nhớ (1)' }));
+  const learningCol = screen.getByRole('region', { name: 'Chưa nhớ' });
+  expect(within(learningCol).getByRole('heading', { name: 'reservation' })).toBeVisible();
+
+  await user.click(within(learningCol).getByRole('button', { name: 'Ôn lại mục Chưa nhớ' }));
+  stage = screen.getByRole('region', { name: 'Học và ôn Flashcard' });
+  expect(within(stage).getByText('Thẻ 1 / 1')).toBeVisible();
+  expect(within(stage).getByText('reservation')).toBeVisible();
+
+  await user.click(within(stage).getByRole('button', { name: 'Về danh sách từ' }));
+  await user.click(screen.getByRole('button', { name: 'Đã nhớ (1)' }));
+  expect(screen.queryByRole('region', { name: 'Chưa nhớ' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /^Học$/ }));
+  stage = screen.getByRole('region', { name: 'Học và ôn Flashcard' });
+  expect(within(stage).getByText('Thẻ 1 / 1')).toBeVisible();
+  expect(within(stage).getByText('restaurant')).toBeVisible();
 });

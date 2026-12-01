@@ -8,7 +8,7 @@ test('Admin routes, draft CRUD and Learner boundary on desktop/mobile (MOCK)', a
   await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
   await page.waitForURL((url) => url.pathname !== '/login');
-  await expect(page.getByRole('heading', { name: 'Chăm chút từng bài học.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tổng quan quản trị' })).toBeVisible();
   await page.goto('/admin/courses');
   await page.getByRole('button', { name: 'Tạo mới' }).click();
   await page.getByLabel('Tên khóa học').fill('Course browser MOCK');

@@ -7,6 +7,7 @@ import { contents, demoId, lessons, vocabulary } from '../../mocks/data';
 import { api } from '../../shared/api/platform';
 import type { Schema } from '../../shared/api/client';
 import { LessonPage } from './LessonPage';
+import { LearningProvider } from '../learning-setup/LearningProvider';
 
 const lessonId = demoId(201);
 
@@ -26,9 +27,11 @@ function serveLesson(data: Schema<'LessonLearning'>) {
 function renderLesson() {
   return render(
     <MemoryRouter initialEntries={[`/lessons/${lessonId}`]}>
-      <Routes>
-        <Route path="/lessons/:lessonId" element={<LessonPage />} />
-      </Routes>
+      <LearningProvider>
+        <Routes>
+          <Route path="/lessons/:lessonId" element={<LessonPage />} />
+        </Routes>
+      </LearningProvider>
     </MemoryRouter>,
   );
 }
@@ -162,4 +165,30 @@ it('keeps the saved relation visible when Remove fails', async () => {
   await screen.findByText('Remove word failed');
   expect(screen.getByRole('button', { name: 'Bỏ lưu từ' })).toBeEnabled();
   expect(demoStore.saved[demoId(900)]).toHaveLength(1);
+});
+
+it('blocks lessons from unselected courses and omits Chưa nhớ / Đã nhớ controls inside lessons', async () => {
+  demoStore.setups[demoId(900)] = {
+    courseId: demoId(2),
+    levelId: demoId(21),
+    updatedAt: new Date().toISOString(),
+  };
+  const blocked = renderLesson();
+  await screen.findByRole('heading', { name: 'Hãy chọn khóa học này trước khi mở bài.' });
+  expect(screen.getByRole('link', { name: /Chọn khóa học này/ })).toHaveAttribute(
+    'href',
+    `/setup?courseId=${demoId(1)}`,
+  );
+  expect(screen.queryByRole('heading', { name: lessons[0].title })).not.toBeInTheDocument();
+  blocked.unmount();
+
+  demoStore.setups[demoId(900)] = {
+    courseId: demoId(1),
+    levelId: demoId(11),
+    updatedAt: new Date().toISOString(),
+  };
+  renderLesson();
+  await screen.findByRole('heading', { name: lessons[0].title, level: 1 });
+  expect(screen.getByRole('button', { name: 'Lưu từ' })).toBeEnabled();
+  expect(screen.queryByRole('button', { name: /Chưa nhớ|Đã nhớ/ })).not.toBeInTheDocument();
 });

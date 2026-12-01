@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { LayoutGroup, motion } from 'motion/react';
 import { ApiFailure } from '../../shared/api/client';
 import type { Schema } from '../../shared/api/client';
 import { useResource } from '../../shared/hooks/useResource';
 import { ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
+import { EASE_OUT_QUINT, InlineReveal, SPRING_PILL } from '../../shared/ui/Motion';
 import { downloadTemplate, listAdmin, recordId, recordTitle, uploadImport } from './api';
 import type { ImportKind } from './api';
 
@@ -15,24 +17,38 @@ export function ImportPage() {
       <PageHeading eyebrow="QUẢN TRỊ / IMPORT" title="Đưa học liệu vào đúng chỗ.">
         Tải mẫu, chọn đích và nhập một file mỗi lần. Dữ liệu trùng được báo lỗi để kiểm tra lại.
       </PageHeading>
-      <div className="admin-import-tabs" role="group" aria-label="Loại import">
-        <button
-          disabled={pending}
-          className={`button ${kind === 'vocabulary' ? '' : 'secondary'}`}
-          aria-pressed={kind === 'vocabulary'}
-          onClick={() => setKind('vocabulary')}
-        >
-          Vocabulary Excel
-        </button>
-        <button
-          disabled={pending}
-          className={`button ${kind === 'lessons' ? '' : 'secondary'}`}
-          aria-pressed={kind === 'lessons'}
-          onClick={() => setKind('lessons')}
-        >
-          Lesson Word
-        </button>
-      </div>
+      <LayoutGroup id="admin-import-tabs">
+        <div className="segmented-group admin-import-tabs" role="group" aria-label="Loại import">
+          {(
+            [
+              ['vocabulary', 'Vocabulary Excel'],
+              ['lessons', 'Lesson Word'],
+            ] as const
+          ).map(([key, label]) => {
+            const active = kind === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                disabled={pending}
+                className={`segmented-tab${active ? ' active' : ''}`}
+                aria-pressed={active}
+                onClick={() => setKind(key)}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="admin-import-pill"
+                    className="segmented-tab-pill"
+                    aria-hidden="true"
+                    transition={SPRING_PILL}
+                  />
+                )}
+                <span className="segmented-tab-label">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
       <ImportForm key={kind} kind={kind} onPending={setPending} />
     </>
   );
@@ -131,7 +147,7 @@ function ImportForm({
     }
   }
   return (
-    <div className="admin-import-grid">
+    <InlineReveal revealKey={kind} className="admin-import-grid">
       <section className="panel admin-editor">
         <h2>{kind === 'vocabulary' ? 'Import Vocabulary' : 'Import Lesson'}</h2>
         <button className="button secondary" disabled={downloading} onClick={() => void template()}>
@@ -233,7 +249,7 @@ function ImportForm({
         </p>
       </aside>
       {outcome && <ImportOutcome outcome={outcome} />}
-    </div>
+    </InlineReveal>
   );
 }
 
@@ -245,7 +261,14 @@ export function ImportOutcome({ outcome }: { outcome: Schema<'ImportOutcome'> })
       outcome.errors.length === 0 &&
       outcome.createdCount === outcome.createdIds.length;
   return (
-    <section className="panel import-outcome" aria-label="Kết quả import" role="status">
+    <motion.section
+      className="panel import-outcome"
+      aria-label="Kết quả import"
+      role="status"
+      initial={{ opacity: 0.92, y: -6, scale: 0.992 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
+    >
       <h2>
         {!consistent
           ? 'Kết quả cần kiểm tra lại'
@@ -278,9 +301,14 @@ export function ImportOutcome({ outcome }: { outcome: Schema<'ImportOutcome'> })
       </dl>
       {consistent && rejected && <p>Không tạo bản ghi nào từ file này. Sửa file rồi import lại.</p>}
       {outcome.errors.length > 0 && (
-        <div className="admin-table-wrap">
+        <div
+          className="admin-table-wrap"
+          role="region"
+          aria-labelledby="admin-import-issues"
+          tabIndex={0}
+        >
           <table className="admin-table">
-            <caption>Chi tiết lỗi trong file</caption>
+            <caption id="admin-import-issues">Chi tiết lỗi trong file</caption>
             <thead>
               <tr>
                 <th scope="col">Vị trí</th>
@@ -302,6 +330,6 @@ export function ImportOutcome({ outcome }: { outcome: Schema<'ImportOutcome'> })
           </table>
         </div>
       )}
-    </section>
+    </motion.section>
   );
 }

@@ -1,13 +1,34 @@
 :root {
   --purple: #5142d9;
   --ink: #202438;
+  --ink-strong: #172033;
   --paper: #f7f8fa;
+  --canvas: #f5f7fb;
+  --surface: #fff;
+  --surface-subtle: #f8fafc;
   --muted: #606779;
   --navy: #242339;
+  --hero-surface: #16213e;
+  --lesson-hero: #28234e;
   --lavender: #eeebff;
+  --lavender-soft: #f5f7ff;
+  --lavender-line: #ded9fa;
+  --lavender-soft-line: #dce3f5;
   --sand: #fff2dc;
+  --sand-line: #eed5ae;
+  --amber: #8a5000;
+  --amber-ink: #68400b;
   --line: #dfe3eb;
+  --line-subtle: #e4e7ec;
   --mint: #eaf5ef;
+  --mint-line: #bfe3d0;
   --green: #197456;
-  --amber: #9b5a15;
+  --danger-ink: #a52936;
+  --danger-surface: #fff2f1;
+  --danger-line: #ffd8d3;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --shadow-card: 0 4px 12px rgb(16 24 40 / 5%);
+  --shadow-elevated: 0 16px 40px rgb(16 24 40 / 12%);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

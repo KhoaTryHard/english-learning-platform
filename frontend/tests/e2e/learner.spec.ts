@@ -4,11 +4,10 @@ import type { Page } from '@playwright/test';
 const uid = (n: number) => `00000000-0000-4000-8000-${n.toString().padStart(12, '0')}`;
 async function login(page: Page) {
   await page.goto('/login');
-  await expect(page.getByText(/MOCK \/ DEMO/)).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill('hung.demo@example.com');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
-  await expect(page.getByRole('heading', { name: 'Chào Hưng, mình học tiếp nhé.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chào Hưng, tiếp tục học nhé!' })).toBeVisible();
 }
 
 test('register → login → setup → lesson → Exercise/Result, save vocabulary and retake', async ({
@@ -95,6 +94,28 @@ test('Quiz deadline and saved FALSE survive refresh and logout/login', async ({ 
     );
   });
   expect(after).toEqual(before);
+});
+
+test('mobile keyboard navigation restores focus when the menu closes', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Mobile menu only');
+  await login(page);
+  const toggle = page.locator('[aria-controls="learner-sidebar"]');
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  const courses = page
+    .getByRole('navigation', { name: 'Điều hướng chính' })
+    .getByRole('link', { name: 'Khóa học', exact: true });
+  await courses.focus();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('Enter');
+  await courses.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/courses$/);
+  await expect(page.getByRole('main')).toBeFocused();
 });
 
 test('responsive screens and assets have no horizontal overflow', async ({ page }, testInfo) => {
