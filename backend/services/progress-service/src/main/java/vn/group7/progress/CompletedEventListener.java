@@ -21,6 +21,7 @@ public class CompletedEventListener {
   public void receive(ConsumerRecord<String, String> record, Acknowledgment acknowledgment) {
     service.consume(
         record.value(), record.key()); // separate proxied bean commits its DB transaction here
+    vn.group7.core.FinalTestProbe.await("after-progress-commit");
     acknowledgment.acknowledge(); // no ACK when validation or DB commit fails
   }
 }

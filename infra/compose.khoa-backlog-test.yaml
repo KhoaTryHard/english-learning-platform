@@ -78,6 +78,7 @@ services:
       DB_PASSWORD: ${PROGRESS_TEST_DB_PASSWORD:?Load scripts/khoa-backlog-env.ps1}
       USER_URL: http://user:8081
       CONTENT_URL: http://content:8082
+      ASSESSMENT_URL: http://assessment-live:8090
       KAFKA_ENABLED: 'false'
       PLATFORM_KEYS: /keys
       PRIVATE_KEY_FILE: /private/progress.private.pem

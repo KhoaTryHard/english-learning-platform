@@ -44,8 +44,11 @@ public class ServiceGuard extends OncePerRequestFilter {
           tokens.verify(TokenCodec.bearer(request.getHeader("Authorization")), "service", self);
       String caller = identity.getSubject();
       if (path.startsWith("/internal/v1/")) {
-        if (!path.matches("/internal/v1/lessons/[^/]+/exercise-readiness")
-            || !"content".equals(caller))
+        boolean readiness = path.matches("/internal/v1/lessons/[^/]+/exercise-readiness")
+            && "content".equals(caller);
+        boolean statistics = path.equals("/internal/v1/statistics/assessment-results")
+            && "progress".equals(caller);
+        if (!request.getMethod().equals("GET") || !(readiness || statistics))
           throw new ApiError(403, "FORBIDDEN", "Caller is not allowed for this internal API");
       } else {
         if (!"api".equals(caller))

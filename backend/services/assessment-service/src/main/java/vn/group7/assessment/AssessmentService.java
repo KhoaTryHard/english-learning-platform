@@ -505,6 +505,56 @@ public class AssessmentService {
     return Json.map(str(row.get("payload")));
   }
 
+  /** Every stored Result, grouped by its immutable start snapshot. */
+  @Transactional(readOnly = true)
+  public Map<String, Object> statistics(String course, String level) {
+    if (course != null) uuid(course);
+    if (level != null) {
+      uuid(level);
+      if (course == null) throw ApiError.bad("levelId", "courseId is required");
+    }
+    if (course != null) {
+      var context = content.context(course, null);
+      if (level != null) {
+        boolean belongs = Validation.list(context.get("levels")).stream()
+            .anyMatch(item -> level.equals(Validation.uuid(Validation.object(item).get("levelId"))));
+        if (!belongs) throw ApiError.bad("levelId", "Level must belong to Course");
+      }
+    }
+    var grouped = new TreeMap<String, Metric>();
+    db.query("SELECT payload FROM result ORDER BY result_id", (org.springframework.jdbc.core.RowCallbackHandler) rs -> {
+      var result = Json.map(rs.getString(1));
+      String snapshotCourse = Validation.uuid(result.get("courseId"));
+      String snapshotLevel = Validation.nullableId(result.get("levelIdAtStart"));
+      if (course != null && !course.equals(snapshotCourse)
+          || level != null && !level.equals(snapshotLevel)) return;
+      String type = result.get("assessmentType").toString();
+      if (!Validation.TYPES.contains(type)) throw ApiError.dependency();
+      var metric = grouped.computeIfAbsent(snapshotCourse, unused -> new Metric());
+      metric.counts.merge(type, 1L, Long::sum);
+      if (!type.equals("EXERCISE")) {
+        BigDecimal earned = new BigDecimal(result.get("earnedPoints").toString());
+        BigDecimal max = new BigDecimal(result.get("maxPoints").toString());
+        if (earned.signum() < 0 || max.signum() <= 0 || earned.compareTo(max) > 0)
+          throw ApiError.dependency();
+        metric.sum = metric.sum.add(earned.multiply(BigDecimal.valueOf(100))
+            .divide(max, MathContext.DECIMAL128));
+        metric.scored++;
+      }
+    });
+    var rows = new ArrayList<Map<String, Object>>();
+    grouped.forEach((id, metric) -> rows.add(Json.nullable(
+        "courseId", id, "levelId", level, "attemptCounts", metric.counts,
+        "quizTestScoreSum", metric.sum, "quizTestResultCount", metric.scored)));
+    return Map.of("courses", rows, "generatedAt", clock.instant().toString());
+  }
+
+  private static class Metric {
+    final Map<String, Long> counts = new LinkedHashMap<>(Map.of("EXERCISE", 0L, "QUIZ", 0L, "TEST", 0L));
+    BigDecimal sum = BigDecimal.ZERO;
+    long scored;
+  }
+
   public Map<String, Object> attempts(
       String user, String assessmentId, String status, int page, int size) {
     if (status != null && !Set.of("IN_PROGRESS", "SUBMITTED", "TIMEOUT").contains(status))

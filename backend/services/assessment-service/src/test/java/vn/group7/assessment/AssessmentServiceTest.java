@@ -112,7 +112,8 @@ class AssessmentServiceTest {
     @Override
     public Map<String, Object> context(String course, String lesson) {
       if (unavailable) throw ApiError.dependency();
-      return Map.of(lesson == null ? "published" : "visibleToLearner", visible);
+      return Map.of(lesson == null ? "published" : "visibleToLearner", visible,
+          "levels", List.of(Map.of("levelId", LEVEL)));
     }
 
     @Override
@@ -544,9 +545,10 @@ class AssessmentServiceTest {
 
   static class TestPublisher implements EventPublisher {
     boolean fail;
-    final List<String> payloads = new ArrayList<>();
+    final List<String> payloads = new CopyOnWriteArrayList<>();
 
     public void publish(String topic, String key, String payload) throws Exception {
+      assertFalse(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive(), "Kafka network call must be outside a DB transaction");
       if (fail) throw new java.io.IOException("Test broker unavailable");
       assertEquals("assessment.completed.v1", topic);
       assertEquals(USER, key);
@@ -571,6 +573,84 @@ class AssessmentServiceTest {
     assertEquals(1, relay.runBatch(20));
     assertEquals(List.of(original), publisher.payloads);
     assertEquals(0, relay.runBatch(20));
+  }
+
+  @Test
+  void metricsUseAllRetakesAndTimeoutsAndUnroundedRatios() {
+    assertTrue(((List<?>) service.statistics(null, null).get("courses")).isEmpty());
+    String quiz = create("QUIZ");
+    var first = service.putQuestion(quiz, null,
+        Map.of("questionType", "TRUE_FALSE", "content", "one", "points", 1, "correctAnswer", true));
+    service.putQuestion(quiz, null,
+        Map.of("questionType", "TRUE_FALSE", "content", "two", "points", 5, "correctAnswer", true));
+    service.patch(quiz, Map.of("ready", true));
+    String attempt = start(quiz);
+    service.save(attempt, USER, Map.of("answers", List.of(Map.of("questionId", first.get("questionId"),
+        "questionType", "TRUE_FALSE", "value", true))));
+    service.submit(attempt, USER, trace());
+    String timeout = start(quiz);
+    clock.now = clock.now.plusSeconds(121);
+    service.expireDue();
+    assertEquals("TIMEOUT", service.attempt(timeout, USER).get("status"));
+    service.submit(start(ready()), USER, trace());
+    var rows = (List<?>) service.statistics(COURSE, LEVEL).get("courses");
+    var metric = (Map<?, ?>) rows.getFirst();
+    assertEquals(2L, metric.get("quizTestResultCount"));
+    assertEquals(2L, ((Map<?, ?>) metric.get("attemptCounts")).get("QUIZ"));
+    assertEquals(1L, ((Map<?, ?>) metric.get("attemptCounts")).get("EXERCISE"));
+    assertEquals(0L, ((Map<?, ?>) metric.get("attemptCounts")).get("TEST"));
+    var sum = new java.math.BigDecimal(metric.get("quizTestScoreSum").toString());
+    assertTrue(sum.subtract(new java.math.BigDecimal("16.66666666666666666666666666666667")).abs()
+        .compareTo(new java.math.BigDecimal("0.00000000000000000001")) < 0);
+    assertEquals(400, assertThrows(ApiError.class, () -> service.statistics(null, LEVEL)).status);
+    assertEquals(400, assertThrows(ApiError.class, () -> service.statistics(COURSE, trace())).status);
+    content.unavailable = true;
+    assertEquals(503, assertThrows(ApiError.class, () -> service.statistics(COURSE, null)).status);
+  }
+
+  @Test
+  void concurrentSaveSubmitAndExpiryHaveOneTerminalResult() throws Exception {
+    String id = create("TEST");
+    tf(id, false);
+    service.patch(id, Map.of("ready", true));
+    String attempt = start(id);
+    clock.now = clock.now.plusSeconds(121);
+    try (var executor = Executors.newFixedThreadPool(3)) {
+      var futures = List.of(
+          executor.submit(() -> service.save(attempt, USER, Map.of("answers", List.of()))),
+          executor.submit(() -> service.submit(attempt, USER, trace())),
+          executor.submit(() -> { service.expireDue(); return Map.of(); }));
+      for (var future : futures) future.get(15, TimeUnit.SECONDS);
+    }
+    assertEquals(1, db.queryForObject("SELECT count(*) FROM result", Integer.class));
+    assertEquals(1, db.queryForObject("SELECT count(*) FROM outbox_event", Integer.class));
+    assertEquals("TIMEOUT", service.attempt(attempt, USER).get("status"));
+  }
+
+  @Test
+  void liveClaimIsSkippedAndExpiredClaimIsRecovered() {
+    publisher.payloads.clear();
+    publisher.fail = false;
+    service.submit(start(ready()), USER, trace());
+    db.update("UPDATE outbox_event SET claim_token=?,claim_until=?", UUID.randomUUID(),
+        java.sql.Timestamp.from(Instant.now().plusSeconds(60)));
+    assertEquals(0, relay.runBatch(1));
+    db.update("UPDATE outbox_event SET claim_until=?", java.sql.Timestamp.from(Instant.now().minusSeconds(1)));
+    assertEquals(1, relay.runBatch(1));
+    assertEquals(1, publisher.payloads.size());
+  }
+
+  @Test
+  void twoRelaysCannotPublishTheSameLiveClaim() throws Exception {
+    publisher.payloads.clear();
+    publisher.fail = false;
+    service.submit(start(ready()), USER, trace());
+    try (var executor = Executors.newFixedThreadPool(2)) {
+      var first = executor.submit(() -> relay.runBatch(1));
+      var second = executor.submit(() -> relay.runBatch(1));
+      assertEquals(1, first.get(15, TimeUnit.SECONDS) + second.get(15, TimeUnit.SECONDS));
+    }
+    assertEquals(1, publisher.payloads.size());
   }
 
   @Test

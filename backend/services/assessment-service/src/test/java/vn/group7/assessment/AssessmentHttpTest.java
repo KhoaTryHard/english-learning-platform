@@ -118,6 +118,19 @@ class AssessmentHttpTest {
   }
 
   @Test
+  void metricsSourceAllowsOnlyProgressGet() throws Exception {
+    String path = "/internal/v1/statistics/assessment-results";
+    var progress = new TokenCodec(keys.toString(), "progress");
+    mvc.perform(get(path).header("Authorization", "Bearer " + progress.service("assessment")))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.courses").isEmpty());
+    mvc.perform(get(path).header("Authorization", "Bearer " + contentTokens.service("assessment")))
+        .andExpect(status().isForbidden());
+    mvc.perform(get(path)).andExpect(status().isUnauthorized());
+    mvc.perform(post(path).header("Authorization", "Bearer " + progress.service("assessment")))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
   void principalIsBoundToMethodPathAndAudience() throws Exception {
     String path = "/api/v1/assessments";
     for (String assertion :

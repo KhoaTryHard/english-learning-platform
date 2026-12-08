@@ -128,6 +128,7 @@ public class ProgressService {
             count,
             Timestamp.from(clock.instant()));
     }
+    FinalTestProbe.await("before-progress-commit");
     return Outcome.APPLIED;
   }
 

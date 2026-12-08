@@ -1,0 +1,188 @@
+"""Real broker/process fault acceptance. Requires the TEST-only probe overlay."""
+import argparse
+import copy
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+import uuid
+
+import verify_final_live as live
+from test_runtime import require_docker_test
+
+ROOT=live.ROOT
+PROBES=ROOT/'.tools/final-faults'
+
+
+def docker(*arguments, data=None):
+    result=subprocess.run(['docker','compose',*arguments],cwd=ROOT,input=data,capture_output=True,text=True)
+    if result.returncode:
+        raise AssertionError('Docker TEST operation failed: '+' '.join(arguments[:3]))
+    return result.stdout.strip()
+
+
+def health(port):
+    try:
+        import urllib.request
+        with urllib.request.urlopen('http://127.0.0.1:'+str(port)+'/actuator/health',timeout=3) as response:
+            return json.load(response)['status']=='UP'
+    except Exception: return False
+
+
+def restart(service,port):
+    docker('start',service)
+    live.wait(service+' recovers',lambda:health(port),True,120)
+
+
+def arm(point):
+    PROBES.mkdir(parents=True,exist_ok=True)
+    (PROBES/(point+'.hit')).unlink(missing_ok=True)
+    (PROBES/(point+'.arm')).write_text('isolated TEST')
+
+
+def disarm(point):
+    (PROBES/(point+'.arm')).unlink(missing_ok=True)
+
+
+def hit(point):
+    live.wait('Reached '+point,lambda:(PROBES/(point+'.hit')).exists(),True,40)
+
+
+def count_history(user):
+    return int(live.sql('progress',"SELECT count(*) FROM learning_history WHERE user_id='"+user+"'"))
+
+
+def source_event(attempt):
+    return json.loads(live.sql('assessment',"SELECT payload FROM outbox_event WHERE submission_id='"+attempt+"'"))
+
+
+def send(event,key):
+    docker('exec','-T','kafka','/opt/kafka/bin/kafka-console-producer.sh','--bootstrap-server','kafka:29092',
+           '--topic','assessment.completed.v1','--property','parse.key=true','--property','key.separator=\t',
+           data=key+'\t'+json.dumps(event,separators=(',',':'))+'\n')
+
+
+def offset():
+    value=docker('exec','-T','kafka','/opt/kafka/bin/kafka-get-offsets.sh','--bootstrap-server','kafka:29092',
+                 '--topic','assessment.completed.v1')
+    return sum(int(line.rsplit(':',1)[1]) for line in value.splitlines() if line.startswith('assessment.completed.v1:'))
+
+
+def group_offset():
+    value=docker('exec','-T','kafka','/opt/kafka/bin/kafka-consumer-groups.sh','--bootstrap-server','kafka:29092',
+                 '--group','progress-assessment-v1','--describe')
+    rows=[line.split() for line in value.splitlines() if 'assessment.completed.v1 ' in line]
+    return sum(int(row[3]) for row in rows if row[3].isdigit())
+
+
+def run(state):
+    owner=live.admin();learner,account=live.register();user=account['userId']
+    learner.call('PUT','/me/learning-setup',dict(courseId=live.COURSE,levelId=live.LEVEL))
+    quiz=state['quiz']
+    # Broker outage preserves a committed Result and its pending event.
+    try:
+        docker('stop','kafka')
+        attempt=live.start(learner,quiz);result=live.submit(learner,attempt)
+        live.check('Result survives broker outage',learner.call('GET','/results/'+result['resultId'])['resultId'],result['resultId'])
+        live.check('Outbox pending while broker down',live.sql('assessment',"SELECT status FROM outbox_event WHERE submission_id='"+attempt['attemptId']+"'"),'PENDING')
+        live.check('No fabricated History while broker down',count_history(user),0)
+    finally:
+        docker('start','kafka');live.wait('Broker recovery',lambda:docker('exec','-T','kafka','/opt/kafka/bin/kafka-broker-api-versions.sh','--bootstrap-server','localhost:29092')!='',True,120)
+    live.wait('Broker recovery delivers pending Result',lambda:count_history(user),1,120)
+    # Kill publisher after ACK and before marking SENT. Its lease must expire and replay.
+    before_offset=offset();arm('after-publish')
+    try:
+        attempt=live.start(learner,quiz);live.submit(learner,attempt);hit('after-publish')
+        live.wait('Published event reached Progress',lambda:count_history(user),2)
+        event=source_event(attempt['attemptId'])
+        live.check('Publish ACK before mark leaves PENDING',live.sql('assessment',"SELECT status FROM outbox_event WHERE submission_id='"+attempt['attemptId']+"'"),'PENDING')
+        docker('kill','-s','SIGKILL','assessment-live')
+    finally:
+        disarm('after-publish');restart('assessment-live',8090)
+    live.wait('Expired publisher claim replayed',lambda:live.sql('assessment',"SELECT status FROM outbox_event WHERE submission_id='"+attempt['attemptId']+"'"),'SENT',120)
+    live.check('Crash replay stable event bytes',source_event(attempt['attemptId']),event)
+    live.check('Crash replay produced another broker record',offset()>=before_offset+2)
+    live.check('Crash replay deduplicated History',count_history(user),2)
+    # Kill consumer before its transaction commits.
+    arm('before-progress-commit')
+    try:
+        attempt=live.start(learner,quiz);live.submit(learner,attempt);hit('before-progress-commit')
+        live.check('Uncommitted History invisible',count_history(user),2)
+        docker('kill','-s','SIGKILL','progress-live')
+    finally:
+        disarm('before-progress-commit');restart('progress-live',8091)
+    live.wait('Consumer rollback redelivered',lambda:count_history(user),3,120)
+    # Kill after DB commit but before Kafka ACK: record must redeliver without duplication.
+    prior=group_offset();arm('after-progress-commit')
+    try:
+        attempt=live.start(learner,quiz);live.submit(learner,attempt);hit('after-progress-commit')
+        live.check('History durable before ACK',count_history(user),4)
+        live.check('Offset not advanced before ACK',group_offset(),prior)
+        docker('kill','-s','SIGKILL','progress-live')
+    finally:
+        disarm('after-progress-commit');restart('progress-live',8091)
+    live.wait('Consumer replay ACK catches up',lambda:group_offset(),offset(),120)
+    live.check('After commit redelivery deduplicated',count_history(user),4)
+    valid=source_event(attempt['attemptId'])
+    send(valid,user)
+    live.wait('Exact duplicate ACK',lambda:group_offset(),offset(),120)
+    live.check('Exact duplicate History no-op',count_history(user),4)
+    # A conflicting event must land in DLT; original business data remains intact.
+    conflicting=copy.deepcopy(valid);conflicting['payload']['earnedPoints']=1
+    send(conflicting,user)
+    live.wait('Conflict recovered to DLT',lambda:group_offset(),offset(),120)
+    live.check('Conflict does not overwrite History',count_history(user),4)
+    # Invalid event, broker failure during DLT publication: offset may only commit after recovery.
+    arm('before-dlt');prior=group_offset()
+    try:
+        send({'eventId':str(uuid.uuid4()),'invalid':'schema'},user);hit('before-dlt')
+        docker('stop','kafka');disarm('before-dlt');time.sleep(12)
+    finally:
+        disarm('before-dlt');docker('start','kafka')
+    live.wait('DLT broker recovers and original offset advances',lambda:group_offset(),offset(),120)
+    live.check('Invalid event leaves business rows unchanged',count_history(user),4)
+    # Replaying valid original preserves eventId/key/payload and remains a no-op.
+    send(valid,user);live.wait('Manual replay acknowledged',lambda:group_offset(),offset(),120)
+    live.check('Manual replay no duplicate History',count_history(user),4)
+    # Required source failures are real service/DB outages, then recovery.
+    for service,port in [('content',18082),('assessment-live',8090),('user',18081)]:
+        try:
+            docker('stop',service);owner.call('GET','/admin/statistics?courseId='+live.COURSE,expected=503)
+            live.check('Statistics source outage '+service,True)
+        finally: restart(service,port)
+        owner.call('GET','/admin/statistics?courseId='+live.COURSE)
+        live.check('Statistics source recovery '+service,True)
+    for db in ['assessment','progress']:
+        try:
+            docker('stop',db+'-db');owner.call('GET','/admin/statistics?courseId='+live.COURSE,expected=503)
+            live.check('Statistics DB outage '+db,True)
+        finally:
+            docker('start',db+'-db');time.sleep(4)
+        live.wait('Statistics DB recovery '+db,lambda:read_statistics(owner),True,120)
+    return dict(userId=user,historyCount=count_history(user),topicEndOffset=offset(),consumerOffset=group_offset())
+
+
+def read_statistics(owner):
+    try: return isinstance(owner.call('GET','/admin/statistics?courseId='+live.COURSE),dict)
+    except Exception: return False
+
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--state',type=Path,required=True);parser.add_argument('--report',type=Path,required=True)
+    args=parser.parse_args();require_docker_test(['user','content','assessment-live','progress-live','kafka'])
+    if args.report.exists(): raise SystemExit('Use fresh report')
+    report=dict(status='RUNNING',startedAt=datetime.now(timezone.utc).isoformat(),kind='REAL_KAFKA_POSTGRES_PROCESS_FAULTS',checks=live.CHECKS)
+    try:
+        report['observed']=run(json.loads(args.state.read_text()));report['status']='PASS'
+    except Exception as error:
+        report.update(status='FAIL',failure=str(error));raise
+    finally:
+        for point in ['after-publish','before-progress-commit','after-progress-commit','before-dlt']:disarm(point)
+        report['finishedAt']=datetime.now(timezone.utc).isoformat()
+        args.report.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+    print('Final fault/recovery PASS:',len(live.CHECKS),'checks')
+
+
+if __name__=='__main__':main()

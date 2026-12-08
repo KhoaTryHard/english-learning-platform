@@ -1,0 +1,14 @@
+# Isolated TEST only. Probe files coordinate real container crashes at transaction boundaries.
+services:
+  assessment-live:
+    environment:
+      FINAL_TEST_FAULTS: '1'
+      FINAL_TEST_FAULT_DIR: /final-faults
+    volumes:
+      - ./.tools/final-faults:/final-faults
+  progress-live:
+    environment:
+      FINAL_TEST_FAULTS: '1'
+      FINAL_TEST_FAULT_DIR: /final-faults
+    volumes:
+      - ./.tools/final-faults:/final-faults

@@ -43,7 +43,10 @@ public class KafkaConfiguration {
                 return next < milliseconds.length ? milliseconds[next++] : STOP;
               }
             };
-    var errors = new DefaultErrorHandler(recoverer, delays);
+    var errors = new DefaultErrorHandler((record, exception) -> {
+      vn.group7.core.FinalTestProbe.await("before-dlt");
+      recoverer.accept(record, exception);
+    }, delays);
     errors.addNotRetryableExceptions(IllegalArgumentException.class);
     errors.setCommitRecovered(true);
     var factory = new ConcurrentKafkaListenerContainerFactory<String, String>();

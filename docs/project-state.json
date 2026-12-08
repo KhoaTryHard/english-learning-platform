@@ -2,8 +2,8 @@
   "schema_version": 1,
   "project": {
     "summary": "English learning MVP: final integration and evidence-backed acceptance led by Khoa.",
-    "product_type": "web-app",
-    "lifecycle": "development"
+    "product_type": "product",
+    "lifecycle": "active"
   },
   "structure": {
     "roots": [
@@ -84,18 +84,14 @@
   "flows": [],
   "backlog": [],
   "status": {
-    "lifecycle": "development",
+    "lifecycle": "active",
     "health": "at_risk",
     "phase": "implementation",
     "summary": "Statistics, Kafka reliability, final frontend regression and delivery evidence in progress.",
     "updated_at": "2026-12-08T09:11:04.565Z",
     "blockers": [],
     "risks": [],
-    "next_actions": [
-      "Complete Statistics and relay lease",
-      "Run final Docker E2E",
-      "Complete delivery documentation"
-    ],
+    "next_actions": [],
     "next_update_at": null
   }
 }
