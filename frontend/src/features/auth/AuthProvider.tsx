@@ -5,6 +5,7 @@ import { ApiFailure, resetCsrf } from '../../shared/api/client';
 import { api } from '../../shared/api/platform';
 import { ErrorState, Loading } from '../../shared/ui/States';
 import { rememberSession, restoreSession } from './session';
+import { discardLegacyAnkiStore } from '../vocabulary/ankiStore';
 
 interface AuthContextValue {
   user: Schema<'Profile'> | null;
@@ -14,6 +15,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  useEffect(discardLegacyAnkiStore, []);
   const [user, updateUser] = useState<Schema<'Profile'> | null>(null);
   const setUser = useCallback((next: Schema<'Profile'> | null) => {
     rememberSession(next);

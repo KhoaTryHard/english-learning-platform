@@ -8,6 +8,7 @@ import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
 import { MotionProgress, SPRING_CARD, SPRING_FLIP, SPRING_PILL } from '../../shared/ui/Motion';
 import { loadCourseTree } from '../learning/courseTree';
+import { useAuth } from '../auth/AuthProvider';
 import { useAnkiStore } from './ankiStore';
 import type { AnkiBucket, AnkiMap } from './ankiStore';
 
@@ -193,8 +194,13 @@ function AnkiColumn({
 }
 
 export function VocabularyPage() {
+  const { user } = useAuth();
+  return user ? <VocabularyCollection key={user.userId} userId={user.userId} /> : null;
+}
+
+function VocabularyCollection({ userId }: { userId: string }) {
   const list = useResource(api.vocabulary);
-  const { records, mark } = useAnkiStore();
+  const { records, mark } = useAnkiStore(userId);
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState<string>();
   const [importing, setImporting] = useState(false);

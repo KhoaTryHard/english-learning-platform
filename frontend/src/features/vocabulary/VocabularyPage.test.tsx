@@ -6,6 +6,7 @@ import { demoStore, server } from '../../../tests/setup';
 import { demoId, vocabulary } from '../../mocks/data';
 import { VocabularyPage } from './VocabularyPage';
 import type { Schema } from '../../shared/api/client';
+import { AuthProvider } from '../auth/AuthProvider';
 
 const saved: Schema<'SavedVocabulary'> = {
   vocabularyId: demoId(301),
@@ -16,7 +17,9 @@ const saved: Schema<'SavedVocabulary'> = {
 const show = () =>
   render(
     <MemoryRouter>
-      <VocabularyPage />
+      <AuthProvider>
+        <VocabularyPage />
+      </AuthProvider>
     </MemoryRouter>,
   );
 it('keeps an unavailable relation removable and does not drop it when Remove fails', async () => {
