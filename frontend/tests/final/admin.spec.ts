@@ -31,14 +31,14 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   await page.getByLabel('Tìm người dùng').fill(account.email);
   await page.getByRole('button', { name: 'Áp dụng', exact: true }).click();
   await page.getByRole('button', { name: `Xem / sửa Target ${suffix}`, exact: true }).click();
-  await page.getByLabel('Trạng thái tài khoản', { exact: true }).selectOption('BLOCKED');
+  await page.getByRole('combobox', { name: 'Trạng thái tài khoản', exact: true }).selectOption('BLOCKED');
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
   await expect(page.getByText('Đã lưu thay đổi trên máy chủ.')).toBeVisible();
   expect(
     (await api<Schema<'Profile'>>(admin, 'GET', `/admin/users/${account.profile.userId}`)).status,
   ).toBe('BLOCKED');
   await page.getByRole('button', { name: `Xem / sửa Target ${suffix}`, exact: true }).click();
-  await page.getByLabel('Trạng thái tài khoản', { exact: true }).selectOption('ACTIVE');
+  await page.getByRole('combobox', { name: 'Trạng thái tài khoản', exact: true }).selectOption('ACTIVE');
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
   await expect(page.getByText('Đã lưu thay đổi trên máy chủ.')).toBeVisible();
   expect(
@@ -169,7 +169,7 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   await screenReceipt(page, info, 'admin-import');
 });
 
-test('LIVE Statistics: actual metrics, Course/Level selector/filter, global total and empty-denominator null', async ({
+test('LIVE Statistics: actual metrics, Course/Level filter, global total and empty-denominator null', async ({
   page,
   admin,
 }, info) => {
@@ -205,11 +205,10 @@ test('LIVE Statistics: actual metrics, Course/Level selector/filter, global tota
   await page.goto('/admin/statistics');
   await expect(page.getByRole('heading', { name: 'Thống kê', exact: true })).toBeVisible();
   const course = page.getByRole('combobox', { name: 'Khóa học', exact: true });
-  const level = page.getByRole('combobox', { name: 'Trình độ (tùy chọn)', exact: true });
+  const level = page.getByRole('textbox', { name: 'Mã trình độ (tùy chọn)', exact: true });
   expect(await level.isDisabled()).toBe(true);
   await course.selectOption(courseId);
-  await expect(level.locator(`option[value="${levelId}"]`)).toHaveCount(1);
-  await level.selectOption(levelId);
+  await level.fill(levelId);
   const filteredResponse = page.waitForResponse((r) => {
     const url = new URL(r.url());
     return (
@@ -250,9 +249,7 @@ test('LIVE Statistics: actual metrics, Course/Level selector/filter, global tota
   await screenReceipt(page, info, 'statistics-live-filtered');
   await course.selectOption(otherCourseId);
   await expect(level).toHaveValue('');
-  await expect(level.locator(`option[value="${otherLevelId}"]`)).toHaveCount(1);
-  await expect(level.locator(`option[value="${levelId}"]`)).toHaveCount(0);
-  await level.selectOption(otherLevelId);
+  await level.fill(otherLevelId);
   await course.selectOption(empty.courseId);
   await expect(level).toHaveValue('');
   const emptyResponse = page.waitForResponse((r) => {

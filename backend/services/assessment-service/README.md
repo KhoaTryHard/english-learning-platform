@@ -118,8 +118,11 @@ seed lại để tránh tạo trùng Exercise. Mapping V1 có một Exercise cho
 - Learner: list/get Assessment, get Lesson Exercise.
 - Start attempt, get/resume attempt, PUT toàn bộ answers, submit.
 - Get Result, list own Attempts/Results với paging/filter theo approved API.
-- Internal: `GET /internal/v1/lessons/{lessonId}/exercise-readiness`, chỉ cho
-  caller `content`. Endpoint chỉ đọc Assessment DB, không callback Content.
+- Internal readiness: `GET /internal/v1/lessons/{lessonId}/exercise-readiness`, caller `content`.
+- Internal Statistics: `GET /internal/v1/statistics/assessment-results`, caller `progress`;
+  mọi Result theo Course/Level snapshot, gồm retake/TIMEOUT. Tỷ lệ điểm dùng
+  phân số chính xác, rồi chuyển tổng thành decimal đủ precision để Progress làm tròn DTO
+  hai chữ số đúng ngưỡng; không cộng scorePercent đã làm tròn.
 
 Ngoài health, các route cần signed service JWT. Public owner routes cần thêm
 `X-Gateway-Principal`, kiểm audience/method/path/role/session ID. Gateway/User
@@ -143,9 +146,11 @@ giữ nguyên. Xem `docs/contracts/internal-auth-decision-2026-11-01.md`.
   có revision để chống stale writes giữa nhiều tab.
 - Submit/finalizer khóa cùng submission; Result unique submission. Result,
   Outbox và trạng thái submission commit trong cùng transaction.
-- Outbox topic `assessment.completed.v1`, key=userId. Relay chỉ mark SENT sau
-  broker ACK; lỗi giữ PENDING/retry count. Crash sau publish/trước mark sẽ phát
-  lại cùng eventId/payload. Khi Kafka tắt, event tiếp tục PENDING.
+- Outbox topic `assessment.completed.v1`, key=userId. V2 thêm claim_token/claim_until.
+  Relay claim từng event trong transaction ngắn với SKIP LOCKED, lease 60 giây;
+  publish ngoài transaction, chờ ACK tối đa 10 giây, rồi mark SENT với đúng token.
+  Lỗi gửi/mark giữ PENDING và tăng retry count; crash để lease hết hạn rồi replay
+  cùng eventId/key/payload. Kafka tắt thì event tiếp tục PENDING.
 - Relay có DB/publisher tests; broker E2E thuộc #30/#34. Gateway/readiness/DB503
   HOST integration có checkpoint riêng trong bàn giao hiện hành; không suy thành
   Kafka E2E hoặc Docker deployment.
@@ -154,3 +159,9 @@ giữ nguyên. Xem `docs/contracts/internal-auth-decision-2026-11-01.md`.
 
 Lưu command/SHA/environment/result khi chạy thủ công. Peer review và tích hợp
 Gateway/User/Content thật được theo dõi riêng ở #4/#20/#25/#42.
+
+Final implementation by Khoa, 08/12/2026: Idempotency-Key giữ cùng vòng đời Attempt.
+Save full replacement; giữa nhiều tab, lần lưu được server chấp nhận sau cùng thắng.
+Submit/expiry cùng khóa submission. Test probes chỉ bật bằng FINAL_TEST_FAULTS=1
+và FINAL_TEST_FAULT_DIR trong overlay TEST; mặc định tắt.
+Kết quả nghiệm thu hiện hành: [verification](../../../docs/verification.md).

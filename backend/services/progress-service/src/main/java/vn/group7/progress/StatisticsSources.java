@@ -143,7 +143,7 @@ public class StatisticsSources {
       var level = object(item);
       fields(level, "courseId", "levelId", "name");
       require(course.equals(id(level.get("courseId"))));
-      require(level.get("name") instanceof String name && !name.isEmpty() && name.length() <= 200);
+      require(level.get("name") instanceof String name && !name.isEmpty() && name.codePointCount(0, name.length()) <= 200);
       require(levels.add(id(level.get("levelId"))));
     }
     return new Course(course, count(value.get("totalLessons")), Set.copyOf(levels));

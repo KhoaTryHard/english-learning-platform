@@ -523,7 +523,14 @@ public class AssessmentService {
     }
     var grouped = new TreeMap<String, Metric>();
     db.query("SELECT payload FROM result ORDER BY result_id", (org.springframework.jdbc.core.RowCallbackHandler) rs -> {
-      var result = Json.map(rs.getString(1));
+      Map<String, Object> result;
+      try {
+        result = Json.M.readerFor(new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {})
+            .with(com.fasterxml.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+            .readValue(rs.getString(1));
+      } catch (java.io.IOException invalid) {
+        throw ApiError.dependency();
+      }
       String snapshotCourse = Validation.uuid(result.get("courseId"));
       String snapshotLevel = Validation.nullableId(result.get("levelIdAtStart"));
       if (course != null && !course.equals(snapshotCourse)
@@ -537,22 +544,40 @@ public class AssessmentService {
         BigDecimal max = new BigDecimal(result.get("maxPoints").toString());
         if (earned.signum() < 0 || max.signum() <= 0 || earned.compareTo(max) > 0)
           throw ApiError.dependency();
-        metric.sum = metric.sum.add(earned.multiply(BigDecimal.valueOf(100))
-            .divide(max, MathContext.DECIMAL128));
+        metric.add(earned, max);
         metric.scored++;
       }
     });
     var rows = new ArrayList<Map<String, Object>>();
     grouped.forEach((id, metric) -> rows.add(Json.nullable(
         "courseId", id, "levelId", level, "attemptCounts", metric.counts,
-        "quizTestScoreSum", metric.sum, "quizTestResultCount", metric.scored)));
+        "quizTestScoreSum", metric.sum(), "quizTestResultCount", metric.scored)));
     return Map.of("courses", rows, "generatedAt", clock.instant().toString());
   }
 
   private static class Metric {
     final Map<String, Long> counts = new LinkedHashMap<>(Map.of("EXERCISE", 0L, "QUIZ", 0L, "TEST", 0L));
-    BigDecimal sum = BigDecimal.ZERO;
+    BigInteger numerator = BigInteger.ZERO, denominator = BigInteger.ONE;
     long scored;
+
+    void add(BigDecimal earned, BigDecimal max) {
+      int scale = Math.max(earned.scale(), max.scale());
+      BigInteger n = earned.setScale(scale).unscaledValue().multiply(BigInteger.valueOf(100));
+      BigInteger d = max.setScale(scale).unscaledValue();
+      numerator = numerator.multiply(d).add(n.multiply(denominator));
+      denominator = denominator.multiply(d);
+      BigInteger common = numerator.gcd(denominator);
+      numerator = numerator.divide(common);
+      denominator = denominator.divide(common);
+    }
+
+    BigDecimal sum() {
+      // Accumulate exact fractions first. This precision also preserves any final 2-decimal
+      // HALF_UP boundary after division by resultCount: a nonzero gap is >=1/(200*denominator).
+      int scale = Math.max(34, denominator.toString().length() + 4);
+      return new BigDecimal(numerator).divide(new BigDecimal(denominator), scale, RoundingMode.HALF_UP)
+          .stripTrailingZeros();
+    }
   }
 
   public Map<String, Object> attempts(

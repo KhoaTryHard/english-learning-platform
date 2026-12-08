@@ -9,7 +9,8 @@ import subprocess
 import time
 import uuid
 
-import verify_final_live as live
+import importlib
+live = importlib.import_module("verify-final-live")
 from test_runtime import require_docker_test
 
 ROOT=live.ROOT
@@ -138,6 +139,7 @@ def run(state):
     arm('before-dlt');prior=group_offset()
     try:
         send({'eventId':str(uuid.uuid4()),'invalid':'schema'},user);hit('before-dlt')
+        live.check('Invalid offset uncommitted before DLT',group_offset(),prior)
         docker('stop','kafka');disarm('before-dlt');time.sleep(12)
     finally:
         disarm('before-dlt');docker('start','kafka')
@@ -146,6 +148,29 @@ def run(state):
     # Replaying valid original preserves eventId/key/payload and remains a no-op.
     send(valid,user);live.wait('Manual replay acknowledged',lambda:group_offset(),offset(),120)
     live.check('Manual replay no duplicate History',count_history(user),4)
+    dlt=docker('exec','-T','kafka','/opt/kafka/bin/kafka-get-offsets.sh','--bootstrap-server','kafka:29092',
+               '--topic','assessment.completed.v1.DLT')
+    live.check('Conflict and malformed records stored in DLT',
+               sum(int(line.rsplit(':',1)[1]) for line in dlt.splitlines() if '.DLT:' in line)>=2)
+    # Deliver authentic owner events out of order before allowing the pending outbox to recover.
+    try:
+        docker('stop','kafka')
+        early=live.start(learner,state['exercises'][0]);live.submit(learner,early)
+        late=live.start(learner,state['exercises'][0]);live.submit(learner,late)
+        earlier_event=source_event(early['attemptId']);later_event=source_event(late['attemptId'])
+        docker('stop','assessment-live');docker('start','kafka')
+        live.wait('Broker ready for out-of-order delivery',lambda:docker('exec','-T','kafka',
+            '/opt/kafka/bin/kafka-broker-api-versions.sh','--bootstrap-server','localhost:29092')!='',True,120)
+        send(later_event,user);send(earlier_event,user)
+        live.wait('Out-of-order authentic events recorded',lambda:count_history(user),6,120)
+        live.check('Earliest completion snapshot wins out-of-order delivery',
+            live.sql('progress',"SELECT first_submission_id FROM lesson_completion WHERE user_id='"+user+"'"),early['attemptId'])
+    finally:
+        docker('start','kafka');restart('assessment-live',8090)
+    live.wait('Pending originals recover without extra History',lambda:live.sql('assessment',
+        "SELECT count(*) FROM outbox_event WHERE status='PENDING'"),'0',120)
+    live.check('Out-of-order replay unique completion',live.sql('progress',
+        "SELECT count(*) FROM lesson_completion WHERE user_id='"+user+"'"),'1')
     # Required source failures are real service/DB outages, then recovery.
     for service,port in [('content',18082),('assessment-live',8090),('user',18081)]:
         try:

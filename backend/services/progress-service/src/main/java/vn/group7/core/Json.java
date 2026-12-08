@@ -4,7 +4,8 @@ import com.fasterxml.jackson.databind.*;
 import java.util.*;
 
 public final class Json {
-  public static final ObjectMapper M = new ObjectMapper();
+  public static final ObjectMapper M = new ObjectMapper()
+      .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
 
   public static String text(Object o) {
     try {

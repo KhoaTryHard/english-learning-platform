@@ -32,6 +32,14 @@ class StatisticsSourcesTest {
     sources = new StatisticsSources(client, "http://user", "http://content", "http://assessment");
   }
 
+  @Test void validSupplementaryUnicodeLevelNameUsesCodePoints() {
+    var value = course(COURSE);
+    value.put("levels", List.of(Map.of("levelId", LEVEL.toString(), "courseId", COURSE.toString(),
+        "name", "😀".repeat(200))));
+    client.responses.put("/internal/v1/courses/" + COURSE + "/context", value);
+    assertEquals(Set.of(LEVEL), sources.courses(COURSE).getFirst().levels());
+  }
+
   static Map<String, Object> course(UUID id) {
     return Json.nullable("courseId", id.toString(), "published", false, "totalLessons", 3,
         "levels", List.of(Map.of("levelId", LEVEL.toString(), "courseId", id.toString(), "name", "A1")),

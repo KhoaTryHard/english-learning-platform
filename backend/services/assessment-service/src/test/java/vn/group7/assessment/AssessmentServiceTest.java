@@ -627,6 +627,42 @@ class AssessmentServiceTest {
     assertEquals("TIMEOUT", service.attempt(attempt, USER).get("status"));
   }
 
+  private Map<String, Object> scoredQuiz(String... pointValues) {
+    String id = create("QUIZ");
+    var answers = new ArrayList<Map<String, Object>>();
+    for (int i = 0; i < pointValues.length; i++) {
+      var question = service.putQuestion(id, null, Map.of("questionType", "TRUE_FALSE", "content", "q" + i,
+          "points", new java.math.BigDecimal(pointValues[i]), "correctAnswer", true));
+      if (i < pointValues.length - 1) answers.add(Map.of("questionId", question.get("questionId"),
+          "questionType", "TRUE_FALSE", "value", true));
+    }
+    service.patch(id, Map.of("ready", true));
+    String attempt = start(id);
+    service.save(attempt, USER, Map.of("answers", answers));
+    return service.submit(attempt, USER, trace());
+  }
+
+  @Test
+  void metricSumKeepsExactRationalRoundingBoundary() {
+    scoredQuiz("1", "2");
+    scoredQuiz("1", "2");
+    scoredQuiz("20003", "39997");
+    var row = (Map<?, ?>) ((List<?>) service.statistics(null, null).get("courses")).getFirst();
+    var sum = new java.math.BigDecimal(row.get("quizTestScoreSum").toString());
+    assertEquals(0, sum.compareTo(new java.math.BigDecimal("100.005")));
+    assertEquals(new java.math.BigDecimal("33.34"), sum.divide(java.math.BigDecimal.valueOf(3), 2,
+        java.math.RoundingMode.HALF_UP));
+  }
+
+  @Test
+  void metricReadsStoredDecimalPointsWithoutDoubleConversion() {
+    var result = scoredQuiz("1.0049999999999998", "0.00000000000000019", "98.995");
+    assertEquals(new java.math.BigDecimal("1.00"), result.get("scorePercent"));
+    var row = (Map<?, ?>) ((List<?>) service.statistics(null, null).get("courses")).getFirst();
+    var sum = new java.math.BigDecimal(row.get("quizTestScoreSum").toString());
+    assertEquals(new java.math.BigDecimal("1.00"), sum.setScale(2, java.math.RoundingMode.HALF_UP));
+  }
+
   @Test
   void liveClaimIsSkippedAndExpiredClaimIsRecovered() {
     publisher.payloads.clear();

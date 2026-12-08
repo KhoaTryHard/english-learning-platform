@@ -32,7 +32,10 @@ def check(case, actual, expected=True):
 def wait(case, fn, expected, timeout=30):
     deadline = time.monotonic() + timeout
     while True:
-        actual = fn()
+        try:
+            actual = fn()
+        except (AssertionError, OSError) as error:
+            actual = type(error).__name__
         if actual == expected:
             check(case, actual, expected)
             return
@@ -119,8 +122,9 @@ def start(client, value, key=None):
 
 
 def submit(client, attempt, correct=0):
-    answers=[dict(questionId=q['questionId'],questionType='TRUE_FALSE',value=True)
-             for q in attempt['questions'][:correct]]
+    # Explicitly choose the authored lowest-point question; server question UUID order is arbitrary.
+    selected=sorted(attempt['questions'],key=lambda q:Decimal(str(q['points'])))[:correct]
+    answers=[dict(questionId=q['questionId'],questionType='TRUE_FALSE',value=True) for q in selected]
     client.call('PUT',f"/attempts/{attempt['attemptId']}/answers",{'answers':answers})
     return client.call('POST',f"/attempts/{attempt['attemptId']}/submit")
 
@@ -137,7 +141,16 @@ def sql(owner, statement):
 def main_flow(state, state_path):
     owner=admin()
     for course in (COURSE,OTHER): owner.call('PATCH','/admin/courses/'+course,{'published':True})
-    learner, account=register(); second, account2=register(); third, account3=register()
+    if 'accounts' in state:
+        if 'moduleId' in state: raise ValueError('Resume only supports the account preflight checkpoint')
+        account,account2,account3=state['accounts']
+        owner.call('PATCH','/admin/users/'+account3['userId'],{'status':'ACTIVE'})
+        clients=[]
+        for saved in state['accounts']:
+            client=Client();client.login(saved['email'],saved['password']);clients.append(client)
+        learner,second,third=clients
+    else:
+        learner, account=register(); second, account2=register(); third, account3=register()
     state['accounts']=[account,account2,account3]
     state['courseId']=COURSE; state['levelId']=LEVEL
     state_path.write_text(json.dumps(state,indent=2))
@@ -148,10 +161,12 @@ def main_flow(state, state_path):
     check('PROFILE persistence',learner.call('GET','/me/profile')['fullName'],'Final persistence')
     learner.call('PATCH','/me/profile',{'fullName':'rejected'},403,headers={'X-CSRF-Token':'invalid'})
     check('CSRF rejection leaves profile',learner.call('GET','/me/profile')['fullName'],'Final persistence')
-    check('Dashboard no setup',learner.call('GET','/me/dashboard')['progress'],None)
+    no_setup,unused_account=register()
+    check('Dashboard no setup',no_setup.call('GET','/me/dashboard')['progress'],None)
     for client in (learner,second,third): client.call('PUT','/me/learning-setup',dict(courseId=COURSE,levelId=LEVEL))
     owner.call('PATCH','/admin/users/'+account3['userId'],{'status':'BLOCKED'})
-    third.call('GET','/me/profile',expected=403)
+    # Blocking revokes the existing session: subsequent authenticated reads are 401.
+    third.call('GET','/me/profile',expected=401)
     module=owner.call('POST','/admin/modules',dict(courseId=COURSE,title='Final acceptance '+uuid.uuid4().hex,
         orderNo=int(time.time())%1000000000),201)
     owner.call('PATCH','/admin/modules/'+module['moduleId'],{'published':True})
@@ -266,14 +281,16 @@ def main_flow(state, state_path):
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--phase',choices=['core'],default='core')
     parser.add_argument('--state',type=Path,required=True);parser.add_argument('--report',type=Path,required=True)
+    parser.add_argument('--resume-accounts',action='store_true')
     args=parser.parse_args()
     from test_runtime import require_docker_test
     project=require_docker_test(['user','content','assessment-live','progress-live','kafka'])
-    if args.report.exists() or args.state.exists(): raise SystemExit('Use new evidence paths')
+    if args.report.exists() or (args.state.exists() and not args.resume_accounts): raise SystemExit('Use new evidence paths')
     report=dict(status='RUNNING',environment='ISOLATED_DOCKER_TEST',project=project,startedAt=datetime.now(timezone.utc).isoformat(),
         checks=CHECKS,sourceSha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip())
     try:
-        state={};args.state.parent.mkdir(parents=True,exist_ok=True)
+        state=json.loads(args.state.read_text()) if args.resume_accounts else {}
+        args.state.parent.mkdir(parents=True,exist_ok=True)
         main_flow(state,args.state);report['status']='PASS'
     except Exception as error:
         report['status']='FAIL';report['failure']=str(error);raise

@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
 import { allPages, request, type Schema } from '../../shared/api/client';
-import { api } from '../../shared/api/platform';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, Loading, PageHeading } from '../../shared/ui/States';
 import { MotionProgress, StaggerItem } from '../../shared/ui/Motion';
@@ -11,12 +10,6 @@ export function StatisticsPage() {
   const [filter, setFilter] = useState({ courseId: '', levelId: '' });
   const courses = useResource(
     useCallback((signal: AbortSignal) => allPages<Schema<'Course'>>('/admin/courses', signal), []),
-  );
-  const levels = useResource(
-    useCallback(
-      (signal: AbortSignal) => (courseId ? api.levels(courseId, signal) : Promise.resolve([])),
-      [courseId],
-    ),
   );
   const resource = useResource(
     useCallback(
@@ -41,12 +34,7 @@ export function StatisticsPage() {
         className="panel stack"
         onSubmit={(event) => {
           event.preventDefault();
-          if (
-            levelId &&
-            !levels.data?.some((level) => level.levelId === levelId && level.courseId === courseId)
-          )
-            return;
-          setFilter({ courseId, levelId });
+          setFilter({ courseId: courseId.trim(), levelId: levelId.trim() });
         }}
       >
         <div className="admin-form-grid statistics-filter-grid">
@@ -69,32 +57,20 @@ export function StatisticsPage() {
             </select>
           </label>
           <label>
-            Trình độ (tùy chọn){' '}
-            <select
-              disabled={!courseId || levels.loading || !!levels.error}
+            Mã trình độ (tùy chọn){' '}
+            <input
+              disabled={!courseId}
               value={levelId}
               onChange={(event) => setLevelId(event.target.value)}
+              pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+              placeholder="Để trống để xem mọi trình độ"
               aria-describedby="statistics-level-help"
-            >
-              <option value="">Tất cả trình độ</option>
-              {levels.data?.map((level) => (
-                <option key={level.levelId} value={level.levelId}>
-                  {level.name}
-                </option>
-              ))}
-            </select>
+            />
           </label>
         </div>
         <small id="statistics-level-help">
-          {!courseId
-            ? 'Chọn khóa học trước để lọc theo trình độ.'
-            : levels.loading
-              ? 'Đang tải trình độ…'
-              : levels.data?.length === 0
-                ? 'Khóa học chưa có trình độ khả dụng. Bạn vẫn có thể xem toàn khóa.'
-                : 'Chọn trình độ thuộc khóa học hoặc xem tất cả trình độ.'}
+          Chọn khóa học trước; mã trình độ phải thuộc khóa đã chọn.
         </small>
-        {!!levels.error && <ErrorState error={levels.error} retry={levels.retry} />}
         <div className="inline-actions">
           <button className="button" type="submit">
             Áp dụng bộ lọc
