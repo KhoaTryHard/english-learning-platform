@@ -65,7 +65,7 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   await page
     .getByRole('button', { name: `Xem / sửa ${fixture.lesson.title}`, exact: true })
     .click();
-  await page.getByLabel('Nội dung bài học', { exact: true }).fill(`Updated live content ${suffix}`);
+  await page.getByRole('textbox', { name: 'Nội dung bài học', exact: true }).fill(`Updated live content ${suffix}`);
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
   await expect(page.getByText('Đã lưu thay đổi trên máy chủ.')).toBeVisible();
   expect(
@@ -81,7 +81,7 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
     .getByRole('button', { name: `Sửa câu hỏi ${fixture.question.content}`, exact: true })
     .click();
   await page.getByLabel('Điểm', { exact: true }).fill('0.001');
-  await page.getByLabel('Nội dung câu hỏi', { exact: true }).fill(`Fractional edit ${suffix}`);
+  await page.getByRole('textbox', { name: 'Nội dung câu hỏi', exact: true }).fill(`Fractional edit ${suffix}`);
   await page.getByRole('combobox', { name: 'Đáp án đúng', exact: true }).selectOption('false');
   const questionSaved = page.waitForResponse(
     (r) =>

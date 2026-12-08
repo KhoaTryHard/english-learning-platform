@@ -121,7 +121,7 @@ test('Assessment authoring and Statistics error/filter/keyboard states (MOCK con
   await page.goto('/admin/statistics');
   await expect(page.getByText('Tiến độ trung bình: Chưa đủ dữ liệu')).toBeVisible();
   await page.getByRole('combobox', { name: 'Khóa học', exact: true }).selectOption(id(1));
-  await page.getByRole('combobox', { name: 'Trình độ (tùy chọn)' }).selectOption(id(2));
+  await page.getByRole('textbox', { name: 'Mã trình độ (tùy chọn)' }).fill(id(2));
   await page.getByRole('button', { name: 'Áp dụng bộ lọc' }).click();
   await expect.poll(() => queries.some((q) => q.includes(`levelId=${id(2)}`))).toBe(true);
   await expect(page.getByText('Điểm Quiz/Test trung bình: 0%')).toBeVisible();

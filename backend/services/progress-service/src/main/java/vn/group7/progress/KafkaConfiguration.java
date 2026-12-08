@@ -30,7 +30,9 @@ public class KafkaConfiguration {
       @org.springframework.beans.factory.annotation.Value(
               "${progress.kafka.listener-auto-startup:true}")
           boolean autoStartup) {
-    var recoverer = new DeadLetterPublishingRecoverer(template);
+    var recoverer = new DeadLetterPublishingRecoverer(template,
+        (record, exception) -> new org.apache.kafka.common.TopicPartition(
+            record.topic() + ".DLT", record.partition()));
     recoverer.setFailIfSendResultIsError(true);
     recoverer.setWaitForSendResultTimeout(Duration.ofSeconds(10));
     BackOff delays =

@@ -78,6 +78,26 @@ def group_offset():
     return sum(int(row[3]) for row in rows if row[3].isdigit())
 
 
+def dead_letters():
+    end=docker('exec','-T','kafka','/opt/kafka/bin/kafka-get-offsets.sh',
+        '--bootstrap-server','kafka:29092','--topic','assessment.completed.v1.DLT')
+    total=sum(int(line.rsplit(':',1)[1]) for line in end.splitlines() if '.DLT:' in line)
+    if total<1:raise AssertionError('Expected records in the configured .DLT topic')
+    result=subprocess.run(['docker','compose','exec','-T','kafka',
+        '/opt/kafka/bin/kafka-console-consumer.sh','--bootstrap-server','kafka:29092',
+        '--topic','assessment.completed.v1.DLT','--partition','0','--from-beginning',
+        '--max-messages',str(total),'--timeout-ms','10000',
+        '--property','print.key=true','--property','key.separator=FINALKEYSEP'],cwd=ROOT,capture_output=True,text=True)
+    rows=[]
+    for line in result.stdout.splitlines():
+        if 'FINALKEYSEP' not in line:continue
+        key,payload=line.split('FINALKEYSEP',1)
+        try:rows.append((key,json.loads(payload)))
+        except ValueError:continue
+    if not rows:raise AssertionError('Expected actual DLT records')
+    return rows
+
+
 def run(state):
     owner=live.admin();learner,account=live.register();user=account['userId']
     learner.call('PUT','/me/learning-setup',dict(courseId=live.COURSE,levelId=live.LEVEL))
@@ -135,6 +155,8 @@ def run(state):
     send(conflicting,user)
     live.wait('Conflict recovered to DLT',lambda:group_offset(),offset(),120)
     live.check('Conflict does not overwrite History',count_history(user),4)
+    live.check('DLT retains exact conflicting event/key',any(key==user and value==conflicting
+               for key,value in dead_letters()))
     # Invalid event, broker failure during DLT publication: offset may only commit after recovery.
     arm('before-dlt');prior=group_offset()
     try:
@@ -152,6 +174,25 @@ def run(state):
                '--topic','assessment.completed.v1.DLT')
     live.check('Conflict and malformed records stored in DLT',
                sum(int(line.rsplit(':',1)[1]) for line in dlt.splitlines() if '.DLT:' in line)>=2)
+    # A valid event exhausted DB retries into DLT can be replayed unchanged after DB recovery.
+    try:
+        docker('stop','progress-db')
+        delayed=live.start(learner,quiz);live.submit(learner,delayed)
+        delayed_event=source_event(delayed['attemptId'])
+        learner.call('GET','/me/history',expected=503)
+        live.wait('DB-failed valid event recovered to DLT',lambda:group_offset(),offset(),120)
+    finally:
+        docker('start','progress-db')
+    live.wait('Progress DB restored without partial History',lambda:count_history(user),4,120)
+    candidates=[(key,value) for key,value in dead_letters()
+                if value.get('eventId')==delayed_event['eventId']]
+    live.check('Valid DLT event preserves owner bytes/key',candidates,[(user,delayed_event)])
+    replay_key,replay_event=candidates[0]
+    send(replay_event,replay_key)
+    live.wait('Actual DLT replay applied after DB recovery',lambda:count_history(user),5,120)
+    send(replay_event,replay_key)
+    live.wait('Repeated DLT replay acknowledged',lambda:group_offset(),offset(),120)
+    live.check('Repeated DLT replay no duplicate',count_history(user),5)
     # Deliver authentic owner events out of order before allowing the pending outbox to recover.
     try:
         docker('stop','kafka')
@@ -162,7 +203,7 @@ def run(state):
         live.wait('Broker ready for out-of-order delivery',lambda:docker('exec','-T','kafka',
             '/opt/kafka/bin/kafka-broker-api-versions.sh','--bootstrap-server','localhost:29092')!='',True,120)
         send(later_event,user);send(earlier_event,user)
-        live.wait('Out-of-order authentic events recorded',lambda:count_history(user),6,120)
+        live.wait('Out-of-order authentic events recorded',lambda:count_history(user),7,120)
         live.check('Earliest completion snapshot wins out-of-order delivery',
             live.sql('progress',"SELECT first_submission_id FROM lesson_completion WHERE user_id='"+user+"'"),early['attemptId'])
     finally:
