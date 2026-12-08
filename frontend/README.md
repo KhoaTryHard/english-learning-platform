@@ -34,6 +34,8 @@ Live mode không tự rơi về mock. JWT chỉ ở HttpOnly cookie; frontend kh
 
 W7: Admin User/Access, Course/Module/Lesson, Vocabulary và Grammar/Listening/Reading; import Vocabulary XLSX/Lesson DOCX và template, báo lỗi theo dòng/đoạn/trường, không tự retry upload hoặc báo thành công khi bị từ chối. Không tạo Learner, không Delete nội dung, không sửa Level ngoài owner API. Admin Assessment/Question (#37) và Statistics (#38) để W8. API v0.1 chưa trả correct-answer/explanation/số câu đúng-sai/thời gian làm bài hoặc tỷ lệ theo Module: không bịa các dữ liệu minh họa đó trên Figma. Frontend không tự chấm điểm live hoặc tăng progress khi GET Lesson.
 
+Hiện đã có Admin Assessment/Question và Statistics UI. Bộ lọc Statistics chọn Level từ Course qua API hiện có, cần backend cho phép Admin đọc Levels. Flashcard Chưa nhớ/Đã nhớ dùng sessionStorage tách theo userId, đổi tài khoản/logout đổi ngay state hiển thị; không đồng bộ backend và không migrate khóa shared cũ. Các checkpoint W6–W8 bên dưới là bằng chứng lịch sử, không thay receipt kiểm thử bản hiện tại.
+
 GET `/me/profile` trong contract chỉ cho Learner. Admin reload dùng ID gợi nhớ trong sessionStorage và xác minh cookie tại GET `/admin/users/{id}` trước khi mở UI; dữ liệu local không cấp quyền. Không lưu JWT/password. Nếu mở tab mới không có gợi nhớ, đăng nhập lại. Lỗi dịch vụ giữ nút thử lại; logout/phiên hết hạn xóa gợi nhớ.
 
 ## Kiểm tra
