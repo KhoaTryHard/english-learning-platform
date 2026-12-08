@@ -44,6 +44,7 @@ $env:PLATFORM_KEYS = '<absolute-public-key-directory>'
 $env:PRIVATE_KEY_FILE = (Resolve-Path .secrets/progress.private.pem).Path
 $env:USER_URL = 'http://localhost:8081'
 $env:CONTENT_URL = 'http://localhost:8082'
+$env:ASSESSMENT_URL = 'http://localhost:8090'
 .\mvnw.cmd -B spring-boot:run
 ```
 
@@ -62,6 +63,40 @@ Docker: copy `.env.example` thành `.env`, điền password/keys rồi chạy
   chọn, chỉ lịch sử principal, completedAt giảm dần + historyId ổn định.
 - `GET /api/v1/me/dashboard`: User setup + own Progress + tối đa 5 recentHistory;
   chưa setup thì progress=null. Không thêm Goal/recommendation.
+- `GET /api/v1/admin/statistics?courseId=<UUID>&levelId=<UUID>`: chỉ ADMIN qua
+  signed Gateway assertion. Hai filter tùy chọn; Level cần Course và thuộc Course
+  (400), Course UUID hợp lệ không tồn tại trả 404.
+
+Statistics đọc signed owner APIs User cohort và Content contexts đủ mọi trang
+(size100), gồm BLOCKED/chưa setup và Course/Lesson ẩn. `totalLearners` dùng global
+count nguồn, độc lập filter. Current cohort dùng setup hiện tại; average progress
+gồm người chưa hoàn thành, denominator là mọi Lesson của Course. Completion count
+dùng unique first-completion Course/Level snapshot, không đổi khi Learner đổi setup.
+Attempt counts và Quiz/Test score sum/count lấy từ Assessment
+`GET /internal/v1/statistics/assessment-results`, gồm retake/TIMEOUT theo snapshot
+lúc start. Mỗi Course nguồn trả một dòng (levelId là filter hoặc null); Course
+không Result được bổ sung từ Content với counts0 và score average null.
+Hai average chỉ làm tròn HALF_UP hai chữ số ở DTO; thiếu cohort/Lesson hoặc không
+Quiz/Test Result trả null. Owner HTTP giữ decimal precision. Lỗi/malformed nguồn,
+trang trùng/thiếu hoặc đổi tổng trả503, không trả số0 thay thế. Chỉ đọc DB Progress.
+`generatedAt` là thời gian response; EVENTUAL không chứng minh snapshot nguyên tử
+giữa nhiều service/trang. Biến `platform.assessment-url` lấy `ASSESSMENT_URL`, mặc
+định `http://localhost:8090`; parent stack cần truyền URL container tương ứng.
+TokenCodec đã cho phép audience assessment; Assessment cần tin public key Progress.
+
+Kiểm thử Statistics tập trung (JDK25, chạy tuần tự khi đủ RAM):
+
+```powershell
+.\mvnw.cmd -B '-Dtest=StatisticsServiceTest,StatisticsSourcesTest,StatisticsHttpTest,StatisticsOwnerHttpTest' test
+```
+
+Aggregation/consumer fixtures dùng DB test riêng như trên; owner responses là test
+doubles. Signed HTTP test không thay LIVE Assessment/User/Content acceptance.
+Ngày08/12/2026: 14 test Statistics PASS; toàn service `verify` 40 tests PASS,
+0 failure/error/skip trên H2/JDK25. Log local `statistics-focused.log` và
+`statistics-regression.log`; scope/hash/command tại
+`evidence/statistics-2026-12-08.json`. LIVE/PostgreSQL acceptance cần parent chạy
+trên stack tích hợp có AssessmentMetrics và wiring ASSESSMENT_URL.
 
 Owner routes yêu cầu signed service JWT của Gateway và assertion audience
 progress/method/path/role/session. Không có HTTP endpoint nhận event hoặc tự seed
@@ -86,5 +121,6 @@ DLT/replay giữ eventId/key/payload. Gửi DLT lỗi thì không commit offset.
 
 Broker E2E đầy đủ tiếp tục #30/#34; source/Progress có evidence từng phần trong
 `docs/handoffs/khoa-consumer-acceptance-2026-11-09.md`, không thay consumer acceptance.
-Sáu metric Statistics và repair/reconciliation đầy đủ tiếp tục #31/#34/#35/#36. Xem
+Statistics có implementation và test tập trung; consumer acceptance/six-metric LIVE
+và repair/reconciliation vẫn cần đối chiếu bằng chứng riêng. Xem
 `docs/architecture/progress-data-mapping.md` trong repository để review W3-03.

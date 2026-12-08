@@ -43,7 +43,9 @@ public class OwnerClient {
         throw ApiError.dependency();
       }
       if (r.statusCode() != 200) throw ApiError.dependency();
-      return Json.map(r.body());
+      return Json.M.readerFor(new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {})
+          .with(com.fasterxml.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+          .readValue(r.body());
     } catch (ApiError e) {
       throw e;
     } catch (Exception e) {
