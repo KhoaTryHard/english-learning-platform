@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "status": "PASS_LOCAL_TESTS_LIVE_ACCEPTANCE_PENDING",
+  "branch": "version/20261208-161048-final-statistics",
+  "base_commit": "e7c3d43",
+  "tree_sha": "572d629ecac79b984808f4b6fbdaf9c6c76246dd",
+  "tree_scope": "Git write-tree after staging tested code/tests/config/README, before this evidence file. No code changed after the observed runs.",
+  "environment": {
+    "java": "25.0.5+8",
+    "maven": "3.9.12",
+    "MAVEN_OPTS": "-Xmx384m",
+    "database": "H2 PostgreSQL mode; Flyway V1, isolated test memory database",
+    "owners": "explicit source doubles; one real HTTP test verifies signed Progress service JWT for User/Content/Assessment audiences and decimal precision",
+    "broker": "not used for Statistics tests; existing Kafka wiring tests do not start broker"
+  },
+  "commands": [
+    {
+      "cwd": "backend/services/progress-service",
+      "argv": ["mvn.cmd", "-B", "-DargLine=-Xmx384m", "-Dtest=StatisticsServiceTest,StatisticsSourcesTest,StatisticsHttpTest,StatisticsOwnerHttpTest", "test"],
+      "exit_code": 0,
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "statistics-focused.log (ignored local artifact)",
+      "output_sha256": "2613702160734f469305bf58b78608aa8c59836c7f64b7ee4dcb54ba8b460212"
+    },
+    {
+      "cwd": "backend/services/progress-service",
+      "argv": ["mvn.cmd", "-B", "-DargLine=-Xmx384m", "verify"],
+      "exit_code": 0,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "statistics-regression.log (ignored local artifact)",
+      "output_sha256": "9867bed2e2ebb384fabcad69ba87cc87d37b99ce32896184d6cf530e610cf450"
+    }
+  ],
+  "negative_path_bindings": {
+    "RBAC_and_assertion": "StatisticsHttpTest.adminOnlySignedGatewayIdentityAndBoundAssertionAreRequired",
+    "400_404_503": "StatisticsHttpTest.invalidFiltersReturn400MissingCourse404AndSourceFailure503",
+    "paging_integrity": "StatisticsSourcesTest.changedTotalsDuplicateRowsAndTruncatedPagesAre503",
+    "malformed_cohort": "StatisticsSourcesTest.malformedCohortAndFilteredLeakageCannotBecomeSuccess",
+    "malformed_metrics": "StatisticsSourcesTest.malformedNumbersIdsAndConflictingMetricsAre503",
+    "source_fail_closed": "StatisticsSourcesTest.onlyMissingRequestedCoursePreserves404OtherSourceFailuresAre503",
+    "snapshot_vs_current": "StatisticsServiceTest.currentCohortIncludesZeroWhileCompletionCountUsesFirstSnapshot",
+    "no_rounding_before_average": "StatisticsServiceTest.averagesDivideOnceAndUseHalfUpWithoutRoundingEachLearnerOrResult",
+    "empty_denominators": "StatisticsServiceTest.zeroResultHiddenAndEmptyCoursesAreIncludedWithNullDenominators"
+  },
+  "not_claimed": [
+    "LIVE owner API integration or six-metric acceptance",
+    "PostgreSQL run of new aggregation query",
+    "parent fault probes, compose changes, Kafka broker-fault/replay/DLT acceptance",
+    "atomic snapshot across owner services or multiple pages"
+  ]
+}
