@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "project": {
+    "summary": "English learning MVP: final integration and evidence-backed acceptance led by Khoa.",
+    "product_type": "web-app",
+    "lifecycle": "development"
+  },
+  "structure": {
+    "roots": [
+      {
+        "id": "github",
+        "path": ".github",
+        "kind": "directory",
+        "purpose": "Top-level .github directory.",
+        "owner": "unassigned"
+      },
+      {
+        "id": "mvn",
+        "path": ".mvn",
+        "kind": "directory",
+        "purpose": "Top-level .mvn directory.",
+        "owner": "unassigned"
+      },
+      {
+        "id": "backend",
+        "path": "backend",
+        "kind": "directory",
+        "purpose": "Top-level backend directory.",
+        "owner": "unassigned"
+      },
+      {
+        "id": "contracts",
+        "path": "contracts",
+        "kind": "directory",
+        "purpose": "Top-level contracts directory.",
+        "owner": "unassigned"
+      },
+      {
+        "id": "docs",
+        "path": "docs",
+        "kind": "directory",
+        "purpose": "Top-level docs directory.",
+        "owner": "unassigned"
+      },
+      {
+        "id": "frontend",
+        "path": "frontend",
+        "kind": "directory",
+        "purpose": "Top-level frontend directory.",
+        "owner": "unassigned"
+      },
+      {
+        "id": "infra",
+        "path": "infra",
+        "kind": "directory",
+        "purpose": "Top-level infra directory.",
+        "owner": "unassigned"
+      },
+      {
+        "id": "scripts",
+        "path": "scripts",
+        "kind": "directory",
+        "purpose": "Top-level scripts directory.",
+        "owner": "unassigned"
+      },
+      {
+        "id": "shared",
+        "path": "shared",
+        "kind": "directory",
+        "purpose": "Top-level shared directory.",
+        "owner": "unassigned"
+      },
+      {
+        "id": "tests",
+        "path": "tests",
+        "kind": "directory",
+        "purpose": "Top-level tests directory.",
+        "owner": "unassigned"
+      }
+    ],
+    "dependencies": []
+  },
+  "roadmap": [],
+  "flows": [],
+  "backlog": [],
+  "status": {
+    "lifecycle": "development",
+    "health": "at_risk",
+    "phase": "implementation",
+    "summary": "Statistics, Kafka reliability, final frontend regression and delivery evidence in progress.",
+    "updated_at": "2026-12-08T09:11:04.565Z",
+    "blockers": [],
+    "risks": [],
+    "next_actions": [
+      "Complete Statistics and relay lease",
+      "Run final Docker E2E",
+      "Complete delivery documentation"
+    ],
+    "next_update_at": null
+  }
+}

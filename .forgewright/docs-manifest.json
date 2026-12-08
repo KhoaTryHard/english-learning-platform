@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "project": {
+    "id": "khoa-final-mvp",
+    "title": "Khoa Final Mvp"
+  },
+  "sources": [
+    {
+      "path": "docs",
+      "type": "documentation",
+      "include": [
+        "architecture.md",
+        "database.md",
+        "erd.md",
+        "operations.md",
+        "verification.md",
+        "traceability.md",
+        "architecture/assessment-data-mapping.md",
+        "architecture/progress-data-mapping.md",
+        "runbooks/khoa-local-demo.md"
+      ]
+    },
+    {
+      "path": "README.md",
+      "type": "overview"
+    },
+    {
+      "path": "docs/project-state.json",
+      "type": "metadata"
+    },
+    {
+      "path": "backend/services/assessment-service/README.md",
+      "type": "documentation"
+    },
+    {
+      "path": "backend/services/progress-service/README.md",
+      "type": "documentation"
+    },
+    {
+      "path": "frontend/README.md",
+      "type": "documentation"
+    }
+  ],
+  "project_docs": {
+    "schema_version": 1,
+    "state": "docs/project-state.json",
+    "max_stale_days": 30
+  },
+  "truth": [
+    "README.md",
+    "docs/project-state.json"
+  ],
+  "adapters": {
+    "git": true,
+    "gitnexus": false,
+    "evidence_summary": false
+  },
+  "privacy": {
+    "mode": "allowlist",
+    "allow": [
+      "docs",
+      "README.md",
+      "docs/project-state.json",
+      "backend/services/assessment-service/README.md",
+      "backend/services/progress-service/README.md",
+      "frontend/README.md"
+    ],
+    "exclude": [
+      "**/.env*",
+      "**/credentials/**",
+      "**/secrets/**",
+      "**/node_modules/**",
+      "**/.worktrees/**"
+    ]
+  }
+}
