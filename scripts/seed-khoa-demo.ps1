@@ -37,7 +37,13 @@ $exercise=Call-Demo $admin POST '/admin/assessments' @{type='EXERCISE';courseId=
 $question=Call-Demo $admin POST "/admin/assessments/$($exercise.assessmentId)/questions" @{questionType='TRUE_FALSE';content='Hello means xin chào.';points=1;correctAnswer=$true}
 $null=Call-Demo $admin PATCH "/admin/assessments/$($exercise.assessmentId)" @{ready=$true}
 $listening=Call-Demo $admin POST '/admin/learning-contents' @{lessonId=$lesson.lessonId;type='LISTENING';title='Greetings listening';text='Hello! My name is Anna. I am learning English.';resourceUrl='https://raw.githubusercontent.com/KhoaTryHard/english-learning-platform/a07e7e88d7708104919dda552f6534f40ac7f872/docs/fixtures/final-listening-greetings.wav'}
-if ($listening.availability -ne 'AVAILABLE') { throw 'Pinned demo audio is unavailable; check Internet connectivity.' }
+$audioReady=$false
+for($probe=0;$probe -lt 5;$probe++) {
+ $listening=Call-Demo $admin GET "/admin/learning-contents/$($listening.contentId)"
+ if($listening.availability -eq 'AVAILABLE'){$audioReady=$true;break}
+ Start-Sleep -Seconds 1
+}
+if (-not $audioReady) { throw 'Pinned demo audio is unavailable; check Internet connectivity.' }
 $null=Call-Demo $admin PATCH "/admin/learning-contents/$($listening.contentId)" @{published=$true}
 $null=Call-Demo $admin PATCH "/admin/lessons/$($lesson.lessonId)" @{published=$true}
 $csrf=(Call-Demo $admin GET '/auth/csrf').csrfToken
