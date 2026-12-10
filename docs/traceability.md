@@ -1,3 +1,25 @@
+# Traceability MVP final — 08/12/2026
+
+Owner Khoa. Ma trận operation/PB/UC/AC máy đọc: [63 operations](traceability-final.json). Nguồn là public v0.1; route coverage không tự chứng minh từng operation đã chạy E2E. Kết quả hành vi và phạm vi từng lượt theo [verification](verification.md).
+
+| Phạm vi | UC | Nguồn kiểm chứng hành vi |
+|---|---|---|
+| PB01 Auth, PB02 Profile | UC01 | core LIVE; Learner browser; User security/session tests |
+| PB03 Setup | UC02 | core Course/Level validation; Learner browser |
+| PB04 Nội dung học | UC03 | Lesson GET không completion; browser; readiness và Content tests |
+| PB05 My Vocabulary | UC06 | source update/duplicate/remove; flashcard account isolation; browser |
+| PB06 Exercise, PB07 Quiz/Test/Result | UC04, UC05 | core/precision LIVE; deadline/relogin/two-tab browser; Assessment PostgreSQL tests |
+| PB08 Dashboard/Progress/History | UC05 | core0→50→100, snapshots; broker/crash/DLT/replay; Progress PostgreSQL tests |
+| PB09 User, PB10 Content, PB11 Assessment | UC07, UC08, UC09 | Admin desktop/mobile LIVE; fractional question edit; owner tests |
+| PB12 Statistics | UC10 | sáu metric fixture tính tay; decimal boundary LIVE; filters/null/503; browser |
+| PB13 Import | UC11 | Admin XLSX/DOCX LIVE; invalid/macro/rollback và Content transaction tests |
+
+AC01–23 được nối qua từng operation trong JSON; không suy một test thành mọi AC. Security/ownership/CSRF, persistence/restore và keyboard/mobile có evidence riêng. NFR performance/availability không tự đặt SLA hay ngưỡng tải chưa được baseline yêu cầu. Số viewport executions không phải số nghiệp vụ độc lập.
+
+## Ma trận User/Content lịch sử
+
+Phần dưới là trace operation ban đầu, giữ để đối chiếu; trạng thái và giới hạn của checkpoint cũ không thay kết quả final.
+
 # FR / AC / API / implementation trace
 
 | Operation | Owner | FR | AC | Implementation / verification |

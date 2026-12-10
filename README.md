@@ -1,6 +1,6 @@
 # English Learning Platform
 
-Java 25 / Spring Boot 4.0.8 / PostgreSQL 17. User Service and Learning Content Service own separate databases. Gateway routes all 63 public operations, including 43 User/Content operations implemented here; 6 internal operations remain private. Assessment/Progress runtime is supplied by Huy. Assessment is mocked only in the demo profile.
+MVP học tiếng Anh dùng React/TypeScript, Java25/Spring Boot4.0.8, bốn PostgreSQL17 và Kafka. Docker final chạy frontend Nginx, Gateway, User, Content, Assessment và Progress/Statistics thật. Hướng dẫn hiện hành: [demo local](docs/runbooks/khoa-local-demo.md), [kiểm thử](docs/verification.md), [traceability](docs/traceability.md).
 
 ## Independently deployable folders
 
@@ -19,7 +19,9 @@ You can copy either User or Learning Content service folder to another machine a
 
 Root Maven/Compose are optional integration conveniences. Root Compose now uses three different images, each containing only its owner's executable JAR; database volume names are preserved. SDK updates are explicit and checked with `python scripts/sync-sdk.py --check`.
 
-## Run locally
+## Legacy minimal profile
+
+Phần này giữ cho ba service User/Content/Gateway và mock demo lịch sử. Để chạy toàn MVP, dùng runbook demo local ở trên.
 
 Requirements: Docker Desktop (Linux containers), OpenSSL and PowerShell 7 or bash. For local Maven tests also install JDK 25.
 
@@ -48,7 +50,7 @@ Default compose exposes only Gateway. `compose.debug.yaml` binds PostgreSQL to l
 
 ## Monorepo ownership
 
-Khoa owns User/Content/Gateway; Huy owns Assessment/Progress/Kafka; Hưng owns frontend. See [migration](docs/architecture/migration-plan.md) and [Khoa checkpoint](docs/reviews/2026-10-28-khoa.md).
+Phân công gốc: Khoa User/Content/Gateway; Huy Assessment/Progress/Kafka; Hưng frontend. Đợt final08/12 Khoa hoàn thiện tích hợp và phần còn lại cả ba phạm vi theo yêu cầu; không thay chữ ký/review cá nhân. See [migration](docs/architecture/migration-plan.md) and [Khoa checkpoint](docs/reviews/2026-10-28-khoa.md).
 
 ## Delivery and review
 

@@ -1,5 +1,8 @@
 # Local presentation only. All published ports remain on loopback.
 services:
+  content:
+    environment:
+      MEDIA_HOSTS: example.com,raw.githubusercontent.com
   frontend:
     image: group7-frontend:${IMAGE_TAG:?Select a version}
     build:

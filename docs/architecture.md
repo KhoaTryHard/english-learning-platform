@@ -1,27 +1,35 @@
-# Architecture / implementation decisions — 13/10/2026
+# Kiến trúc MVP — bản final ngày 08/12/2026
+
+Canonical, owner Khoa; phạm vi runtime demo local. Kết quả theo [verification](verification.md), giao diện theo public v0.1 và internal auth v0.1.1.
 
 ```mermaid
 flowchart LR
- Browser --> Gateway
- Gateway -->|JWT + CSRF validation| User
- Gateway -->|signed principal| Content
+ Browser[React Vite build trong Nginx] --> Gateway
+ Gateway --> User
+ Gateway --> Content
+ Gateway --> Assessment
+ Gateway --> Progress
  User --> UserDB[(user_db)]
  Content --> ContentDB[(content_db)]
- User -->|Course / Level context| Content
- Content -->|Exercise readiness| Assessment
- Assessment[Assessment owner API / demo mock]
+ Assessment --> AssessmentDB[(assessment_db)]
+ Progress --> ProgressDB[(progress_db)]
+ Assessment -->|transactional Outbox| Kafka
+ Kafka -->|AssessmentCompleted v1| Progress
+ Progress -->|cohort hiện tại| User
+ Progress -->|Course và denominator| Content
+ Progress -->|tổng Result snapshot| Assessment
 ```
 
-Gateway has no business database. Internal paths require caller-specific RS256 service identity and allowlists. A user JWT alone does not authorize internal API. Gateway drops incoming identity headers, checks the current account/revocation on every protected request, then issues a short-lived method/path/audience-bound principal assertion. Services check role and ownership. No success cache, cross-database FK/SQL/write or invented completion by GET.
+Năm ứng dụng Java25/Spring Boot4.0.8 và bốn PostgreSQL17 tách biệt. Gateway không có business DB. Service chỉ truy cập database của mình; external UUID không tạo FK xuyên database. Root Maven chỉ build User/Content/Gateway; Assessment và Progress build độc lập.
 
-Deployable roots are backend/services/user-service/, backend/services/learning-content-service/ and backend/api-gateway/. Each has a standalone Spring Boot parent POM, local wrapper, Dockerfile and Compose configuration. Each Docker image contains one app.jar and only owner business classes. Shared infrastructure helpers are explicit vendored snapshots of shared/platform-core; they contain no business entities/repositories and require no sibling build/install. SDK drift is checked, and snapshots update explicitly. Root Compose is an integration overlay retaining existing database volume names, not a required service build context.
+Gateway kiểm JWT cookie, session/revocation/BLOCKED và CSRF trước khi ký principal assertion ràng buộc audience/method/path/role. Internal APIs yêu cầu service JWT RS256 và caller allowlist. Private key chỉ mount vào service sở hữu. Origin demo là http://127.0.0.1:5173.
 
-Authentication: email identity, BCrypt cost 12, access JWT default 30 minutes, no refresh. HttpOnly host-only access_token cookie at /api/v1, SameSite=Lax, Secure under HTTPS. JDBC CSRF session rotates on login, binds jti and absolute JWT expiry, logout persists revoked jti before clearing cookies/session. Explicit configured Origin is required on mutations. Anonymous CSRF session has 15-minute idle expiry. User owns both session tables.
+Result, trạng thái Attempt và Outbox commit cùng transaction. Relay claim từng event bằng transaction ngắn, lease60 giây và token; gửi Kafka ngoài transaction rồi mark SENT sau ACK. Crash giữa publish và mark có thể phát lại cùng eventId/key/payload. Progress commit ProcessedEvent/History/Completion/projection trước ACK; duplicate là no-op, payload conflict đi DLT. Retry consumer1/5/30 giây; replay theo runbook và giữ nguyên event.
 
-Owner-client connections: connect 2s/read 5s, no automatic mutation retry. Lesson publish and learning reads validate the Assessment response (lessonId/ready/exerciseId/questionCount). Mock is a separate demo service; production dependency failure is 503. Local transactions do not claim distributed consistency: visibility/readiness may change after remote validation. A future integration with Assessment/Progress must respect attempt snapshots and original completion semantics.
+Exercise0 điểm vẫn complete sau Result hợp lệ; retake thêm History nhưng không nhân Completion. Quiz/Test không complete Lesson. Snapshot giữ Question/key/points/Course/Level/deadline; resume không cấp lại thời gian. Save full replacement; giữa tab, lần save server chấp nhận sau cùng thắng. Submit/expiry dùng cùng khóa submission; Idempotency-Key giữ cùng vòng đời Attempt.
 
-JPA entities validate the schema; owner JDBC adapters use bound SQL parameters and TransactionTemplate for writes. HTTP DTOs never serialize entities/password hashes/tokens. PostgreSQL constraints resolve uniqueness races. Parent links are immutable in public API. Unpublish changes availability and retains saved references/history owned elsewhere.
+Statistics do Progress sở hữu, tổng hợp owner APIs. Global learner count gồm BLOCKED/chưa setup; cohort dùng setup hiện tại; denominator gồm draft/hidden Lessons; completion và Results giữ snapshot lịch sử. Assessment cộng phân số điểm chính xác trước khi xuất tổng decimal đủ precision; Progress chỉ làm tròn DTO hai chữ số. Thiếu mẫu số trả null; nguồn bắt buộc lỗi hoặc response không hợp lệ trả503. generatedAt không phải transaction snapshot phân tán; syncState EVENTUAL.
 
-Listening: configure trusted public HTTPS hosts; no file/media upload feature. Validation rejects userinfo, custom ports, private/local IPs and redirects. Availability uses a bounded HEAD probe and audio Content-Type; failed resource check marks that item UNAVAILABLE, not a fake successful audio stream. Trusted hosts must be operator-controlled; outbound DNS/egress restrictions should be enforced in deployment to supplement application checks.
+Frontend demo MSW có nhãn riêng; Docker final phục vụ production build gọi API thật. Trạng thái flashcard trong sessionStorage tách theo userId, không phải mastery đồng bộ backend. Admin nhập Level UUID theo API v0.1 vì Level listing chỉ dành Learner.
 
-Review pending: API-06 keys/rotation/network/CSRF integration, API-09 DTO mapping, API-10 Level supply, API-12 media adapter. Fixed TTLs/algorithm are implementation choices, not inferred team decisions. W3-01/02/03/06 stay under their actual reviewers' acceptance process.
+Chi tiết mapping tại [Assessment](architecture/assessment-data-mapping.md), [Progress](architecture/progress-data-mapping.md), [data dictionary](database.md) và [runbook](runbooks/khoa-local-demo.md). Test probes chỉ bật trong overlay TEST; demo bình thường tắt probes. Peer review/merge và xác nhận đóng hồ sơ nhóm là trạng thái riêng với kết quả kiểm thử kỹ thuật.

@@ -1,0 +1,1117 @@
+{
+  "source": "contracts/http/public-v0.1.yaml",
+  "operations": [
+    {
+      "operationId": "getCsrf",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "owner": "User Service",
+      "pb": [
+        "PB-01"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-01",
+        "AC-02",
+        "AC-19"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "register",
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "owner": "User Service",
+      "pb": [
+        "PB-01"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-01",
+        "AC-19"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "owner": "User Service",
+      "pb": [
+        "PB-01"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-02",
+        "AC-19"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "logout",
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "owner": "User Service",
+      "pb": [
+        "PB-01"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-02",
+        "AC-19"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getMyProfile",
+      "method": "GET",
+      "path": "/api/v1/me/profile",
+      "owner": "User Service",
+      "pb": [
+        "PB-02"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-03",
+        "AC-19"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "patchMyProfile",
+      "method": "PATCH",
+      "path": "/api/v1/me/profile",
+      "owner": "User Service",
+      "pb": [
+        "PB-02"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-03",
+        "AC-19"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getLearningSetup",
+      "method": "GET",
+      "path": "/api/v1/me/learning-setup",
+      "owner": "User Service",
+      "pb": [
+        "PB-03"
+      ],
+      "uc": [
+        "UC-02"
+      ],
+      "ac": [
+        "AC-05",
+        "AC-06"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "putLearningSetup",
+      "method": "PUT",
+      "path": "/api/v1/me/learning-setup",
+      "owner": "User Service",
+      "pb": [
+        "PB-03"
+      ],
+      "uc": [
+        "UC-02"
+      ],
+      "ac": [
+        "AC-05",
+        "AC-06"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "listUsers",
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "owner": "User Service",
+      "pb": [
+        "PB-09"
+      ],
+      "uc": [
+        "UC-07"
+      ],
+      "ac": [
+        "AC-04"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getUser",
+      "method": "GET",
+      "path": "/api/v1/admin/users/{userId}",
+      "owner": "User Service",
+      "pb": [
+        "PB-09"
+      ],
+      "uc": [
+        "UC-07"
+      ],
+      "ac": [
+        "AC-04"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "patchUser",
+      "method": "PATCH",
+      "path": "/api/v1/admin/users/{userId}",
+      "owner": "User Service",
+      "pb": [
+        "PB-09"
+      ],
+      "uc": [
+        "UC-07"
+      ],
+      "ac": [
+        "AC-04"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "listCourses",
+      "method": "GET",
+      "path": "/api/v1/courses",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-03"
+      ],
+      "uc": [
+        "UC-02"
+      ],
+      "ac": [
+        "AC-05"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getCourse",
+      "method": "GET",
+      "path": "/api/v1/courses/{courseId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-04"
+      ],
+      "uc": [
+        "UC-03"
+      ],
+      "ac": [
+        "AC-07",
+        "AC-08"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "listLevels",
+      "method": "GET",
+      "path": "/api/v1/courses/{courseId}/levels",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-03"
+      ],
+      "uc": [
+        "UC-02"
+      ],
+      "ac": [
+        "AC-05"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "listModules",
+      "method": "GET",
+      "path": "/api/v1/courses/{courseId}/modules",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-04"
+      ],
+      "uc": [
+        "UC-03"
+      ],
+      "ac": [
+        "AC-07",
+        "AC-08"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "listLessons",
+      "method": "GET",
+      "path": "/api/v1/modules/{moduleId}/lessons",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-04"
+      ],
+      "uc": [
+        "UC-03"
+      ],
+      "ac": [
+        "AC-07",
+        "AC-08"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getLessonLearning",
+      "method": "GET",
+      "path": "/api/v1/lessons/{lessonId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-04"
+      ],
+      "uc": [
+        "UC-03"
+      ],
+      "ac": [
+        "AC-07",
+        "AC-08"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "listSavedVocabulary",
+      "method": "GET",
+      "path": "/api/v1/me/vocabulary",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-05"
+      ],
+      "uc": [
+        "UC-06"
+      ],
+      "ac": [
+        "AC-09",
+        "AC-10"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "saveVocabulary",
+      "method": "PUT",
+      "path": "/api/v1/me/vocabulary/{vocabularyId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-05"
+      ],
+      "uc": [
+        "UC-06"
+      ],
+      "ac": [
+        "AC-09"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "removeVocabulary",
+      "method": "DELETE",
+      "path": "/api/v1/me/vocabulary/{vocabularyId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-05"
+      ],
+      "uc": [
+        "UC-06"
+      ],
+      "ac": [
+        "AC-10"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "adminListCourses",
+      "method": "GET",
+      "path": "/api/v1/admin/courses",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "createCourse",
+      "method": "POST",
+      "path": "/api/v1/admin/courses",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "adminGetCourse",
+      "method": "GET",
+      "path": "/api/v1/admin/courses/{courseId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "patchCourse",
+      "method": "PATCH",
+      "path": "/api/v1/admin/courses/{courseId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "adminListModules",
+      "method": "GET",
+      "path": "/api/v1/admin/modules",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "createModule",
+      "method": "POST",
+      "path": "/api/v1/admin/modules",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "adminGetModule",
+      "method": "GET",
+      "path": "/api/v1/admin/modules/{moduleId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "patchModule",
+      "method": "PATCH",
+      "path": "/api/v1/admin/modules/{moduleId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "adminListLessons",
+      "method": "GET",
+      "path": "/api/v1/admin/lessons",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "createLesson",
+      "method": "POST",
+      "path": "/api/v1/admin/lessons",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "adminGetLesson",
+      "method": "GET",
+      "path": "/api/v1/admin/lessons/{lessonId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "patchLesson",
+      "method": "PATCH",
+      "path": "/api/v1/admin/lessons/{lessonId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "adminListVocabulary",
+      "method": "GET",
+      "path": "/api/v1/admin/vocabulary",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "adminGetVocabulary",
+      "method": "GET",
+      "path": "/api/v1/admin/vocabulary/{vocabularyId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "patchVocabulary",
+      "method": "PATCH",
+      "path": "/api/v1/admin/vocabulary/{vocabularyId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "adminListLearningContent",
+      "method": "GET",
+      "path": "/api/v1/admin/learning-contents",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "createLearningContent",
+      "method": "POST",
+      "path": "/api/v1/admin/learning-contents",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "adminGetLearningContent",
+      "method": "GET",
+      "path": "/api/v1/admin/learning-contents/{contentId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "patchLearningContent",
+      "method": "PATCH",
+      "path": "/api/v1/admin/learning-contents/{contentId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getLessonExercise",
+      "method": "GET",
+      "path": "/api/v1/lessons/{lessonId}/exercise",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06"
+      ],
+      "uc": [
+        "UC-03",
+        "UC-04"
+      ],
+      "ac": [
+        "AC-08",
+        "AC-11"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "listAssessments",
+      "method": "GET",
+      "path": "/api/v1/assessments",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07"
+      ],
+      "uc": [
+        "UC-04"
+      ],
+      "ac": [
+        "AC-11",
+        "AC-14"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getAssessment",
+      "method": "GET",
+      "path": "/api/v1/assessments/{assessmentId}",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07"
+      ],
+      "uc": [
+        "UC-04"
+      ],
+      "ac": [
+        "AC-11",
+        "AC-14"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "startAttempt",
+      "method": "POST",
+      "path": "/api/v1/assessments/{assessmentId}/attempts",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07"
+      ],
+      "uc": [
+        "UC-04"
+      ],
+      "ac": [
+        "AC-11",
+        "AC-12",
+        "AC-14"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "listMyAttempts",
+      "method": "GET",
+      "path": "/api/v1/me/attempts",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07"
+      ],
+      "uc": [
+        "UC-04"
+      ],
+      "ac": [
+        "AC-12",
+        "AC-14"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getAttempt",
+      "method": "GET",
+      "path": "/api/v1/attempts/{attemptId}",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07"
+      ],
+      "uc": [
+        "UC-04"
+      ],
+      "ac": [
+        "AC-12",
+        "AC-14"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "saveAnswers",
+      "method": "PUT",
+      "path": "/api/v1/attempts/{attemptId}/answers",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07"
+      ],
+      "uc": [
+        "UC-04"
+      ],
+      "ac": [
+        "AC-11",
+        "AC-14"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "submitAttempt",
+      "method": "POST",
+      "path": "/api/v1/attempts/{attemptId}/submit",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07",
+        "PB-08"
+      ],
+      "uc": [
+        "UC-03",
+        "UC-04"
+      ],
+      "ac": [
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getResult",
+      "method": "GET",
+      "path": "/api/v1/results/{resultId}",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-07",
+        "PB-08"
+      ],
+      "uc": [
+        "UC-04",
+        "UC-05"
+      ],
+      "ac": [
+        "AC-12"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "listResults",
+      "method": "GET",
+      "path": "/api/v1/me/results",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-07",
+        "PB-08"
+      ],
+      "uc": [
+        "UC-04",
+        "UC-05"
+      ],
+      "ac": [
+        "AC-12"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "adminListAssessments",
+      "method": "GET",
+      "path": "/api/v1/admin/assessments",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-11"
+      ],
+      "uc": [
+        "UC-09"
+      ],
+      "ac": [
+        "AC-17"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "createAssessment",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-11"
+      ],
+      "uc": [
+        "UC-09"
+      ],
+      "ac": [
+        "AC-17"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "adminGetAssessment",
+      "method": "GET",
+      "path": "/api/v1/admin/assessments/{assessmentId}",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-11"
+      ],
+      "uc": [
+        "UC-09"
+      ],
+      "ac": [
+        "AC-17"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "patchAssessment",
+      "method": "PATCH",
+      "path": "/api/v1/admin/assessments/{assessmentId}",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-11"
+      ],
+      "uc": [
+        "UC-09"
+      ],
+      "ac": [
+        "AC-17"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "createQuestion",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments/{assessmentId}/questions",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-11"
+      ],
+      "uc": [
+        "UC-09"
+      ],
+      "ac": [
+        "AC-17"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "replaceQuestion",
+      "method": "PUT",
+      "path": "/api/v1/admin/assessments/{assessmentId}/questions/{questionId}",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-11"
+      ],
+      "uc": [
+        "UC-09"
+      ],
+      "ac": [
+        "AC-17"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getProgress",
+      "method": "GET",
+      "path": "/api/v1/me/progress",
+      "owner": "Progress Service",
+      "pb": [
+        "PB-08"
+      ],
+      "uc": [
+        "UC-05"
+      ],
+      "ac": [
+        "AC-15"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getHistory",
+      "method": "GET",
+      "path": "/api/v1/me/history",
+      "owner": "Progress Service",
+      "pb": [
+        "PB-08"
+      ],
+      "uc": [
+        "UC-05"
+      ],
+      "ac": [
+        "AC-12",
+        "AC-15"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getDashboard",
+      "method": "GET",
+      "path": "/api/v1/me/dashboard",
+      "owner": "Progress Service",
+      "pb": [
+        "PB-08"
+      ],
+      "uc": [
+        "UC-05"
+      ],
+      "ac": [
+        "AC-15"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getStatistics",
+      "method": "GET",
+      "path": "/api/v1/admin/statistics",
+      "owner": "Progress Service",
+      "pb": [
+        "PB-12"
+      ],
+      "uc": [
+        "UC-10"
+      ],
+      "ac": [
+        "AC-18"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "importVocabulary",
+      "method": "POST",
+      "path": "/api/v1/admin/imports/vocabulary",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-13"
+      ],
+      "uc": [
+        "UC-11"
+      ],
+      "ac": [
+        "AC-23"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "importLessons",
+      "method": "POST",
+      "path": "/api/v1/admin/imports/lessons",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-13"
+      ],
+      "uc": [
+        "UC-11"
+      ],
+      "ac": [
+        "AC-23"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getTemplateVocabulary",
+      "method": "GET",
+      "path": "/api/v1/admin/import-templates/vocabulary",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-13"
+      ],
+      "uc": [
+        "UC-11"
+      ],
+      "ac": [
+        "AC-23"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    },
+    {
+      "operationId": "getTemplateLessons",
+      "method": "GET",
+      "path": "/api/v1/admin/import-templates/lessons",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-13"
+      ],
+      "uc": [
+        "UC-11"
+      ],
+      "ac": [
+        "AC-23"
+      ],
+      "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
+      "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
+    }
+  ]
+}
