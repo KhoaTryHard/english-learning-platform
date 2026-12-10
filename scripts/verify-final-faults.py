@@ -72,8 +72,10 @@ def business_rows(user):
 def duplicate_accepted(event,key,raw=None):
     before=business_rows(key)
     prior_dlt=dead_letters(raw=True)
+    prior_offset=offset()
     send(event,key,raw=raw)
-    live.wait('Duplicate consumed successfully',lambda:group_offset(),offset(),120)
+    live.check('Duplicate actually published one acknowledged source record',offset(),prior_offset+1)
+    live.wait('Duplicate consumed successfully',lambda:group_offset(),prior_offset+1,120)
     live.check('Duplicate preserves complete business rows',business_rows(key),before)
     live.check('Duplicate adds no dead letter',dead_letters(raw=True),prior_dlt)
 
@@ -89,27 +91,36 @@ def failed_dlt_publication(position):
 
 def send(event,key,raw=None):
     docker('exec','-T','kafka','/opt/kafka/bin/kafka-console-producer.sh','--bootstrap-server','kafka:29092',
-           '--topic','assessment.completed.v1','--property','parse.key=true','--property','key.separator=\t',
+           '--topic','assessment.completed.v1','--sync','--property','parse.key=true','--property','key.separator=\t',
            data=key+'\t'+(raw if raw is not None else json.dumps(event,separators=(',',':')))+'\n')
 
 
 def offset():
     value=docker('exec','-T','kafka','/opt/kafka/bin/kafka-get-offsets.sh','--bootstrap-server','kafka:29092',
                  '--topic','assessment.completed.v1')
-    return sum(int(line.rsplit(':',1)[1]) for line in value.splitlines() if line.startswith('assessment.completed.v1:'))
+    return partition_end(value,'assessment.completed.v1')
+
+
+def partition_end(output,topic):
+    rows=[line.split(':') for line in output.splitlines() if line.startswith(topic+':')]
+    if len(rows)!=1 or rows[0][:2]!=[topic,'0'] or len(rows[0])!=3 or not rows[0][2].isdigit():
+        raise AssertionError('Missing or invalid exact TEST partition offset: '+topic)
+    return int(rows[0][2])
 
 
 def group_offset():
     value=docker('exec','-T','kafka','/opt/kafka/bin/kafka-consumer-groups.sh','--bootstrap-server','kafka:29092',
                  '--group','progress-assessment-v1','--describe')
     rows=[line.split() for line in value.splitlines() if 'assessment.completed.v1 ' in line]
-    return sum(int(row[3]) for row in rows if row[3].isdigit())
+    if len(rows)!=1 or rows[0][2]!='0' or not rows[0][3].isdigit():
+        raise AssertionError('Missing or invalid TEST consumer partition offset')
+    return int(rows[0][3])
 
 
 def dead_letters(raw=False):
     end=docker('exec','-T','kafka','/opt/kafka/bin/kafka-get-offsets.sh',
         '--bootstrap-server','kafka:29092','--topic','assessment.completed.v1.DLT')
-    total=sum(int(line.rsplit(':',1)[1]) for line in end.splitlines() if '.DLT:' in line)
+    total=partition_end(end,'assessment.completed.v1.DLT')
     if total==0:return []
     result=subprocess.run(['docker','compose','exec','-T','kafka',
         '/opt/kafka/bin/kafka-console-consumer.sh','--bootstrap-server','kafka:29092',
@@ -180,9 +191,11 @@ def run(state):
     live.check('Exact duplicate History no-op',count_history(user),4)
     # A conflicting event must land in DLT; original business data remains intact.
     conflicting=copy.deepcopy(valid);conflicting['payload']['earnedPoints']=1
+    before_conflict=business_rows(user)
     send(conflicting,user)
     live.wait('Conflict recovered to DLT',lambda:group_offset(),offset(),120)
     live.check('Conflict does not overwrite History',count_history(user),4)
+    live.check('Conflict preserves complete business rows',business_rows(user),before_conflict)
     live.check('DLT retains exact conflicting event/key',any(key==user and value==conflicting
                for key,value in dead_letters()))
     # Invalid event, broker failure during DLT publication: offset may only commit after recovery.
