@@ -2,6 +2,8 @@
 
 MVP học tiếng Anh dùng React/TypeScript, Java25/Spring Boot4.0.8, bốn PostgreSQL17 và Kafka. Docker final chạy frontend Nginx, Gateway, User, Content, Assessment và Progress/Statistics thật. Hướng dẫn hiện hành: [demo local](docs/runbooks/khoa-local-demo.md), [kiểm thử](docs/verification.md), [traceability](docs/traceability.md).
 
+Demo bằng tay: [kịch bản E2E 25–30 phút](docs/runbooks/khoa-local-demo.md#manual-e2e), gồm 8 ca chính, 10 ca mở rộng và [checklist ghi kết quả](docs/runbooks/khoa-local-demo.md#manual-e2e-checklist).
+
 Bản bàn giao: [báo cáo Word](https://github.com/KhoaTryHard/english-learning-platform/blob/version/20261210-221528-final-delivery/docs/delivery/english-learning-platform-final.docx), [PDF](https://github.com/KhoaTryHard/english-learning-platform/blob/version/20261210-221528-final-delivery/docs/delivery/english-learning-platform-final.pdf), [evidence final](docs/evidence/final-2026-12-10/manifest.json).
 
 ## Independently deployable folders
