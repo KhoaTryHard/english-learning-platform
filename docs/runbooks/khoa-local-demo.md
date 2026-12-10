@@ -1,6 +1,6 @@
 # Demo và nghiệm thu MVP final local
 
-Canonical; owner Khoa; last reviewed08/12/2026. Frontend Nginx, Gateway, User, Content, Assessment, Progress/Statistics, bốn PostgreSQL17 và Kafka thật. Production HOLD. [Kết quả actual](../verification.md).
+Canonical; owner Khoa; last reviewed10/12/2026. Frontend Nginx, Gateway, User, Content, Assessment, Progress/Statistics, bốn PostgreSQL17 và Kafka thật. Production HOLD. [Kết quả actual](../verification.md).
 
 ## Chạy bản bàn giao
 
@@ -26,11 +26,11 @@ Cần JDK25 ở JAVA_HOME, Node24, Python với scripts/requirements-backlog.txt
 ./scripts/verify-final.ps1 -Project khoa-backlog-demo-acceptance-<run-id> -SubnetPrefix 10.249 -ImageTag final-acceptance
 ```
 
-Runner chạy contract/tooling, Maven root và hai service độc lập, frontend check, image build, seed, core/precision LIVE, browser, crash/recovery/DLT/replay, paging/import và restore/restart. Chạy thủ công, không CI/CD. Root Maven có một readiness opt-in SKIPPED; các ca bắt buộc LIVE phải chạy, không coi skip là PASS. Raw reports/state chứa credentials giữ trong .tools, chỉ xuất artifact đã loại bí mật.
+Runner yêu cầu source đã commit và checkout sạch. Runner tạo PostgreSQL 17 riêng cho test transaction/service (port mặc định 5544, tùy chọn -TestPostgresPort), rồi chạy contract/tooling, Maven root và hai service độc lập, frontend check, image build, seed, core/precision LIVE, browser, crash/recovery/DLT/replay, paging/import và restore/restart. Chạy thủ công, không CI/CD. Root Maven có một readiness opt-in SKIPPED; các ca bắt buộc LIVE phải chạy, không coi skip là PASS. Listening dùng audio tổng hợp của repository, URL HTTPS raw.githubusercontent.com ghim commit; demo cần Internet để kiểm tra HEAD và phát audio. Allowlist host chỉ mở trong overlay demo. Raw reports/state chứa credentials giữ trong .tools, chỉ xuất artifact đã loại bí mật.
 
 Fault probes chỉ bật qua infra/compose.final-faults.yaml và FINAL_TEST_FAULTS=1; demo bình thường tắt. Relay lease60 giây, event giữ nguyên ID/key/payload khi phát lại. Consumer retry1/5/30 giây rồi DLT; offset chỉ recover sau khi DLT publish thành công. Replay lấy record/key từ DLT, sửa nguyên nhân môi trường trước rồi phát lại nguyên payload. Payload conflict không tự sửa/ghi đè; giữ DLT để review. Không thêm endpoint nhận event giả hoặc SQL seed xuyên database.
 
-Extra owner probe dùng TokenCodec thật. Runner chuẩn bị classpath/compile OwnerSourceProbe theo cùng source trước khi chạy paging; không xuất JWT/private key. Test snapshot restore vào DB TEST mới cùng cluster, không ghi đè DB đang dùng và không suy thành phục hồi đa máy.
+Extra owner probe dùng TokenCodec thật. Runner chuẩn bị classpath/compile OwnerSourceProbe theo cùng source trước khi chạy paging; không xuất JWT/private key. Trước snapshot, runner dừng HTTP writer/scheduler, drain consumer tới broker end offset rồi dừng consumer. Restore so sánh mọi bảng public và constraints, gồm exercise_lesson; restart database được kiểm tra trước khi mở lại writer. Test snapshot restore vào DB TEST mới cùng cluster, không ghi đè DB đang dùng và không suy thành phục hồi đa máy.
 
 ## Dừng và phục hồi
 

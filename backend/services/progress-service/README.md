@@ -92,7 +92,7 @@ Kiểm thử Statistics tập trung (JDK25, chạy tuần tự khi đủ RAM):
 
 Aggregation/consumer fixtures dùng DB test riêng như trên; owner responses là test
 doubles. Signed HTTP test không thay LIVE Assessment/User/Content acceptance.
-Ngày08/12/2026: 14 test Statistics PASS; toàn service `verify` 40 tests PASS,
+Checkpoint lịch sử 08/12/2026: 14 test Statistics PASS; toàn service `verify` 40 tests PASS,
 0 failure/error/skip trên H2/JDK25. Log local `statistics-focused.log` và
 `statistics-regression.log`; scope/hash/command tại
 `evidence/statistics-2026-12-08.json`. LIVE/PostgreSQL acceptance cần parent chạy
@@ -124,3 +124,5 @@ Broker E2E đầy đủ tiếp tục #30/#34; source/Progress có evidence từn
 Statistics có implementation và test tập trung; consumer acceptance/six-metric LIVE
 và repair/reconciliation vẫn cần đối chiếu bằng chứng riêng. Xem
 `docs/architecture/progress-data-mapping.md` trong repository để review W3-03.
+
+Bản tích hợp 10/12/2026: Statistics dùng owner APIs thật, phân trang đủ, tổng điểm exact fraction và làm tròn HALF_UP cuối cùng; lỗi mở transaction DB trả 503. Nghiệm thu tổng, broker crash/DLT/replay và PostgreSQL test theo [verification hiện hành](../../../docs/verification.md). Các giới hạn LIVE nêu trong checkpoint cũ ở trên chỉ áp dụng đúng lượt lịch sử đó.

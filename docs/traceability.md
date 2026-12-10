@@ -1,4 +1,4 @@
-# Traceability MVP final — 08/12/2026
+# Traceability MVP final — 10/12/2026
 
 Owner Khoa. Ma trận operation/PB/UC/AC máy đọc: [63 operations](traceability-final.json). Nguồn là public v0.1; route coverage không tự chứng minh từng operation đã chạy E2E. Kết quả hành vi và phạm vi từng lượt theo [verification](verification.md).
 

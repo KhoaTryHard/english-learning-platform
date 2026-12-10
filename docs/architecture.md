@@ -1,4 +1,4 @@
-# Kiến trúc MVP — bản final ngày 08/12/2026
+# Kiến trúc MVP — bản final ngày 10/12/2026
 
 Canonical, owner Khoa; phạm vi runtime demo local. Kết quả theo [verification](verification.md), giao diện theo public v0.1 và internal auth v0.1.1.
 

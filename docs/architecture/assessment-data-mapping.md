@@ -39,3 +39,7 @@ tạo submission. Event không chứa câu hỏi/đáp án chấm.
 
 Progress/History/ProcessedEvent thuộc #34/#35. Kafka broker/relay thuộc #30;
 Outbox PENDING không chứng minh event đã gửi. Không xác nhận nghiệm thu thay nhóm.
+
+## Tích hợp final 10/12/2026
+
+Physical V1 giữ nguyên; migration V2 thêm claim_token/claim_until và index phục vụ lease Outbox. Relay claim từng event trong transaction ngắn, publish ngoài transaction, mark SENT có fencing token. Idempotency-Key giữ suốt vòng đời Attempt; giữa nhiều tab, full answer-set được server chấp nhận sau cùng thắng. AssessmentMetrics dùng exact rational accumulation; consumer/DLT/replay và kết quả thực tế theo [verification](../verification.md).

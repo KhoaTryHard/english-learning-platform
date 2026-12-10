@@ -39,3 +39,7 @@ source API và repair runtime đầy đủ tiếp tục #31/#36; không suy từ
 Baseline DD/API giữ nguyên; title PROPOSED còn trong schema máy đọc là nhãn lịch sử
 theo ghi nhận giữ nguyên bytes v0.1. Bản Word W3-02/03 local được bổ sung appendix
 triển khai, không ký duyệt hoặc đổi approved baseline thay thành viên khác.
+
+## Tích hợp final 10/12/2026
+
+Statistics đã có implementation: global Learner count, current cohort, first-completion snapshots, Result start snapshots và các average đúng null/zero. Owner APIs đọc đủ trang; nguồn bắt buộc lỗi trả 503. Kafka recoverer dùng topic assessment.completed.v1.DLT, giữ key/payload và chỉ recover offset sau khi gửi thành công. Kết quả nghiệm thu hiện hành theo [verification](../verification.md); các giới hạn foundation phía trên là lịch sử.
