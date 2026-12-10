@@ -107,7 +107,13 @@ try {
  Invoke-Final 'demo-seed-second' 'pwsh' @('-NoProfile','-File','scripts/seed-khoa-demo.ps1','-Project',$Project)
  if((Get-FileHash -LiteralPath $fixturePath).Hash -ne $fixtureBefore){throw 'Repeated seed changed fixture IDs.'}
  if((& git rev-parse HEAD).Trim() -ne $sourceSha -or @(& git status --porcelain).Count){throw 'Source changed during acceptance.'}
- $imageIds=@(& docker compose images --format json | ConvertFrom-Json | Select-Object Repository,Tag,ID)
+ $imageOutput=& docker compose images --format json
+ if($LASTEXITCODE -ne 0){throw 'Image evidence collection failed.'}
+ $imageIds=@($imageOutput | ConvertFrom-Json | Select-Object Repository,Tag,ID)
+ if($imageIds.Count -lt 6 -or @($imageIds | Where-Object {-not $_.ID}).Count){throw 'Image evidence is incomplete.'}
+ foreach($repository in 'group7-user-service','group7-learning-content-service','group7-api-gateway','group7-assessment-service','group7-progress-service','group7-frontend') {
+  if(-not @($imageIds | Where-Object {$_.Repository -eq $repository -and $_.Tag -eq $ImageTag -and $_.ID}).Count){throw "Missing release image: $repository"}
+ }
  @{status='PASS';sourceSha=$sourceSha;treeSha=$sourceTree;project=$Project;images=$imageIds;serviceTests='PostgreSQL17 dedicated databases; boot/wiring tests retain explicit H2';finishedAt=[DateTimeOffset]::Now.ToString('o');reportDirectory=$ReportDirectory} |
   ConvertTo-Json | Set-Content -LiteralPath (Join-Path $reportPath 'result.json') -Encoding utf8
  Write-Host "Final acceptance PASS. Raw credentials/logs remain in $ReportDirectory; publish sanitized evidence only."

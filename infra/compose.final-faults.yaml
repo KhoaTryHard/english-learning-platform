@@ -10,5 +10,8 @@ services:
     environment:
       FINAL_TEST_FAULTS: '1'
       FINAL_TEST_FAULT_DIR: /final-faults
+      SPRING_KAFKA_PRODUCER_PROPERTIES_DELIVERY_TIMEOUT_MS: '5000'
+      SPRING_KAFKA_PRODUCER_PROPERTIES_REQUEST_TIMEOUT_MS: '2000'
+      SPRING_KAFKA_PRODUCER_PROPERTIES_MAX_BLOCK_MS: '3000'
     volumes:
       - ./.tools/final-faults:/final-faults

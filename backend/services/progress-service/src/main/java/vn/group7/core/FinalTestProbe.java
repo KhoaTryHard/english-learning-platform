@@ -7,6 +7,17 @@ import java.time.Instant;
 public final class FinalTestProbe {
   private FinalTestProbe() {}
 
+  public static void record(String point, String identity) {
+    if (!"1".equals(System.getenv("FINAL_TEST_FAULTS"))) return;
+    String directory = System.getenv("FINAL_TEST_FAULT_DIR");
+    if (directory == null) return;
+    try {
+      Files.writeString(Path.of(directory, point + ".hit"), identity);
+    } catch (java.io.IOException e) {
+      throw new IllegalStateException("TEST probe IO failure", e);
+    }
+  }
+
   public static void await(String point) {
     if (!"1".equals(System.getenv("FINAL_TEST_FAULTS"))) return;
     String directory = System.getenv("FINAL_TEST_FAULT_DIR");

@@ -56,7 +56,35 @@ def count_history(user):
 
 
 def source_event(attempt):
-    return json.loads(live.sql('assessment',"SELECT payload FROM outbox_event WHERE submission_id='"+attempt+"'"))
+    return json.loads(source_payload(attempt))
+
+
+def source_payload(attempt):
+    return live.sql('assessment',"SELECT payload FROM outbox_event WHERE submission_id='"+str(uuid.UUID(attempt))+"'")
+
+
+def business_rows(user):
+    user=str(uuid.UUID(user))
+    return {table:live.sql('progress',"SELECT row_to_json(t)::text FROM "+table+" t WHERE user_id='"+user+"' ORDER BY row_to_json(t)::text")
+            for table in ['learning_history','lesson_completion','course_progress']}
+
+
+def duplicate_accepted(event,key,raw=None):
+    before=business_rows(key)
+    prior_dlt=dead_letters(raw=True)
+    send(event,key,raw=raw)
+    live.wait('Duplicate consumed successfully',lambda:group_offset(),offset(),120)
+    live.check('Duplicate preserves complete business rows',business_rows(key),before)
+    live.check('Duplicate adds no dead letter',dead_letters(raw=True),prior_dlt)
+
+
+def failed_dlt_publication(position):
+    marker=PROBES/'dlt-send-failed.hit'
+    marker.unlink(missing_ok=True)
+    docker('stop','kafka');disarm('before-dlt')
+    expected='assessment.completed.v1:0:'+str(position)
+    live.wait('Observed failed DLT send for exact source record',
+        lambda:marker.read_text() if marker.exists() else '',expected,60)
 
 
 def send(event,key,raw=None):
@@ -82,19 +110,20 @@ def dead_letters(raw=False):
     end=docker('exec','-T','kafka','/opt/kafka/bin/kafka-get-offsets.sh',
         '--bootstrap-server','kafka:29092','--topic','assessment.completed.v1.DLT')
     total=sum(int(line.rsplit(':',1)[1]) for line in end.splitlines() if '.DLT:' in line)
-    if total<1:raise AssertionError('Expected records in the configured .DLT topic')
+    if total==0:return []
     result=subprocess.run(['docker','compose','exec','-T','kafka',
         '/opt/kafka/bin/kafka-console-consumer.sh','--bootstrap-server','kafka:29092',
         '--topic','assessment.completed.v1.DLT','--partition','0','--from-beginning',
         '--max-messages',str(total),'--timeout-ms','10000',
         '--property','print.key=true','--property','key.separator=FINALKEYSEP'],cwd=ROOT,capture_output=True,text=True)
+    if result.returncode:raise AssertionError('DLT consumer failed before complete evidence')
     rows=[]
     for line in result.stdout.splitlines():
-        if 'FINALKEYSEP' not in line:continue
+        if 'FINALKEYSEP' not in line:raise AssertionError('Malformed DLT output')
         key,payload=line.split('FINALKEYSEP',1)
         try:rows.append((key,json.loads(payload),payload) if raw else (key,json.loads(payload)))
-        except ValueError:continue
-    if not rows:raise AssertionError('Expected actual DLT records')
+        except ValueError:raise AssertionError('Malformed JSON in captured DLT interval') from None
+    if len(rows)!=total:raise AssertionError('Incomplete DLT interval')
     return rows
 
 
@@ -147,8 +176,7 @@ def run(state):
     live.wait('Consumer replay ACK catches up',lambda:group_offset(),offset(),120)
     live.check('After commit redelivery deduplicated',count_history(user),4)
     valid=source_event(attempt['attemptId'])
-    send(valid,user)
-    live.wait('Exact duplicate ACK',lambda:group_offset(),offset(),120)
+    duplicate_accepted(valid,user)
     live.check('Exact duplicate History no-op',count_history(user),4)
     # A conflicting event must land in DLT; original business data remains intact.
     conflicting=copy.deepcopy(valid);conflicting['payload']['earnedPoints']=1
@@ -158,12 +186,12 @@ def run(state):
     live.check('DLT retains exact conflicting event/key',any(key==user and value==conflicting
                for key,value in dead_letters()))
     # Invalid event, broker failure during DLT publication: offset may only commit after recovery.
-    arm('before-dlt');prior=group_offset()
+    arm('before-dlt');prior=group_offset();invalid_position=offset()
     invalid_event={'eventId':str(uuid.uuid4()),'invalid':'schema'}
     try:
         send(invalid_event,user);hit('before-dlt')
         live.check('Invalid offset uncommitted before DLT',group_offset(),prior)
-        docker('stop','kafka');disarm('before-dlt');time.sleep(12)
+        failed_dlt_publication(invalid_position)
         # A new marker can only be hit on the retry after the failed DLT send.
         arm('before-dlt')
         docker('start','kafka')
@@ -178,7 +206,7 @@ def run(state):
         for key,value in dead_letters()))
     live.check('Invalid event leaves business rows unchanged',count_history(user),4)
     # Replaying valid original preserves eventId/key/payload and remains a no-op.
-    send(valid,user);live.wait('Manual replay acknowledged',lambda:group_offset(),offset(),120)
+    duplicate_accepted(valid,user)
     live.check('Manual replay no duplicate History',count_history(user),4)
     dlt=docker('exec','-T','kafka','/opt/kafka/bin/kafka-get-offsets.sh','--bootstrap-server','kafka:29092',
                '--topic','assessment.completed.v1.DLT')
@@ -196,14 +224,14 @@ def run(state):
     live.wait('Progress DB restored without partial History',lambda:count_history(user),4,120)
     candidates=[(key,value) for key,value in dead_letters()
                 if value.get('eventId')==delayed_event['eventId']]
-    live.check('Valid DLT event preserves owner bytes/key',candidates,[(user,delayed_event)])
+    live.check('Valid DLT event preserves owner fields/key',candidates,[(user,delayed_event)])
     raw_candidates=[(key,value,raw) for key,value,raw in dead_letters(raw=True)
                     if value.get('eventId')==delayed_event['eventId']]
     replay_key,replay_event,replay_raw=raw_candidates[0]
+    live.check('DLT preserves original owner payload bytes',replay_raw,source_payload(delayed['attemptId']))
     send(replay_event,replay_key,raw=replay_raw)
     live.wait('Actual DLT replay applied after DB recovery',lambda:count_history(user),5,120)
-    send(replay_event,replay_key,raw=replay_raw)
-    live.wait('Repeated DLT replay acknowledged',lambda:group_offset(),offset(),120)
+    duplicate_accepted(replay_event,replay_key,raw=replay_raw)
     live.check('Repeated DLT replay no duplicate',count_history(user),5)
     # Deliver authentic owner events out of order before allowing the pending outbox to recover.
     try:
@@ -250,12 +278,12 @@ def read_statistics(owner):
 def dlt_retry_backcheck():
     """Observe offset after a failed recovery attempt while the retry is held."""
     live.wait('Consumer initially caught up',lambda:group_offset(),offset(),120)
-    prior=group_offset();key=str(uuid.uuid4())
+    prior=group_offset();position=offset();key=str(uuid.uuid4())
     event={'eventId':str(uuid.uuid4()),'invalid':'dlt-retry-backcheck'}
     arm('before-dlt')
     try:
         send(event,key);hit('before-dlt')
-        docker('stop','kafka');disarm('before-dlt');time.sleep(12)
+        failed_dlt_publication(position)
         arm('before-dlt');docker('start','kafka')
         live.wait('Retry reached after failed DLT publication',lambda:(PROBES/'before-dlt.hit').exists(),True,120)
         live.check('Offset retained AFTER DLT publish failure',group_offset(),prior)
@@ -270,9 +298,9 @@ def dlt_retry_backcheck():
         event_id=uuid.UUID(value['eventId'])
         original=live.sql('assessment',"SELECT payload FROM outbox_event WHERE event_id='"+str(event_id)+"'")
         if not original or json.loads(original)!=value:continue
+        live.check('Captured DLT equals exact owner payload bytes',raw,original)
         before_history=count_history(replay_key);position=offset()
-        send(value,replay_key,raw=raw)
-        live.wait('Raw DLT replay ACK',lambda:group_offset(),offset(),120)
+        duplicate_accepted(value,replay_key,raw=raw)
         output=docker('exec','-T','kafka','/opt/kafka/bin/kafka-console-consumer.sh',
             '--bootstrap-server','kafka:29092','--topic','assessment.completed.v1','--partition','0',
             '--offset',str(position),'--max-messages','1','--timeout-ms','10000',

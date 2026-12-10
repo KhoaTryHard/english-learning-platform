@@ -11,10 +11,8 @@ import importlib
 live = importlib.import_module("verify-final-live")
 from test_runtime import require_docker_test
 
-TABLES={'user':['app_user','learner_profile','learning_setup'],
-        'content':['course','level','course_module','lesson','vocabulary','user_vocabulary','learning_content'],
-        'assessment':['assessment','question','submission','result','outbox_event'],
-        'progress':['processed_event','learning_history','lesson_completion','course_progress']}
+OWNERS=('user','content','assessment','progress')
+APPS=('api','user','content','assessment-live','progress-live')
 
 
 def execute(owner,*args,data=None):
@@ -27,10 +25,16 @@ def execute(owner,*args,data=None):
 def snapshot(owner,database):
     user='postgres' if owner in ('user','content') else owner
     values={}
-    for table in TABLES[owner]:
+    tables=execute(owner,'psql','-U',user,'-d',database,'-At','-v','ON_ERROR_STOP=1','-c',
+        "SELECT quote_ident(table_name) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY table_name").splitlines()
+    if not tables:raise AssertionError('Empty table inventory: '+owner)
+    for table in tables:
         statement='SELECT row_to_json(t)::text FROM '+table+' t ORDER BY row_to_json(t)::text'
         output=execute(owner,'psql','-U',user,'-d',database,'-At','-v','ON_ERROR_STOP=1','-c',statement)
         values[table]={'rows':len(output.splitlines()),'sha256':hashlib.sha256(output.encode()).hexdigest()}
+    constraints=execute(owner,'psql','-U',user,'-d',database,'-At','-v','ON_ERROR_STOP=1','-c',
+        "SELECT c.relname||':'||p.conname||':'||pg_get_constraintdef(p.oid) FROM pg_constraint p JOIN pg_class c ON c.oid=p.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' ORDER BY 1")
+    values['_constraints']={'sha256':hashlib.sha256(constraints.encode()).hexdigest()}
     return values
 
 
@@ -39,12 +43,17 @@ def main():
     require_docker_test(['user','content','assessment-live','progress-live','kafka'])
     if args.report.exists(): raise SystemExit('Use fresh report')
     report=dict(status='RUNNING',checks=live.CHECKS,startedAt=datetime.now(timezone.utc).isoformat(),snapshots={})
+    faults=importlib.import_module('verify-final-faults')
     try:
-        # Finish scheduled event writes before taking deterministic business snapshots.
+        # Freeze HTTP writers/scheduler, drain the committed broker stream, then freeze consumer.
         live.wait('All outbox events SENT',lambda:int(live.sql('assessment',"SELECT count(*) FROM outbox_event WHERE status<>'SENT'")),0,120)
-        time.sleep(2)
-        before={owner:snapshot(owner,owner+'_db') for owner in TABLES}
-        for owner in TABLES:
+        faults.docker('stop','api','user','content','assessment-live')
+        live.check('No pending event after publisher stopped',live.sql('assessment',"SELECT count(*) FROM outbox_event WHERE status<>'SENT'"),'0')
+        live.wait('Consumer drained before snapshot',lambda:faults.group_offset(),faults.offset(),120)
+        faults.docker('stop','progress-live')
+        before={owner:snapshot(owner,owner+'_db') for owner in OWNERS}
+        live.check('Exercise mapping included in complete inventory','exercise_lesson' in before['assessment'])
+        for owner in OWNERS:
             user='postgres' if owner in ('user','content') else owner
             database=owner+'_final_restore_'+str(int(time.time()))
             dump=execute(owner,'pg_dump','-U',user,'-d',owner+'_db','--no-owner','--no-acl')
@@ -54,18 +63,21 @@ def main():
             live.check('Full TEST restore '+owner,restored,before[owner])
             report['snapshots'][owner]={'source':before[owner],'restoredDatabase':database,
                                          'dumpSha256':hashlib.sha256(dump.encode()).hexdigest()}
-        for service in ['user','content','api','assessment-live','progress-live','user-db','content-db','assessment-db','progress-db']:
-            result=subprocess.run(['docker','compose','restart',service],cwd=live.ROOT,capture_output=True,text=True)
-            if result.returncode:raise AssertionError('Restart failed '+service)
-        from importlib import import_module
-        faults=import_module('verify-final-faults')
+        for owner in OWNERS:
+            faults.docker('restart',owner+'-db')
+            user='postgres' if owner in ('user','content') else owner
+            live.wait('Database ready after restart '+owner,
+                lambda:subprocess.run(['docker','compose','exec','-T',owner+'-db','pg_isready','-U',user,'-d',owner+'_db'],cwd=live.ROOT,capture_output=True).returncode,0,120)
+            live.check('All tables persist after DB restart '+owner,snapshot(owner,owner+'_db'),before[owner])
+        faults.docker('start',*APPS)
         for port in [18080,18081,18082,8090,8091]:live.wait('Health after restart '+str(port),lambda:faults.health(port),True,120)
-        for owner in TABLES:live.check('Persistence after restart '+owner,snapshot(owner,owner+'_db'),before[owner])
         live.admin().call('GET','/admin/statistics')
+        live.check('Statistics readable after application restart',True)
         report['status']='PASS'
     except Exception as error:
         report.update(status='FAIL',failure=str(error));raise
     finally:
+        faults.docker('start',*APPS)
         report['finishedAt']=datetime.now(timezone.utc).isoformat()
         args.report.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     print('Final backup/restore/restart PASS')

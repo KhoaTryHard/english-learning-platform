@@ -188,6 +188,10 @@ def import_checks(owner, state, fallback_course):
     check('Valid import adds exactly returned IDs', sorted(set(after_valid) - set(before)), sorted(created))
     check('Valid import preserves existing rows', {key: after_valid.get(key) for key in before} == before)
     check('Valid import rows belong to target Lesson', all(after_valid[key]['lessonId'] == lesson_id for key in created))
+    fields=('word','meaning','example','phonetic')
+    actual=sorted((tuple(after_valid[key][field] for field in fields) for key in created),key=lambda row:row[0])
+    check('Imported content matches the checked-in XLSX cells',actual,
+        [('book','sách',None,None),('hello','xin chào','Hello, Khoa!','həˈləʊ')])
     invalid = owner.upload('vocabulary-invalid.xlsx', lesson_id, expected=422)
     rejected(invalid['import'], 'Invalid XLSX')
     check('Invalid XLSX has validation errors', bool(invalid['import'].get('errors')))

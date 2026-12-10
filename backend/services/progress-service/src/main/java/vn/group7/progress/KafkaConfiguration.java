@@ -47,7 +47,13 @@ public class KafkaConfiguration {
             };
     var errors = new DefaultErrorHandler((record, exception) -> {
       vn.group7.core.FinalTestProbe.await("before-dlt");
-      recoverer.accept(record, exception);
+      try {
+        recoverer.accept(record, exception);
+      } catch (RuntimeException failure) {
+        vn.group7.core.FinalTestProbe.record("dlt-send-failed",
+            record.topic() + ":" + record.partition() + ":" + record.offset());
+        throw failure;
+      }
     }, delays);
     errors.addNotRetryableExceptions(IllegalArgumentException.class);
     errors.setCommitRecovered(true);
