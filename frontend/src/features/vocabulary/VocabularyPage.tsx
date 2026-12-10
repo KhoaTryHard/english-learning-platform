@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { LayoutGroup, motion } from 'motion/react';
@@ -11,6 +11,7 @@ import { loadCourseTree } from '../learning/courseTree';
 import { useAuth } from '../auth/AuthProvider';
 import { useAnkiStore } from './ankiStore';
 import type { AnkiBucket, AnkiMap } from './ankiStore';
+import { removeWord, saveWord } from './collectionWrites';
 
 type SavedWord = Schema<'SavedVocabulary'>;
 type DeckScope = 'all' | AnkiBucket;
@@ -201,6 +202,12 @@ export function VocabularyPage() {
 function VocabularyCollection({ userId }: { userId: string }) {
   const list = useResource(api.vocabulary);
   const { records, mark } = useAnkiStore(userId);
+  const lifetime = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    lifetime.current = controller;
+    return () => controller.abort();
+  }, []);
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState<string>();
   const [importing, setImporting] = useState(false);
@@ -224,33 +231,40 @@ function VocabularyCollection({ userId }: { userId: string }) {
   const stageRef = useRef<HTMLElement>(null);
 
   async function remove(id: string) {
+    const signal = lifetime.current?.signal;
+    if (!signal || signal.aborted) return;
     setBusy(id);
     setError(undefined);
     try {
-      await api.removeWord(id);
+      await removeWord(id, signal);
+      signal.throwIfAborted();
       list.retry();
     } catch (e) {
-      setError(e);
+      if (!signal.aborted) setError(e);
     } finally {
-      setBusy(undefined);
+      if (!signal.aborted) setBusy(undefined);
     }
   }
 
   async function importFromCourses() {
-    if (importing || !list.data) return;
+    const signal = lifetime.current?.signal;
+    if (!signal || signal.aborted || importing || !list.data) return;
     setImporting(true);
     setError(undefined);
     setImportNotice('');
     try {
-      const setup = await api.setup();
+      const setup = await api.setup(signal);
+      signal.throwIfAborted();
       if (!setup.courseId) {
         setImportNotice('Hãy chọn khóa học trước khi nạp từ vựng.');
         return;
       }
       const existing = new Set(list.data.map((w) => w.vocabularyId));
-      const tree = await loadCourseTree(setup.courseId);
+      const tree = await loadCourseTree(setup.courseId, signal);
+      signal.throwIfAborted();
       const lessonIds = tree.modules.flatMap((m) => m.lessons.map((l) => l.lessonId));
-      const lessons = await Promise.all(lessonIds.map((id) => api.lesson(id)));
+      const lessons = await Promise.all(lessonIds.map((id) => api.lesson(id, signal)));
+      signal.throwIfAborted();
       const toSave = new Set<string>();
       for (const lesson of lessons) {
         for (const word of lesson.vocabulary) {
@@ -261,7 +275,8 @@ function VocabularyCollection({ userId }: { userId: string }) {
         setImportNotice('Tất cả từ vựng trong khóa học hiện tại đã nằm trong sổ từ của bạn.');
         return;
       }
-      await Promise.all([...toSave].map((id) => api.saveWord(id)));
+      await Promise.all([...toSave].map((id) => saveWord(id, signal)));
+      signal.throwIfAborted();
       setRoundIds(null);
       setCursor(0);
       setFlipped(false);
@@ -269,9 +284,9 @@ function VocabularyCollection({ userId }: { userId: string }) {
       setImportNotice(`Đã nạp thêm ${toSave.size} từ vựng từ khóa học hiện tại.`);
       list.retry();
     } catch (e) {
-      setError(e);
+      if (!signal.aborted) setError(e);
     } finally {
-      setImporting(false);
+      if (!signal.aborted) setImporting(false);
     }
   }
 
