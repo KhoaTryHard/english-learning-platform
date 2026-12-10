@@ -43,7 +43,8 @@ try {
  } finally { Remove-Item Env:POSTGRES_PASSWORD -ErrorAction SilentlyContinue }
  $unitReady=$false
  for($probe=0;$probe -lt 60;$probe++) {
-  & docker exec $unitContainer pg_isready -U postgres *> $null
+  # The entrypoint's temporary initialization server listens only on its Unix socket.
+  & docker exec $unitContainer pg_isready -h 127.0.0.1 -U postgres *> $null
   if($LASTEXITCODE -eq 0){$unitReady=$true;break}
   Start-Sleep -Seconds 1
  }
