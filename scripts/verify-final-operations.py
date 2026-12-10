@@ -33,8 +33,19 @@ def snapshot(owner,database):
         output=execute(owner,'psql','-U',user,'-d',database,'-At','-v','ON_ERROR_STOP=1','-c',statement)
         values[table]={'rows':len(output.splitlines()),'sha256':hashlib.sha256(output.encode()).hexdigest()}
     constraints=execute(owner,'psql','-U',user,'-d',database,'-At','-v','ON_ERROR_STOP=1','-c',
-        "SELECT c.relname||':'||p.conname||':'||pg_get_constraintdef(p.oid) FROM pg_constraint p JOIN pg_class c ON c.oid=p.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' ORDER BY 1")
-    values['_constraints']={'sha256':hashlib.sha256(constraints.encode()).hexdigest()}
+        "SELECT row_to_json(t) FROM (SELECT quote_ident(c.relname) AS table_name,p.conname,p.contype,p.convalidated,p.condeferrable,p.condeferred,pg_get_constraintdef(p.oid) AS definition,pg_get_expr(p.conbin,p.conrelid) AS expression FROM pg_constraint p JOIN pg_class c ON c.oid=p.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' ORDER BY c.relname,p.conname) t")
+    canonical=[]
+    for line in constraints.splitlines():
+        constraint=json.loads(line)
+        expression=constraint.pop('expression')
+        if constraint['contype']=='c':
+            # pg_dump can rewrite equivalent array casts. PostgreSQL's planner folds both
+            # representations identically; compare its expression, never strip constraints.
+            plan=execute(owner,'psql','-U',user,'-d',database,'-At','-v','ON_ERROR_STOP=1','-c',
+                'EXPLAIN (VERBOSE, FORMAT JSON, COSTS FALSE) SELECT ('+expression+') FROM '+constraint['table_name'])
+            constraint['definition']=json.loads(plan)[0]['Plan']['Output']
+        canonical.append(constraint)
+    values['_constraints']={'sha256':hashlib.sha256(json.dumps(canonical,sort_keys=True).encode()).hexdigest()}
     return values
 
 
