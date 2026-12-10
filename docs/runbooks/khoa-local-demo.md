@@ -8,8 +8,8 @@ Cần Docker Desktop Linux containers đang chạy, Compose hỗ trợ !override
 
 ```powershell
 $env:COMPOSE_PARALLEL_LIMIT='1'
-./scripts/khoa-local-demo.ps1 -Action start -Project khoa-backlog-demo-final2-20261208 -ImageTag final-20261208 -SubnetPrefix 10.243
-./scripts/khoa-local-demo.ps1 -Action status -Project khoa-backlog-demo-final2-20261208
+./scripts/khoa-local-demo.ps1 -Action start -Project khoa-backlog-demo-final5-20261210 -ImageTag final-20261210 -SubnetPrefix 10.248
+./scripts/khoa-local-demo.ps1 -Action status -Project khoa-backlog-demo-final5-20261210
 ```
 
 Mở http://127.0.0.1:5173. Admin admin@example.com; password tại .secrets/admin_password trong checkout. Learner demo, IDs và passwordFile được ghi trong .tools/<project>-fixture.json. Secrets không đưa lên Git. Dùng đúng127.0.0.1 để phù hợp Origin/CSRF.
@@ -35,8 +35,8 @@ Extra owner probe dùng TokenCodec thật. Runner chuẩn bị classpath/compile
 ## Dừng và phục hồi
 
 ```powershell
-./scripts/khoa-local-demo.ps1 -Action stop -Project khoa-backlog-demo-final2-20261208
-./scripts/khoa-local-demo.ps1 -Action start -Project khoa-backlog-demo-final2-20261208 -ImageTag final-20261208 -SubnetPrefix 10.243
+./scripts/khoa-local-demo.ps1 -Action stop -Project khoa-backlog-demo-final5-20261210
+./scripts/khoa-local-demo.ps1 -Action start -Project khoa-backlog-demo-final5-20261210 -ImageTag final-20261210 -SubnetPrefix 10.248
 ```
 
 Stop chỉ dừng container đúng project, giữ volume/credentials/fixture. Không dùng down-v/prune/reset. Evidence gắn source tree/image ID; chạy lại sau thay đổi phải lưu lượt mới. Kết quả kỹ thuật không thay peer review, merge hay chữ ký cá nhân.
