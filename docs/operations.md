@@ -12,4 +12,4 @@ Backups: `docker compose exec -T user-db pg_dump -U postgres -d user_db -Fc > us
 
 Restart: `docker compose --profile demo restart user content api`. Named volumes retain accounts, setup, saved references and session/revocation state. `docker compose down` stops services without removing volumes. Volume deletion is not a routine step.
 
-Review gates: internal v0.1.1 is a proposal; API-06 requires reviewer acceptance. Assessment mock never establishes real Assessment/Progress/Kafka readiness. W3-03 schema and W3-06 full design acceptance remain owner review tasks. No deadline or approval is fabricated by bootstrap/tests.
+Review history: internal auth v0.1.1 was baselined at #42; see docs/contracts/internal-auth-decision-2026-11-01.md. Current full-runtime demo and acceptance procedures are in docs/runbooks/khoa-local-demo.md. Historical design reviews and personal approvals retain their recorded status. Assessment mock never establishes real Assessment/Progress/Kafka readiness. W3-03 schema and W3-06 full design acceptance remain owner review tasks. No deadline or approval is fabricated by bootstrap/tests.

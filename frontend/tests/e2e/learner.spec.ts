@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 const uid = (n: number) => `00000000-0000-4000-8000-${n.toString().padStart(12, '0')}`;
 async function login(page: Page) {
   await page.goto('/login');
+  await expect(page.getByRole('status', { name: 'Chế độ demo' })).toContainText('MOCK / DEMO');
   await page.getByLabel('Email', { exact: true }).fill('hung.demo@example.com');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
@@ -15,6 +16,7 @@ test('register → login → setup → lesson → Exercise/Result, save vocabula
 }) => {
   const email = `learner-${crypto.randomUUID()}@example.com`;
   await page.goto('/register');
+  await expect(page.getByRole('status', { name: 'Chế độ demo' })).toBeVisible();
   await page.getByLabel('Họ tên').fill('Lê Tiến Hưng');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');

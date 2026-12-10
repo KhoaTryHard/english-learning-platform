@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "case": "Precision fixture uses Course with no prior Results",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Exact 100.005 sum / 3 HALF_UP =>33.34",
+      "expected": 33.34,
+      "actual": 33.34
+    },
+    {
+      "case": "Stored decimal Result stays below 1.005 tie",
+      "expected": 1.0,
+      "actual": 1.0
+    },
+    {
+      "case": "Mixed exact fractions averaged once",
+      "expected": 25.25,
+      "actual": 25.25
+    },
+    {
+      "case": "Decimal Results arrive over real Kafka",
+      "expected": 4,
+      "actual": 4
+    }
+  ],
+  "startedAt": "2026-12-10T14:54:26.574894+00:00",
+  "fixtures": {
+    "userId": "777c9a1f-866b-4cf6-811e-d041151f5a7a",
+    "courseId": "20000000-0000-4000-8000-000000000001",
+    "finalStatistics": {
+      "courseId": "20000000-0000-4000-8000-000000000001",
+      "levelId": null,
+      "currentLearnerCount": 2,
+      "averageProgressPercent": null,
+      "completedLessonCount": 0,
+      "attemptCounts": {
+        "TEST": 0,
+        "QUIZ": 4,
+        "EXERCISE": 0
+      },
+      "averageQuizTestScorePercent": 25.25
+    }
+  },
+  "finishedAt": "2026-12-10T14:54:30.512352+00:00"
+}

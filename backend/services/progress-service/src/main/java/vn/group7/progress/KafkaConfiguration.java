@@ -30,7 +30,9 @@ public class KafkaConfiguration {
       @org.springframework.beans.factory.annotation.Value(
               "${progress.kafka.listener-auto-startup:true}")
           boolean autoStartup) {
-    var recoverer = new DeadLetterPublishingRecoverer(template);
+    var recoverer = new DeadLetterPublishingRecoverer(template,
+        (record, exception) -> new org.apache.kafka.common.TopicPartition(
+            record.topic() + ".DLT", record.partition()));
     recoverer.setFailIfSendResultIsError(true);
     recoverer.setWaitForSendResultTimeout(Duration.ofSeconds(10));
     BackOff delays =
@@ -43,7 +45,16 @@ public class KafkaConfiguration {
                 return next < milliseconds.length ? milliseconds[next++] : STOP;
               }
             };
-    var errors = new DefaultErrorHandler(recoverer, delays);
+    var errors = new DefaultErrorHandler((record, exception) -> {
+      vn.group7.core.FinalTestProbe.await("before-dlt");
+      try {
+        recoverer.accept(record, exception);
+      } catch (RuntimeException failure) {
+        vn.group7.core.FinalTestProbe.record("dlt-send-failed",
+            record.topic() + ":" + record.partition() + ":" + record.offset());
+        throw failure;
+      }
+    }, delays);
     errors.addNotRetryableExceptions(IllegalArgumentException.class);
     errors.setCommitRecovered(true);
     var factory = new ConcurrentKafkaListenerContainerFactory<String, String>();

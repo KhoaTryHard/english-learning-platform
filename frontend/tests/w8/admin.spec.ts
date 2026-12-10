@@ -48,6 +48,8 @@ test('Assessment authoring and Statistics error/filter/keyboard states (MOCK con
     } else if (p.startsWith('/admin/users/')) data = profile;
     else if (p === '/admin/courses')
       data = paged([{ courseId: id(1), name: 'Khóa W8 MOCK', published: true }]);
+    else if (p === `/courses/${id(1)}/levels`)
+      data = paged([{ courseId: id(1), levelId: id(2), name: 'A1' }]);
     else if (p === '/admin/lessons')
       data = paged([
         {
@@ -100,6 +102,7 @@ test('Assessment authoring and Statistics error/filter/keyboard states (MOCK con
     await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) });
   });
   await page.goto('/login');
+  await expect(page.getByRole('status', { name: 'Chế độ demo' })).toHaveCount(0);
   await page.getByLabel('Email', { exact: true }).fill(profile.email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill('BrowserFixture2026!');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();

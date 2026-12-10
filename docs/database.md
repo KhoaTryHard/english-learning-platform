@@ -1,4 +1,4 @@
-# PostgreSQL data dictionary — two owner databases
+# PostgreSQL data dictionary — User/Content và mapping bốn database
 
 All UUID references across services are external, without physical FK. Business timestamps are UTC timestamptz. Trigger-managed updated_at applies to mutable records.
 
@@ -155,3 +155,7 @@ API-12: Grammar/Reading text; Listening HTTPS resource with explicit availabilit
 API-13: FR-17 forbids delete/soft-delete Course/Module/Lesson. No Vocabulary delete endpoint in v0.1; no runtime DELETE grant is a least-privilege choice, not a permanent business prohibition. Internal FK protects saved references.
 
 Bootstrap owns privileged provisioning; migration owns schema; runtime has SELECT/INSERT/UPDATE only on required tables. Runtime DELETE is restricted to user_vocabulary, expired revoked tokens and session cleanup. Runtime cannot DDL/TRUNCATE. PostgreSQL replaces MySQL only for User and Content under user's implementation instruction; review/synchronization of project-wide technology documents remains explicit.
+
+## Assessment/Progress final
+
+Assessment và Progress dùng database riêng, PostgreSQL17. Physical V1 giữ nguyên; Assessment V2 thêm `outbox_event.claim_token UUID`, `claim_until timestamptz` và index phục vụ lease. Tham khảo [Assessment mapping](architecture/assessment-data-mapping.md) và [Progress mapping](architecture/progress-data-mapping.md). External refs không có FK hoặc SQL xuyên database.

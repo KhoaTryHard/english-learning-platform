@@ -4,6 +4,7 @@ test('Admin routes, draft CRUD and Learner boundary on desktop/mobile (MOCK)', a
   page,
 }, testInfo) => {
   await page.goto('/login');
+  await expect(page.getByRole('status', { name: 'Chế độ demo' })).toContainText('MOCK / DEMO');
   await page.getByLabel('Email', { exact: true }).fill('admin.demo@example.com');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();

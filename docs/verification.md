@@ -1,3 +1,23 @@
+# Nghiệm thu MVP final — 10/12/2026
+
+Canonical; owner Khoa. Source đã kiểm thử `24a1342ed6ec0bbc1ec6483ad3e02200c9a67bdc`; [manifest và checksums](evidence/final-2026-12-10/manifest.json), [trace PB/UC/AC](traceability.md), [runbook demo](runbooks/khoa-local-demo.md).
+
+Một lượt `scripts/verify-final.ps1` từ checkout sạch, project TEST mới `khoa-backlog-demo-final5-20261210`, PostgreSQL 17/Kafka thật và frontend Nginx đã PASS. Root Maven: 63 PASS, 1 readiness opt-in SKIP; Assessment 42 PASS; Progress 45 PASS; frontend 70 unit/UI PASS, lint/typecheck/production build PASS. Service transaction tests dùng PostgreSQL riêng; boot/wiring tests có cấu hình H2 rõ ràng.
+
+- API core: 38 kiểm tra nghiệp vụ PASS; precision LIVE xác nhận các ranh giới làm tròn.
+- Browser: 9 kịch bản × desktop/mobile Chromium emulation = 18 PASS trong một lượt, 0 skip/retry. Bao gồm audio thực sự phát và import A không tiếp tục lưu dưới B sau SPA logout/login.
+- Fault/recovery: 77 kiểm tra PASS; DLT backcheck bổ sung 15 PASS, failed publication giữ offset và replay nguyên key/payload. Event duplicate không thêm DLT hoặc thay đổi business rows.
+- Paging/import: hơn 100 Learner/Course, đối chiếu owner/API/Statistics, dữ liệu XLSX, macro rejection và atomicity PASS. Restore/restart: mọi bảng public và constraints của bốn database PASS, trên DB TEST riêng cùng cluster.
+- Runner chuyển về cùng release image với fault probes tắt, seed demo hai lần giữ fixture IDs. Demo tại http://127.0.0.1:5173; Listening cần Internet cho URL HTTPS ghim commit.
+
+Ca #49 chủ động trả PUT503 tại browser; ca import isolation trì hoãn một response thật. Các fault này được ghi rõ; các bước còn lại dùng API thật. Mobile là viewport emulation, không tuyên bố thiết bị thật hoặc đa trình duyệt. Raw state/log chứa credentials giữ trong `.tools`, evidence công khai đã loại bí mật.
+
+Các lượt trước có lỗi Listening availability hoặc constraint formatting được giữ làm lịch sử; không cộng PASS rời để thay lượt final đầy đủ. Full suite được chạy sau khi sửa race import A→B. Independent AI review không tạo approval/chữ ký thay thành viên. Chủ repository đã yêu cầu tạo PR và merge `develop`; trạng thái GitHub được xác minh riêng khi bàn giao. Bản này phục vụ MVP demo local; production HOLD.
+
+## Checkpoint lịch sử
+
+Phần dưới giữ nguyên kết quả theo ngày và phạm vi cũ.
+
 # Verification hiện hành — 28/10/2026, Java 25
 
 Owner regression PASS tại source `a9f4664263cfe159ea6c8e14ace9d805e9b311ad`. [Checkpoint](reviews/2026-10-28-khoa.md) và [report](evidence/khoa-java25-2026-10-28.json) ghi 47 JUnit, 3 isolated builds/images, 4 Compose configs, 43 owner operations/62 Gateway requests, 2 frontend LIVE first-slice tests, session fault 503/403, all-table same-cluster restore và DB/app restart persistence. Assessment readiness MOCK; full Assessment/Progress/Kafka, internal v0.1.1 decision và peer acceptance chưa hoàn tất. Dùng [runbook](runbooks/khoa-w9.md) để chạy lại; các report dưới đây là lịch sử và được giữ nguyên.

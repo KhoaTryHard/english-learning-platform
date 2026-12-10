@@ -68,6 +68,11 @@ export function App() {
     <MotionConfig reducedMotion="user" transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}>
       <BrowserRouter>
         <ScrollToTop />
+        {import.meta.env.DEV && import.meta.env.MODE === 'demo' && (
+          <div className="mock-banner" role="status" aria-label="Chế độ demo">
+            <strong>MOCK / DEMO</strong> — Dữ liệu mẫu trên trình duyệt. Chưa kết nối backend thật.
+          </div>
+        )}
         <AuthProvider>
           <Routes>
             <Route path="/login" element={<AuthPage />} />

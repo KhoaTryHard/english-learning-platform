@@ -2,11 +2,12 @@ import { setupWorker } from 'msw/browser';
 import { createBrowserDemoStore, DEMO_SEED_VERSION, demoId } from './data';
 import type { DemoStore } from './data';
 import { createHandlers } from './handlers';
+import { ankiStorageKey, discardLegacyAnkiStore } from '../features/vocabulary/ankiStore';
 
 export const DEMO_STORAGE_KEY = 'lt:demo:v2';
-const ANKI_STORAGE_KEY = 'lt:vocab-anki:v1';
 
 export async function startDemo() {
+  discardLegacyAnkiStore();
   let store: DemoStore;
   let upgraded = false;
   try {
@@ -34,7 +35,7 @@ export async function startDemo() {
       [demoId(302)]: { bucket: 'learning', reviews: 2, updatedAt: now },
       [demoId(304)]: { bucket: 'learning', reviews: 1, updatedAt: now },
     };
-    sessionStorage.setItem(ANKI_STORAGE_KEY, JSON.stringify(seededAnki));
+    sessionStorage.setItem(ankiStorageKey(demoId(900)), JSON.stringify(seededAnki));
   }
   const persist = () => sessionStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(store));
   persist();

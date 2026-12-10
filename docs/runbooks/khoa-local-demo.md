@@ -1,73 +1,42 @@
-# Demo Docker local của Khoa
+# Demo và nghiệm thu MVP final local
 
-Gói này chạy frontend thật, Gateway, User, Content, Assessment, Progress, bốn
-PostgreSQL riêng và Kafka. Chỉ dùng local; production HOLD. Statistics #36 chưa
-có implementation, không có dữ liệu thống kê giả để thay consumer.
+Canonical; owner Khoa; last reviewed10/12/2026. Frontend Nginx, Gateway, User, Content, Assessment, Progress/Statistics, bốn PostgreSQL17 và Kafka thật. Production HOLD. [Kết quả actual](../verification.md).
 
-## Chuẩn bị và khởi động
+## Chạy bản bàn giao
 
-Cần Docker Desktop Linux containers, Compose hỗ trợ `!reset`/`!override`, PowerShell7
-và OpenSSL trên PATH (Windows có thể dùng Git `usr/bin`). Build Java25 và Node24
-chạy trong Docker. Dành đủ RAM cho năm Java services và Kafka.
+Cần Docker Desktop Linux containers đang chạy, Compose hỗ trợ !override/!reset, PowerShell7, OpenSSL. Image build dùng Node24/JDK25 trong Docker. Chuẩn bị RAM cho năm Java apps và broker; build tuần tự khi máy hạn chế RAM.
 
 ```powershell
-pwsh -NoProfile -File scripts/khoa-local-demo.ps1 -Action start
-pwsh -NoProfile -File scripts/khoa-local-demo.ps1 -Action status
+$env:COMPOSE_PARALLEL_LIMIT='1'
+./scripts/khoa-local-demo.ps1 -Action start -Project khoa-backlog-demo-final5-20261210 -ImageTag final-20261210 -SubnetPrefix 10.248
+./scripts/khoa-local-demo.ps1 -Action status -Project khoa-backlog-demo-final5-20261210
 ```
 
-Mở http://127.0.0.1:5173. Các probe Gateway18080, User18081, Content18082,
-Assessment8090 và Progress8091 chỉ bind loopback; DB và Kafka không publish port.
-Không dùng `localhost` thay `127.0.0.1` khi đăng nhập vì Origin/CSRF đã cấu hình
-chính xác cho URL trên. Nginx phục vụ SPA và proxy `/api/` tới Gateway.
+Mở http://127.0.0.1:5173. Admin admin@example.com; password tại .secrets/admin_password trong checkout. Learner demo, IDs và passwordFile được ghi trong .tools/<project>-fixture.json. Secrets không đưa lên Git. Dùng đúng127.0.0.1 để phù hợp Origin/CSRF.
 
-Project mặc định `khoa-backlog-demo-local`; năm mạng dùng10.241.0.0/24–10.241.4.0/24.
-Kiểm tra Docker networks/host routes trước lần đầu. Nếu trùng, chọn `-SubnetPrefix`
-và project mới; dùng cùng tham số ở các lượt sau. Không đổi subnet của project
-đang có dữ liệu/container. Không chạy regression fault/restore đồng thời demo.
+Project/subnet trên là stack đã nghiệm thu trên máy Khoa. Trên máy khác, kiểm tra network/routes rồi chọn project và subnet riêng. Các mạng dùng .0.0/24 đến .4.0/24 của prefix; không đổi subnet của project có dữ liệu. DB/Kafka không publish port; probe backend chỉ bind loopback. Không chạy fault suite đồng thời với demo/browser khác.
 
-Script tạo secrets trong `.secrets`, giữ giá trị cũ và bảo vệ ACL; mỗi service chỉ
-nhận private key của mình. Kafka có init container ngắn chạy root để chown đúng
-thư mục volume project, sau đó broker chạy user1000. Assessment/Progress đợi broker
-healthy. Không thay cấu hình Kafka/production của owner.
+Seed Course/Level dùng owner seed mode; Learner/Module/Lesson/Exercise/Vocabulary được tạo qua API, seed lặp giữ IDs. Exercise0 điểm vẫn complete; retake có Result/History mới nhưng không tăng completion. Thử Admin User/Content/Assessment/Question, XLSX/DOCX và Statistics. Admin Level filter nhập UUID theo publicv0.1; backend kiểm thuộc Course. Flashcard là trạng thái ôn session theo tài khoản, không đồng bộ đa thiết bị.
 
-## Tài khoản và kịch bản
+## Tái chạy nghiệm thu đầy đủ
 
-Admin `admin@example.com`, mật khẩu tại `.secrets/admin_password`. Fixture Learner,
-Lesson, Exercise và Vocabulary được tạo qua Gateway/owner APIs. Xem
-`.tools/<project>-fixture.json` để lấy email, IDs và đường dẫn passwordFile; không
-chia sẻ `.secrets` hoặc trace chứa cookie. Chạy lại xác nhận fixture cũ còn tồn tại
-và giữ dữ liệu; nếu lần seed bị ngắt trước khi lưu manifest, lần sau tạo fixture
-mới, không xóa dữ liệu đã tạo.
+Cần JDK25 ở JAVA_HOME, Node24, Python với scripts/requirements-backlog.txt, Playwright Chromium. Dùng project TEST mới và subnet chưa dùng; runner từ chối project đã tồn tại, không xóa dữ liệu cũ.
 
-1. Đăng nhập Learner, xem Profile và Course/Level đã chọn.
-2. Mở `Khoa Final Demo - Greetings`, lưu/bỏ từ vào My Vocabulary.
-3. Mở Exercise liên kết, chọn Đúng, nộp và xem Result.
-4. Chờ event Kafka cập nhật Progress/History. Làm lại tạo Result/History mới;
-   completedLessons vẫn1 cho cùng Lesson.
-5. Admin quản lý User/Content và import bằng mẫu trong `docs/fixtures`.
+```powershell
+./scripts/verify-final.ps1 -Project khoa-backlog-demo-acceptance-<run-id> -SubnetPrefix 10.249 -ImageTag final-acceptance
+```
 
-API public v0.1, internal auth0.1.1 và V1 giữ nguyên. Không seed SQL xuyên DB.
+Runner yêu cầu source đã commit và checkout sạch. Runner tạo PostgreSQL 17 riêng cho test transaction/service (port mặc định 5544, tùy chọn -TestPostgresPort), rồi chạy contract/tooling, Maven root và hai service độc lập, frontend check, image build, seed, core/precision LIVE, browser, crash/recovery/DLT/replay, paging/import và restore/restart. Chạy thủ công, không CI/CD. Root Maven có một readiness opt-in SKIPPED; các ca bắt buộc LIVE phải chạy, không coi skip là PASS. Listening dùng audio tổng hợp của repository, URL HTTPS raw.githubusercontent.com ghim commit; demo cần Internet để kiểm tra HEAD và phát audio. Allowlist host chỉ mở trong overlay demo. Raw reports/state chứa credentials giữ trong .tools, chỉ xuất artifact đã loại bí mật.
+
+Fault probes chỉ bật qua infra/compose.final-faults.yaml và FINAL_TEST_FAULTS=1; demo bình thường tắt. Relay lease60 giây, event giữ nguyên ID/key/payload khi phát lại. Consumer retry1/5/30 giây rồi DLT; offset chỉ recover sau khi DLT publish thành công. Replay lấy record/key từ DLT, sửa nguyên nhân môi trường trước rồi phát lại nguyên payload. Payload conflict không tự sửa/ghi đè; giữ DLT để review. Không thêm endpoint nhận event giả hoặc SQL seed xuyên database.
+
+Extra owner probe dùng TokenCodec thật. Runner chuẩn bị classpath/compile OwnerSourceProbe theo cùng source trước khi chạy paging; không xuất JWT/private key. Trước snapshot, runner dừng HTTP writer/scheduler, drain consumer tới broker end offset rồi dừng consumer. Restore so sánh mọi bảng public và constraints, gồm exercise_lesson; restart database được kiểm tra trước khi mở lại writer. Test snapshot restore vào DB TEST mới cùng cluster, không ghi đè DB đang dùng và không suy thành phục hồi đa máy.
 
 ## Dừng và phục hồi
 
 ```powershell
-pwsh -NoProfile -File scripts/khoa-local-demo.ps1 -Action stop
-pwsh -NoProfile -File scripts/khoa-local-demo.ps1 -Action start
+./scripts/khoa-local-demo.ps1 -Action stop -Project khoa-backlog-demo-final5-20261210
+./scripts/khoa-local-demo.ps1 -Action start -Project khoa-backlog-demo-final5-20261210 -ImageTag final-20261210 -SubnetPrefix 10.248
 ```
 
-Stop chỉ dừng container có label project được chọn; giữ volumes, credentials và
-fixture. Start build/cập nhật image rồi chạy migration/bootstrap/seed idempotent.
-Không dùng `down -v`, prune hoặc reset Docker. Backup/restore đã kiểm riêng trong
-[runbook W9](khoa-w9.md), dùng TEST database mới cùng cluster, không suy rộng thành
-khôi phục đa máy. User/Gateway rollback theo cặp.
-
-## Kết quả và giới hạn
-
-Ngày28/11/2026:6 browser LIVE W7 desktop/mobile PASS với Kafka thật;4 regression
-desktop/mobile cho49/52 PASS. Trong49, PUT đầu tiên được trả503 bằng fault injection
-ở trình duyệt; GET/retry/submit gọi backend thật. W9 Docker regression được ghi
-riêng tại PR50/#53; không cộng assertion/rerun thành số nghiệp vụ mới.
-
-Không bao gồm broker-fault/replay/DLT, Statistics36, QA toàn nhóm40 hoặc production.
-Code demo là đóng góp Khoa với Codex hỗ trợ; kết quả test không thay review của
-Huy/Hưng. PR demo và PR50 theo dõi điều kiện merge riêng.
+Stop chỉ dừng container đúng project, giữ volume/credentials/fixture. Không dùng down-v/prune/reset. Evidence gắn source tree/image ID; chạy lại sau thay đổi phải lưu lượt mới. Kết quả kỹ thuật không thay peer review, merge hay chữ ký cá nhân.

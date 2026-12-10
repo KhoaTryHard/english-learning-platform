@@ -5,52 +5,13 @@ Hình PNG cùng thư mục được tạo từ cùng quan hệ để bổ sung W
 Đây là đối chiếu source; chờ Khoa/Huy review, không phải xác nhận baseline mới.
 
 ```mermaid
-erDiagram
-    COURSE ||--o{ LEVEL : contains
-    COURSE ||--o{ COURSE_MODULE : contains
-    COURSE_MODULE ||--o{ LESSON : contains
-    LESSON ||--o{ VOCABULARY : contains
-    LESSON ||--o{ LEARNING_CONTENT : contains
-    VOCABULARY ||--o{ USER_VOCABULARY : saved_by
-    COURSE {
-        uuid course_id PK
-        boolean published
-    }
-    LEVEL {
-        uuid level_id PK
-        uuid course_id FK
-    }
-    COURSE_MODULE {
-        uuid module_id PK
-        uuid course_id FK
-        int order_no
-        boolean published
-    }
-    LESSON {
-        uuid lesson_id PK
-        uuid module_id FK
-        int order_no
-        boolean published
-    }
-    VOCABULARY {
-        uuid vocabulary_id PK
-        uuid lesson_id FK
-        text word_normalized
-        text meaning_normalized
-    }
-    LEARNING_CONTENT {
-        uuid content_id PK
-        uuid lesson_id FK
-        string type
-        text text
-        string resource_url
-        boolean published
-    }
-    USER_VOCABULARY {
-        uuid user_vocabulary_id PK
-        uuid user_id "external ref, no cross-service FK"
-        uuid vocabulary_id FK
-    }
+flowchart LR
+    COURSE -->|one to zero or many| LEVEL
+    COURSE -->|one to zero or many| COURSE_MODULE
+    COURSE_MODULE -->|one to zero or many| LESSON
+    LESSON -->|one to zero or many| VOCABULARY
+    LESSON -->|one to zero or many| LEARNING_CONTENT
+    VOCABULARY -->|one to zero or many| USER_VOCABULARY
 ```
 
 Mỗi child có đúng một parent local; parent có thể chưa có child, nên cardinality
