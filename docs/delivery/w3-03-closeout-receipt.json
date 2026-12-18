@@ -21,5 +21,12 @@
       "sha256": "496479b4411cd16f009b3c7c48726e5318a693288039252d4d77ffb49aa143da",
       "bytes": 577748
     }
+  },
+  "drivePublication": {
+    "status": "VERIFIED",
+    "fileId": "1nqJvPf1zzGA2tHtQZOUu7IqiOwrCbdYE",
+    "modifiedTime": "2026-12-18T14:38:57.146Z",
+    "sha256": "7307ce3aa9556366d05bfef82d8a161857a4683098b1e90f242eb327e94166d3",
+    "bytes": 489238
   }
 }

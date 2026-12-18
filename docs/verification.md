@@ -1,3 +1,13 @@
+# Kiểm chứng closeout — 18/12/2026
+
+Một lượt đầy đủ `scripts/verify-final.ps1` PASS tại source `a63694cc5b919ac00b7a98be482bf0dbe4c7bc23`, kết thúc 22:21 +07:00. [Manifest mới](evidence/closeout-2026-12-18/manifest.json), [gói bàn giao](delivery/handoff-2026-12-18.md).
+
+150 Java PASS +1 readiness opt-in SKIP; 70 frontend +15 tooling PASS; 66 browser trên Chromium/Firefox/WebKit × desktop/mobile, không retry/skip/flaky. Core38, precision5, fault78, DLT15, extra1082, backup/restore/restart và seed lặp PASS. API/DB/Kafka thật, frontend Nginx; injection chỉ ở các ca được ghi nhãn.
+
+180 axe scans không có violation; 35 scans có rule color-contrast incomplete. Bốn kiểm tra keyboard ở trang link-only trên Windows headless WebKit cần manual Safari. Không chứng nhận thiết bị thật hoặc đầy đủ WCAG. Manual demo và xác nhận thành viên vẫn PENDING; production HOLD. Lượt đầu 62/66 và các lượt targeted được giữ trong prior-runs.json, không cộng dồn để thay lượt đầy đủ.
+
+Phần dưới giữ nguyên lịch sử và source kiểm thử ngày 10/12.
+
 # Nghiệm thu MVP final — 10/12/2026
 
 Canonical; owner Khoa. Source đã kiểm thử `24a1342ed6ec0bbc1ec6483ad3e02200c9a67bdc`; [manifest và checksums](evidence/final-2026-12-10/manifest.json), [trace PB/UC/AC](traceability.md), [runbook demo](runbooks/khoa-local-demo.md).

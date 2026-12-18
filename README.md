@@ -2,7 +2,7 @@
 
 MVP học tiếng Anh dùng React/TypeScript, Java25/Spring Boot4.0.8, bốn PostgreSQL17 và Kafka. Docker final chạy frontend Nginx, Gateway, User, Content, Assessment và Progress/Statistics thật. Hướng dẫn hiện hành: [demo local](docs/runbooks/khoa-local-demo.md), [kiểm thử](docs/verification.md), [traceability](docs/traceability.md).
 
-Bản bàn giao: [báo cáo Word](https://github.com/KhoaTryHard/english-learning-platform/blob/version/20261210-221528-final-delivery/docs/delivery/english-learning-platform-final.docx), [PDF](https://github.com/KhoaTryHard/english-learning-platform/blob/version/20261210-221528-final-delivery/docs/delivery/english-learning-platform-final.pdf), [evidence final](docs/evidence/final-2026-12-10/manifest.json).
+Bàn giao đồ án hiện hành: [gói hồ sơ và phiếu nghiệm thu](docs/delivery/handoff-2026-12-18.md), [thứ tự việc Khoa/Huy/Hưng](docs/planning/closeout-2026-12-18.md). Xác nhận thành viên và release main còn PENDING; production HOLD. [Evidence MVP ngày 10/12](docs/evidence/final-2026-12-10/manifest.json) được giữ riêng theo đúng source đã kiểm thử.
 
 ## Independently deployable folders
 
@@ -19,7 +19,7 @@ See the [Assessment runbook](backend/services/assessment-service/README.md), [Pr
 
 You can copy either User or Learning Content service folder to another machine and build it there: `./mvnw.cmd verify` or `docker build -t group7-user-service:local .` inside `backend/services/user-service/`; use `group7-learning-content-service:local` in `backend/services/learning-content-service/`. Each application inherits directly from Spring Boot and includes its SDK snapshot, migrations, templates/test fixtures, wrapper and deployment files. It does not need a sibling folder, repository parent POM or unpublished SDK JAR. See the README inside each folder for peer URLs/public keys and standalone database provisioning.
 
-Root Maven/Compose are optional integration conveniences. Root Compose now uses three different images, each containing only its owner's executable JAR; database volume names are preserved. SDK updates are explicit and checked with `python scripts/sync-sdk.py --check`.
+Root Maven/Compose cover the original User/Content/Gateway slice; seeing two business services there does not mean the project has only two services. Assessment and Progress are standalone Maven applications with their own databases. The full demo runbook composes all four business services, Gateway, frontend and Kafka; `scripts/verify-final.ps1` builds and tests both standalone applications as well as the root Maven modules. SDK updates are explicit and checked with `python scripts/sync-sdk.py --check`.
 
 ## Legacy minimal profile
 

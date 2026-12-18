@@ -87,7 +87,7 @@
       "id": "closeout-evidence",
       "owner": "Khoa",
       "issue": 56,
-      "status": "in_progress"
+      "status": "review_pending"
     },
     {
       "id": "closeout-data",
@@ -99,7 +99,7 @@
       "id": "closeout-ui",
       "owner": "Hưng",
       "issue": 12,
-      "status": "in_progress"
+      "status": "review_pending"
     },
     {
       "id": "closeout-acceptance",
@@ -118,8 +118,8 @@
     "lifecycle": "active",
     "health": "on_track",
     "phase": "project_closeout_in_progress",
-    "summary": "Historical MVP technical acceptance passed 2026-12-10. Publication correction, current cross-browser/accessibility verification, member review, final report and release tracked separately.",
-    "updated_at": "2026-12-18T12:30:00+07:00",
+    "summary": "Full local regression PASS at a63694c on 2026-12-18; 66 browser executions and 180 axe scans. Reviewed Word/PDF and evidence prepared. Member review, manual accessibility/demo acceptance and main release remain pending; production HOLD.",
+    "updated_at": "2026-12-18T22:21:28+07:00",
     "blockers": [
       "Native Khoa/Huy/Hưng acceptance not recorded",
       "Trello W9 access previously returned 401"
@@ -128,10 +128,10 @@
       "Production remains HOLD; local demo acceptance only"
     ],
     "next_actions": [
-      "Verify corrected publication and current release candidate",
-      "Huy/Khoa review data dictionary and backend acceptance",
-      "Hưng complete UI acceptance and management report",
-      "Record actual member review before release to main"
+      "Review published sanitized evidence and delivery artifacts",
+      "Huy/Khoa review W3-03 and backend criteria",
+      "Hung review UI/manual accessibility and management report",
+      "Review PR57 then PR58 and publication; release PR59 only after member acceptance"
     ],
     "next_update_at": null
   }

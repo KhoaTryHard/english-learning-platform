@@ -1,5 +1,7 @@
 # PostgreSQL data dictionary — User/Content và mapping bốn database
 
+Đối chiếu closeout #20: [mapping logic/vật lý và ERD ngày 18/12](architecture/data-reconciliation-2026-12-18.md), [W3-03 đã cập nhật và receipt](delivery/w3-03-closeout-receipt.json). Xác nhận Huy/Khoa còn PENDING.
+
 All UUID references across services are external, without physical FK. Business timestamps are UTC timestamptz. Trigger-managed updated_at applies to mutable records.
 
 ## user_db
