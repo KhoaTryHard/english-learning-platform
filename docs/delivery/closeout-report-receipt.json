@@ -102,5 +102,13 @@
     "bytes": 410314,
     "verification": "Google Drive metadata sha256Checksum and size match reviewed DOCX"
   },
-  "finalRegressionSource": "a63694cc5b919ac00b7a98be482bf0dbe4c7bc23"
+  "finalRegressionSource": "a63694cc5b919ac00b7a98be482bf0dbe4c7bc23",
+  "drivePublication": {
+    "status": "VERIFIED",
+    "fileId": "1yS6oGn7F58mjNAW11_4tqxhLOxhkhzS5",
+    "modifiedTime": "2026-12-18T15:25:21.288Z",
+    "sha256": "053f49420b5e6078d08e1946acf77eed62f8b9e3a54faccd03eeb6e72816946c",
+    "bytes": 411560,
+    "verification": "Drive metadata sha256Checksum and size match final reviewed DOCX"
+  }
 }
