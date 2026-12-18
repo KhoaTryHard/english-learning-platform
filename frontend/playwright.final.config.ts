@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
 
 // Existing Docker Nginx -> Gateway -> real services/DB/Kafka. No Vite or API fixtures.
 export default defineConfig({
@@ -20,18 +20,16 @@ export default defineConfig({
     trace: 'off',
     screenshot: 'only-on-failure',
   },
-  projects: [
+  // Viewport coverage, not a claim of real device/Safari acceptance. Firefox
+  // does not support isMobile; use the same responsive viewport in all engines.
+  projects: (['chromium', 'firefox', 'webkit'] as const).flatMap((browserName) => [
     {
-      name: 'final-desktop',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1024 } },
+      name: `final-${browserName}-desktop`,
+      use: { browserName, viewport: { width: 1440, height: 1024 } },
     },
     {
-      name: 'final-mobile',
-      use: {
-        ...devices['iPhone 13'],
-        defaultBrowserType: 'chromium',
-        viewport: { width: 390, height: 844 },
-      },
+      name: `final-${browserName}-mobile`,
+      use: { browserName, viewport: { width: 390, height: 844 } },
     },
-  ],
+  ]),
 });

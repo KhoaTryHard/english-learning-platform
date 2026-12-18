@@ -14,7 +14,7 @@ Owner Khoa. Ma trận operation/PB/UC/AC máy đọc: [63 operations](traceabili
 | PB12 Statistics | UC10 | sáu metric fixture tính tay; decimal boundary LIVE; filters/null/503; browser |
 | PB13 Import | UC11 | Admin XLSX/DOCX LIVE; invalid/macro/rollback và Content transaction tests |
 
-AC01–23 được nối qua từng operation trong JSON; không suy một test thành mọi AC. Security/ownership/CSRF, persistence/restore và keyboard/mobile có evidence riêng. NFR performance/availability không tự đặt SLA hay ngưỡng tải chưa được baseline yêu cầu. Số viewport executions không phải số nghiệp vụ độc lập.
+AC01–19 và AC23 được nối qua operations trong JSON. AC20–22 nằm trong `crossCuttingCriteria`, liên kết bằng chứng kiến trúc, tích hợp và peer review; AC22 còn chờ xác nhận thành viên. Không suy một test thành mọi AC. Security/ownership/CSRF, persistence/restore và keyboard/mobile có evidence riêng. NFR performance/availability không tự đặt SLA hay ngưỡng tải chưa được baseline yêu cầu. Số viewport executions không phải số nghiệp vụ độc lập.
 
 ## Ma trận User/Content lịch sử
 
