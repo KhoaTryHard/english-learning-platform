@@ -83,5 +83,13 @@
       "sha256": "a99928cf27d5972d623e9efd1ade4f81a0d56bc5ac231ec18d72c4251c933ff1",
       "bytes": 815359
     }
+  },
+  "drivePublication": {
+    "status": "VERIFIED",
+    "fileId": "1yS6oGn7F58mjNAW11_4tqxhLOxhkhzS5",
+    "modifiedTime": "2026-12-18T14:17:03.118Z",
+    "sha256": "70cf7ac1cef95893a6662612c8af94392b724ee7056f0986cb226a087446cf12",
+    "bytes": 410314,
+    "verification": "Google Drive metadata sha256Checksum and size match reviewed DOCX"
   }
 }
