@@ -7,7 +7,7 @@ import {
 
 async function audit(page: Page, info: TestInfo, screen: string) {
   await expect(page.getByRole('heading').first()).toBeVisible();
-  await expect(page.getByText('Đang tải…', { exact: true })).toHaveCount(0);
+  await expect(page.locator('.state.loading')).toHaveCount(0);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   // Keep reports free of account data/HTML. Selectors and rule IDs are sufficient
