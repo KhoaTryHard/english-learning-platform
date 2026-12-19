@@ -1113,5 +1113,67 @@
       "contractVerifier": "scripts/check-contracts.py (63 Gateway route/role mappings)",
       "behaviorEvidence": "docs/evidence/final-2026-12-10/manifest.json"
     }
+  ],
+  "crossCuttingCriteria": [
+    {
+      "ac": "AC-20",
+      "description": "Service and database ownership boundaries",
+      "owner": "Huy",
+      "reviewer": "Khoa",
+      "status": "TECHNICAL_EVIDENCE_AVAILABLE_PEER_REVIEW_PENDING",
+      "evidence": [
+        "docs/architecture.md",
+        "docs/architecture/data-reconciliation-2026-12-18.md",
+        "scripts/check-service-layout.py",
+        "docs/evidence/final-2026-12-10/operations.json"
+      ],
+      "issues": [
+        20,
+        17
+      ]
+    },
+    {
+      "ac": "AC-21",
+      "description": "Gateway REST and AssessmentCompleted Kafka integration",
+      "owner": "Huy",
+      "reviewer": "Khoa",
+      "status": "HISTORICAL_LIVE_PASS_2026-12-10",
+      "evidence": [
+        "scripts/check-contracts.py",
+        "scripts/check-huy-contracts.py",
+        "docs/evidence/final-2026-12-10/core.json",
+        "docs/evidence/final-2026-12-10/faults.json",
+        "docs/evidence/final-2026-12-10/dlt-backcheck.json"
+      ],
+      "issues": [
+        27,
+        30,
+        31,
+        34,
+        35,
+        36
+      ]
+    },
+    {
+      "ac": "AC-22",
+      "description": "Peer PR review and reproducible testing",
+      "owner": "Hưng",
+      "reviewer": "Khoa, Huy",
+      "status": "MEMBER_ACCEPTANCE_PENDING",
+      "evidence": [
+        "CONTRIBUTING.md",
+        "scripts/verify-final.ps1",
+        "docs/planning/closeout-2026-12-18.md"
+      ],
+      "issues": [
+        6,
+        7,
+        26,
+        33,
+        40,
+        53
+      ],
+      "limitation": "AI review and merged PRs alone do not establish native member approval."
+    }
   ]
 }

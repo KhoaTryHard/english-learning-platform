@@ -1205,11 +1205,11 @@
   },
   "tree_sha": "GIT:9dcd916fb05c77e9b780c8ea2ca68894da850236",
   "artifactChecksums": {
-    "browser.json": "d70c8deaf57346f0a78d76eb303193eede6215ccbc5275b9388a7b355a472f38",
-    "core.json": "270e0aae12b8e94eb85e6ea06e4ef909feb1864cb6f3e14b8db3d6f2cde0ec56",
-    "dlt-backcheck.json": "f5eb60a66f7403b52e846fe8dd6736774f7d1cf2ff536a00db4facc61104ef28",
-    "extra.json": "4d7c456bbeb75708d11b006f03113f4c1cecbf8402ca69889d610bb0d8b06bc9",
-    "faults.json": "3076998582c00ff646042fd2bdfbeda3ce924cc555d901c9eafbda8071212736",
+    "browser.json": "b6d8628979618653e6132a0f26d347068594f5bd1446a4a291323d86e2c72dae",
+    "core.json": "a0519d7c5a790decd9c3a13c8cd50a3eade6c4b53de5381a1e15770fc9098f94",
+    "dlt-backcheck.json": "b7b608e11bad90906df3a02f5f6f101c76bdeda49eb389d02658ccc706e6fe46",
+    "extra.json": "0c395fb4b24505400354897d659539c502c5d8eb86587457fe93cf54b3d7b867",
+    "faults.json": "e9134b84760c7e5966f7dd81bf78d9e6f0493c40ce2f93e38faedb36e30d208d",
     "final-desktop-admin-import.png": "217b8cc443c97f3fb2e040c4322bdb6fe6a2587b48dfa4539c5a9051555c5f18",
     "final-desktop-learner-history.png": "cb9d932294792fb180bec90b5b0a014ef0126429d2e69a4d2428b054ef6f6f41",
     "final-desktop-listening-playback.png": "4be486f7e26ffcefff2f232dceb9c27b7a70639cd1ba5dbe386138e5649dcb16",
@@ -1218,10 +1218,10 @@
     "final-mobile-learner-history.png": "93b22ab95f9d5c904100fd00a17c06a3f61a6318bd6d148fd05568afad0409f0",
     "final-mobile-listening-playback.png": "c31ba98e8a7a8044a1846f95906b6b7d0edbdbba5763f6cb59311fbb76860700",
     "final-mobile-statistics-live-filtered.png": "b133ddbbcca022e27048ea3f32e06b874aa1c8a4917e5489bb76d4eaa57ef368",
-    "operations.json": "cefeef8592d90b1251b549c85ffd3adb2c228c767c276f02c4f47f30791281b0",
-    "precision.json": "d92add5099910400d96b3ca6da0d2a5536d0e60471bd123bd46531e21e161f2f",
-    "result.json": "7d40aff4bbc107caa3576775d54e7e857f2d950691c89f215a7fec7563aceeca",
-    "test-summary.json": "2231d81839238598df08e1b0ab3ddae5c6e1c62952b60792b4358570d3d738f3"
+    "operations.json": "b42ccd3ff0162194de5d37f4fec20e48b1804baab91c1ff38a007953bd8fcacd",
+    "precision.json": "b974660c1f4b83665a1cdf02c7f82037d04eb831c6f43b254ad3eb79cf69fb0e",
+    "result.json": "3c76af3db225202d139e1cb029f5a421c606577c113ce21a6ad4b970ba3c7e8c",
+    "test-summary.json": "70426c77543f8a497186371cb341346f90f3d68abcb4cf88eef5735ca2c6c869"
   },
   "output_sha256": "c4e477ed4a292287b0b5830dc81a2d9aad84fd97ecf0e764135a8b90f2740b16",
   "deliveryArtifacts": {
@@ -1306,5 +1306,29 @@
       "docs/verification.md",
       "frontend/tests/final/README.md"
     ]
+  },
+  "originalRunArtifactChecksums": {
+    "browser.json": "d70c8deaf57346f0a78d76eb303193eede6215ccbc5275b9388a7b355a472f38",
+    "core.json": "270e0aae12b8e94eb85e6ea06e4ef909feb1864cb6f3e14b8db3d6f2cde0ec56",
+    "dlt-backcheck.json": "f5eb60a66f7403b52e846fe8dd6736774f7d1cf2ff536a00db4facc61104ef28",
+    "extra.json": "4d7c456bbeb75708d11b006f03113f4c1cecbf8402ca69889d610bb0d8b06bc9",
+    "faults.json": "3076998582c00ff646042fd2bdfbeda3ce924cc555d901c9eafbda8071212736",
+    "final-desktop-admin-import.png": "217b8cc443c97f3fb2e040c4322bdb6fe6a2587b48dfa4539c5a9051555c5f18",
+    "final-desktop-learner-history.png": "cb9d932294792fb180bec90b5b0a014ef0126429d2e69a4d2428b054ef6f6f41",
+    "final-desktop-listening-playback.png": "4be486f7e26ffcefff2f232dceb9c27b7a70639cd1ba5dbe386138e5649dcb16",
+    "final-desktop-statistics-live-filtered.png": "248fc277ee14cde4d8c9133e34517da082ca267336fd3c8e9d1394a5bea86bbe",
+    "final-mobile-admin-import.png": "41bb001a39971f596961d666a2e6486956f49c6c3867f70dbdb328de34396381",
+    "final-mobile-learner-history.png": "93b22ab95f9d5c904100fd00a17c06a3f61a6318bd6d148fd05568afad0409f0",
+    "final-mobile-listening-playback.png": "c31ba98e8a7a8044a1846f95906b6b7d0edbdbba5763f6cb59311fbb76860700",
+    "final-mobile-statistics-live-filtered.png": "b133ddbbcca022e27048ea3f32e06b874aa1c8a4917e5489bb76d4eaa57ef368",
+    "operations.json": "cefeef8592d90b1251b549c85ffd3adb2c228c767c276f02c4f47f30791281b0",
+    "precision.json": "d92add5099910400d96b3ca6da0d2a5536d0e60471bd123bd46531e21e161f2f",
+    "result.json": "7d40aff4bbc107caa3576775d54e7e857f2d950691c89f215a7fec7563aceeca",
+    "test-summary.json": "2231d81839238598df08e1b0ab3ddae5c6e1c62952b60792b4358570d3d738f3"
+  },
+  "checksumScope": "Git blob bytes (LF), not platform checkout line endings",
+  "publicationCorrection": {
+    "date": "2026-12-18",
+    "reason": "Nine JSON artifacts were hashed as CRLF in the original run; Git stores LF. Only publication hashes corrected. Original run hashes, sourceSha, timestamps and results are preserved. output_sha256 and execution log hashes retain their original run semantics."
   }
 }

@@ -12,86 +12,127 @@
         "path": ".github",
         "kind": "directory",
         "purpose": "Top-level .github directory.",
-        "owner": "unassigned"
+        "owner": "Khoa"
       },
       {
         "id": "mvn",
         "path": ".mvn",
         "kind": "directory",
         "purpose": "Top-level .mvn directory.",
-        "owner": "unassigned"
+        "owner": "Khoa"
       },
       {
         "id": "backend",
         "path": "backend",
         "kind": "directory",
         "purpose": "Top-level backend directory.",
-        "owner": "unassigned"
+        "owner": "Khoa (User/Content/Gateway), Huy (Assessment/Progress)"
       },
       {
         "id": "contracts",
         "path": "contracts",
         "kind": "directory",
         "purpose": "Top-level contracts directory.",
-        "owner": "unassigned"
+        "owner": "Khoa, Huy"
       },
       {
         "id": "docs",
         "path": "docs",
         "kind": "directory",
         "purpose": "Top-level docs directory.",
-        "owner": "unassigned"
+        "owner": "Hưng; Khoa/Huy technical owners"
       },
       {
         "id": "frontend",
         "path": "frontend",
         "kind": "directory",
         "purpose": "Top-level frontend directory.",
-        "owner": "unassigned"
+        "owner": "Hưng"
       },
       {
         "id": "infra",
         "path": "infra",
         "kind": "directory",
         "purpose": "Top-level infra directory.",
-        "owner": "unassigned"
+        "owner": "Khoa, Huy"
       },
       {
         "id": "scripts",
         "path": "scripts",
         "kind": "directory",
         "purpose": "Top-level scripts directory.",
-        "owner": "unassigned"
+        "owner": "Khoa"
       },
       {
         "id": "shared",
         "path": "shared",
         "kind": "directory",
         "purpose": "Top-level shared directory.",
-        "owner": "unassigned"
+        "owner": "Khoa, Huy"
       },
       {
         "id": "tests",
         "path": "tests",
         "kind": "directory",
         "purpose": "Top-level tests directory.",
-        "owner": "unassigned"
+        "owner": "Khoa, Huy, Hưng"
       }
     ],
     "dependencies": []
   },
   "roadmap": [],
   "flows": [],
-  "backlog": [],
+  "backlog": [
+    {
+      "id": "closeout-evidence",
+      "owner": "Khoa",
+      "issue": 56,
+      "status": "in_progress"
+    },
+    {
+      "id": "closeout-data",
+      "owner": "Huy",
+      "issue": 20,
+      "status": "review_pending"
+    },
+    {
+      "id": "closeout-ui",
+      "owner": "Hưng",
+      "issue": 12,
+      "status": "in_progress"
+    },
+    {
+      "id": "closeout-acceptance",
+      "owner": "Hưng",
+      "issue": 40,
+      "status": "pending"
+    },
+    {
+      "id": "closeout-delivery",
+      "owner": "Khoa",
+      "issue": 53,
+      "status": "pending"
+    }
+  ],
   "status": {
     "lifecycle": "active",
     "health": "on_track",
-    "phase": "acceptance_complete",
-    "summary": "Full MVP manual Docker acceptance passed for Khoa, Huy and Hưng implementation scopes. GitHub integration is tracked by the final PR and verified develop ref; personal acknowledgements remain separate.",
-    "updated_at": "2026-12-10T15:16:48.822019+00:00",
-    "blockers": [],
-    "risks": [],
-    "next_actions": [],
+    "phase": "project_closeout_in_progress",
+    "summary": "Historical MVP technical acceptance passed 2026-12-10. Publication correction, current cross-browser/accessibility verification, member review, final report and release tracked separately.",
+    "updated_at": "2026-12-18T12:30:00+07:00",
+    "blockers": [
+      "Native Khoa/Huy/Hưng acceptance not recorded",
+      "Trello W9 access previously returned 401"
+    ],
+    "risks": [
+      "Production remains HOLD; local demo acceptance only"
+    ],
+    "next_actions": [
+      "Verify corrected publication and current release candidate",
+      "Huy/Khoa review data dictionary and backend acceptance",
+      "Hưng complete UI acceptance and management report",
+      "Record actual member review before release to main"
+    ],
     "next_update_at": null
   }
 }

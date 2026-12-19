@@ -1,6 +1,6 @@
 # Final LIVE browser suite
 
-Targets an already running isolated Docker TEST stack at `http://127.0.0.1:5173` (Nginx -> Gateway). No webServer, no Vite/MSW, one Chromium worker, zero retries, desktop 1440x1024 and mobile 390x844. Missing prerequisites fail rather than skip.
+Targets an already running isolated Docker TEST stack at `http://127.0.0.1:5173` (Nginx -> Gateway). No webServer, no Vite/MSW, one worker across Chromium, Firefox and WebKit, zero retries, desktop 1440x1024 and mobile 390x844. Missing prerequisites fail rather than skip.
 
 Before running, build the frontend fixes into Docker and seed these Courses/Levels through the parent owner fixture flow:
 
@@ -17,6 +17,6 @@ $env:FINAL_STACK_ROOT = 'D:/path/to/provisioned/TEST/checkout'
 npx playwright test -c playwright.final.config.ts
 ```
 
-Nine scenarios x two viewports = 18 cases. Each creates unique fixtures via owner APIs, with no SQL or exact global dataset counts. Covers Learner lifecycle, saved vocabulary/flashcards/account isolation, zero-point completion/retake/History snapshots, Quiz/Test resume/timeout, last server-accepted answer save across tabs, Admin User/Content/Question fractional edit/import, and actual Statistics Course/Level filters/null/0/data. The explicitly labelled #49 case injects the first answer PUT503; its GET/retry/submit calls are real. Vocabulary import isolation delays an actual fetched Lesson response across SPA logout/login; it fabricates no body. Listening requires the pinned GitHub WAV to decode/play and verifies unavailable audio renders no player. Other cases use real APIs without interception.
+Nine scenarios × three browser engines × two viewports = 54 cases. These are responsive viewport checks, not real-device or Safari certification. Install matching browsers with `npx playwright install chromium firefox webkit` before running. Each creates unique fixtures via owner APIs, with no SQL or exact global dataset counts. Covers Learner lifecycle, saved vocabulary/flashcards/account isolation, zero-point completion/retake/History snapshots, Quiz/Test resume/timeout, last server-accepted answer save across tabs, Admin User/Content/Question fractional edit/import, and actual Statistics Course/Level filters/null/0/data. The explicitly labelled #49 case injects the first answer PUT503; its GET/retry/submit calls are real. Vocabulary import isolation delays an actual fetched Lesson response across SPA logout/login; it fabricates no body. Listening requires the pinned GitHub WAV to decode/play and verifies unavailable audio renders no player. Other cases use real APIs without interception.
 
 JSON receipt: `test-results/final/report.json`; screenshots per case beneath `test-results/final`. Traces are off to avoid storing credential/cookie request bodies. Do not publish raw reports before inspecting account data. A listed or typechecked suite is not LIVE acceptance; preserve the actual run result and source SHA in the parent evidence package.

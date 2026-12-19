@@ -1,3 +1,5 @@
+> Checkpoint hiện hành: [Hoàn tất đồ án — 18/12/2026](closeout-2026-12-18.md). Phần dưới giữ lịch sử W5–W8, không phải trạng thái issue hiện tại.
+
 # Task index — W5–W8, cập nhật 27/10/2026
 
 [Kế hoạch đầy đủ](w5-w8-plan.md) · [Dữ liệu issue/coverage/workload](w5-w8-issues.json) · [Kế hoạch vận hành W6](w6-plan.md).

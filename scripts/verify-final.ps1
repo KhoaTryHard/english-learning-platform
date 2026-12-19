@@ -25,6 +25,8 @@ try {
  if (@(& git status --porcelain).Count) { throw 'Commit the reviewed source before final acceptance.' }
  $sourceSha=(& git rev-parse HEAD).Trim()
  $sourceTree=(& git rev-parse 'HEAD^{tree}').Trim()
+ & $Python scripts/check-final-evidence.py
+ if ($LASTEXITCODE -ne 0) { throw 'Published historical evidence failed integrity verification.' }
  $existing=@(& docker ps -aq --filter "label=com.docker.compose.project=$Project")
  if($LASTEXITCODE -ne 0){throw 'Docker Engine must be running.'}
  if($existing.Count){throw 'Full acceptance requires a new TEST project. Existing data is preserved; choose another project and non-overlapping subnet.'}
