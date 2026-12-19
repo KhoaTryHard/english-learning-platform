@@ -190,7 +190,11 @@ export function LessonPage() {
                         <>
                           {content.text && <p className="text-content">{content.text}</p>}
                           {type === 'LISTENING' &&
-                            (content.resourceUrl && /^https?:\/\//.test(content.resourceUrl) ? (
+                            (content.resourceUrl &&
+                            (/^https?:\/\//.test(content.resourceUrl) ||
+                              /^\/seed-media\/toeic-upgrade\/track-[0-9]{3}\.mp3$/.test(
+                                content.resourceUrl,
+                              )) ? (
                               audioError[content.contentId] ? (
                                 <p className="notice" role="status">
                                   Chưa phát được tài nguyên nghe. Hãy thử lại sau.

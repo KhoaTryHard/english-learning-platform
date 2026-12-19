@@ -543,7 +543,7 @@ export interface paths {
         put?: never;
         /**
          * Tạo Grammar/Listening/Reading
-         * @description published=false. Vocabulary excluded. Validate Lesson and content-type required text/resource; HTTPS media only, resource handling/security architecture still pending. No media/file upload expansion.
+         * @description published=false. Vocabulary excluded. Validate Lesson and content-type required text/resource; HTTPS media by default; reserved /seed-media/toeic-upgrade/track-NNN.mp3 paths only with LOCAL_MEDIA_ENABLED, resource handling/security architecture still pending. No media/file upload expansion.
          */
         post: operations["createLearningContent"];
         delete?: never;
@@ -1221,7 +1221,7 @@ export interface components {
             phonetic?: string | null;
             published?: boolean;
         };
-        /** @description GRAMMAR/READING require text. LISTENING requires configured HTTPS resourceUrl. Server does not fetch arbitrary client URLs; media upload/storage pipeline remains to review. */
+        /** @description GRAMMAR/READING require text. LISTENING requires configured HTTPS resourceUrl, or /seed-media/toeic-upgrade/track-NNN.mp3 when the explicit local-test media feature is enabled. Other relative paths are rejected. */
         LearningContentCreate: {
             /** Format: uuid */
             lessonId: string;
@@ -1229,13 +1229,13 @@ export interface components {
             type: "GRAMMAR" | "LISTENING" | "READING";
             title: string;
             text?: string | null;
-            /** Format: uri */
+            /** Format: uri-reference */
             resourceUrl?: string | null;
         };
         LearningContentPatch: {
             title?: string;
             text?: string | null;
-            /** Format: uri */
+            /** Format: uri-reference */
             resourceUrl?: string | null;
             published?: boolean;
         };
@@ -1248,7 +1248,7 @@ export interface components {
             type: "GRAMMAR" | "LISTENING" | "READING";
             title: string;
             text: string | null;
-            /** Format: uri */
+            /** Format: uri-reference */
             resourceUrl: string | null;
             published: boolean;
             /** @enum {string} */

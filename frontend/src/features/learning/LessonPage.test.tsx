@@ -110,6 +110,17 @@ it('does not render an audio source for an unavailable Listening item', async ()
   expect(container.querySelector('audio')).toBeNull();
 });
 
+it('plays a reserved local seed audio path when available', async () => {
+  const data = payload();
+  data.contents = data.contents.filter((item) => item.type === 'LISTENING');
+  data.contents[0].resourceUrl = '/seed-media/toeic-upgrade/track-073.mp3';
+  data.contents[0].availability = 'AVAILABLE';
+  serveLesson(data);
+  const { container } = renderLesson();
+  await screen.findByRole('heading', { name: 'Ordering dinner' });
+  expect(container.querySelector('audio')).toHaveAttribute('src', data.contents[0].resourceUrl);
+});
+
 it('shows an explicit resource error when an available audio cannot play', async () => {
   const data = payload();
   data.contents = data.contents.filter((item) => item.type === 'LISTENING');

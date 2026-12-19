@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-12-19T10:02:47.064516+00:00",
+  "project": "khoa-backlog-demo-realdata",
+  "datasetHash": "b3302c49adc858a32195dfbfd60d26ce726ed6b80ff4b203ee1e105d16b9a7bd",
+  "liveChecks": 508,
+  "passed": true,
+  "counts": {
+    "courses": 3,
+    "modules": 12,
+    "lessons": 48,
+    "vocabulary": 480,
+    "assessments": 57,
+    "questions": 438,
+    "learners": 30
+  },
+  "replay": {
+    "unchangedEntityIds": 1116,
+    "unchangedAttemptIds": 145
+  },
+  "runnerUnitTests": 6,
+  "browserTests": 3,
+  "lessonPageTests": 10,
+  "contentServiceTests": {
+    "total": 31,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0
+  }
+}

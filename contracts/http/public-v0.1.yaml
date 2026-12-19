@@ -1978,7 +1978,7 @@ paths:
       operationId: createLearningContent
       summary: Tạo Grammar/Listening/Reading
       description: published=false. Vocabulary excluded. Validate Lesson and content-type
-        required text/resource; HTTPS media only, resource handling/security architecture
+        required text/resource; HTTPS media by default; reserved /seed-media/toeic-upgrade/track-NNN.mp3 paths only with LOCAL_MEDIA_ENABLED, resource handling/security architecture
         still pending. No media/file upload expansion.
       tags:
       - Learning Content Service
@@ -4050,7 +4050,7 @@ components:
           nullable: true
         resourceUrl:
           type: string
-          format: uri
+          format: uri-reference
           maxLength: 2048
           nullable: true
       required:
@@ -4058,8 +4058,8 @@ components:
       - type
       - title
       description: GRAMMAR/READING require text. LISTENING requires configured HTTPS
-        resourceUrl. Server does not fetch arbitrary client URLs; media upload/storage
-        pipeline remains to review.
+        resourceUrl, or /seed-media/toeic-upgrade/track-NNN.mp3 when the explicit
+        local-test media feature is enabled. Other relative paths are rejected.
     LearningContentPatch:
       type: object
       additionalProperties: false
@@ -4072,7 +4072,7 @@ components:
           nullable: true
         resourceUrl:
           type: string
-          format: uri
+          format: uri-reference
           maxLength: 2048
           nullable: true
         published: *id011
@@ -4092,7 +4092,7 @@ components:
           nullable: true
         resourceUrl:
           type: string
-          format: uri
+          format: uri-reference
           maxLength: 2048
           nullable: true
         published: *id011
