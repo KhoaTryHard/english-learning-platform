@@ -1175,5 +1175,12 @@
       ],
       "limitation": "AI review and merged PRs alone do not establish native member approval."
     }
-  ]
+  ],
+  "currentVerification": {
+    "sourceSha": "a63694cc5b919ac00b7a98be482bf0dbe4c7bc23",
+    "manifest": "docs/evidence/closeout-2026-12-18/manifest.json",
+    "status": "AUTOMATED_LOCAL_PASS",
+    "memberAcceptance": "PENDING",
+    "manualAccessibility": "PENDING"
+  }
 }

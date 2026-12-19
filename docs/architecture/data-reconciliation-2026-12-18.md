@@ -1,6 +1,6 @@
 # Đối chiếu dữ liệu triển khai — 18/12/2026
 
-Phạm vi #20; owner Huy, reviewer Khoa. Bản đối chiếu kỹ thuật được Codex chuẩn bị từ migrations hiện hành, chưa thay thế xác nhận của hai thành viên hoặc bản W3-03 trên Drive. Không thay public API v0.1/internal v0.1.1/event v1, không sửa migration đã áp dụng.
+Phạm vi #20; owner Huy, reviewer Khoa. Bản đối chiếu kỹ thuật được Codex chuẩn bị từ migrations hiện hành, đã bổ sung vào mục 11 của W3-03 trên Drive, chưa thay thế xác nhận của hai thành viên. Không thay public API v0.1/internal v0.1.1/event v1, không sửa migration đã áp dụng.
 
 ## Quyền sở hữu và ánh xạ
 
@@ -53,4 +53,4 @@ exercise_lesson.lesson_id là external Content ID. Các quan hệ source giữa 
 - Runtime lịch sử: [verification 10/12](../verification.md), gồm PostgreSQL 17 thật và restore cùng cluster trên DB TEST riêng.
 - Huy: xác nhận dictionary/DTO/constraints và semantics consumer/Statistics — **PENDING**.
 - Khoa: xác nhận owner APIs, cardinality Content và ranh giới database — **PENDING**.
-- Hưng: đưa bản đối chiếu vào hồ sơ W3-03/báo cáo và ghi ngày review thật — **PENDING**.
+- W3-03 đã cập nhật trên Drive ngày 18/12, có backup và hash đối chiếu: [receipt](../delivery/w3-03-closeout-receipt.json). Hưng xác nhận hồ sơ và ghi ngày review thật — **PENDING**.
