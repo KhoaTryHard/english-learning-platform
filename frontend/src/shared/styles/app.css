@@ -294,7 +294,7 @@ td {
 }
 .badge.neutral {
   background: var(--paper);
-  color: var(--muted);
+  color: var(--ink);
 }
 .badge.success {
   background: var(--mint);

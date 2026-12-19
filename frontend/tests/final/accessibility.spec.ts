@@ -7,7 +7,7 @@ import {
 
 async function audit(page: Page, info: TestInfo, screen: string) {
   await expect(page.getByRole('heading').first()).toBeVisible();
-  await expect(page.getByText('Đang tải…', { exact: true })).toHaveCount(0);
+  await expect(page.locator('.state.loading')).toHaveCount(0);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   // Keep reports free of account data/HTML. Selectors and rule IDs are sufficient
@@ -22,11 +22,23 @@ async function audit(page: Page, info: TestInfo, screen: string) {
     }), contentType: 'application/json',
   });
   expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(n => n.target) })), screen).toEqual([]);
-  await page.keyboard.press('Tab');
-  expect(await page.evaluate(() => {
+  const linkOnlyWebKit = info.project.use.browserName === 'webkit'
+    && (screen === 'forbidden' || screen === 'not-found');
+  // Windows headless WebKit does not Tab to plain links, including a minimal
+  // standalone <a href> fixture. Keep this platform gap explicit for review.
+  if (linkOnlyWebKit) {
+    await info.attach(`keyboard-manual-${screen}`, {
+      body: JSON.stringify({ screen, status: 'MANUAL_REQUIRED',
+        reason: 'Windows headless WebKit link-only Tab navigation is unavailable; verify in target Safari with keyboard navigation enabled.' }),
+      contentType: 'application/json',
+    });
+  } else {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => {
     const active = document.activeElement;
     return active !== document.body && active instanceof HTMLElement && active.getClientRects().length > 0;
-  }), `${screen}: keyboard reaches a visible control`).toBe(true);
+    }), `${screen}: keyboard reaches a visible control`).toBe(true);
+  }
   await screenReceipt(page, info, `a11y-${screen}`);
 }
 
