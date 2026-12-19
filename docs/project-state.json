@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "project": {
+    "summary": "English learning MVP: final integration and evidence-backed acceptance led by Khoa.",
+    "product_type": "product",
+    "lifecycle": "active"
+  },
+  "structure": {
+    "roots": [
+      {
+        "id": "github",
+        "path": ".github",
+        "kind": "directory",
+        "purpose": "Top-level .github directory.",
+        "owner": "Khoa"
+      },
+      {
+        "id": "mvn",
+        "path": ".mvn",
+        "kind": "directory",
+        "purpose": "Top-level .mvn directory.",
+        "owner": "Khoa"
+      },
+      {
+        "id": "backend",
+        "path": "backend",
+        "kind": "directory",
+        "purpose": "Top-level backend directory.",
+        "owner": "Khoa (User/Content/Gateway), Huy (Assessment/Progress)"
+      },
+      {
+        "id": "contracts",
+        "path": "contracts",
+        "kind": "directory",
+        "purpose": "Top-level contracts directory.",
+        "owner": "Khoa, Huy"
+      },
+      {
+        "id": "docs",
+        "path": "docs",
+        "kind": "directory",
+        "purpose": "Top-level docs directory.",
+        "owner": "Hưng; Khoa/Huy technical owners"
+      },
+      {
+        "id": "frontend",
+        "path": "frontend",
+        "kind": "directory",
+        "purpose": "Top-level frontend directory.",
+        "owner": "Hưng"
+      },
+      {
+        "id": "infra",
+        "path": "infra",
+        "kind": "directory",
+        "purpose": "Top-level infra directory.",
+        "owner": "Khoa, Huy"
+      },
+      {
+        "id": "scripts",
+        "path": "scripts",
+        "kind": "directory",
+        "purpose": "Top-level scripts directory.",
+        "owner": "Khoa"
+      },
+      {
+        "id": "shared",
+        "path": "shared",
+        "kind": "directory",
+        "purpose": "Top-level shared directory.",
+        "owner": "Khoa, Huy"
+      },
+      {
+        "id": "tests",
+        "path": "tests",
+        "kind": "directory",
+        "purpose": "Top-level tests directory.",
+        "owner": "Khoa, Huy, Hưng"
+      }
+    ],
+    "dependencies": []
+  },
+  "roadmap": [],
+  "flows": [],
+  "backlog": [
+    {
+      "id": "closeout-evidence",
+      "owner": "Khoa",
+      "issue": 56,
+      "status": "review_pending"
+    },
+    {
+      "id": "closeout-data",
+      "owner": "Huy",
+      "issue": 20,
+      "status": "review_pending"
+    },
+    {
+      "id": "closeout-ui",
+      "owner": "Hưng",
+      "issue": 12,
+      "status": "review_pending"
+    },
+    {
+      "id": "closeout-acceptance",
+      "owner": "Hưng",
+      "issue": 40,
+      "status": "pending"
+    },
+    {
+      "id": "closeout-delivery",
+      "owner": "Khoa",
+      "issue": 53,
+      "status": "pending"
+    }
+  ],
+  "status": {
+    "lifecycle": "active",
+    "health": "on_track",
+    "phase": "project_closeout_in_progress",
+    "summary": "Full local regression PASS at a63694c on 2026-12-18; 66 browser executions and 180 axe scans. Reviewed Word/PDF and evidence prepared. Member review, manual accessibility/demo acceptance and main release remain pending; production HOLD.",
+    "updated_at": "2026-12-18T22:21:28+07:00",
+    "blockers": [
+      "Native Khoa/Huy/Hưng acceptance not recorded",
+      "Trello W9 access previously returned 401"
+    ],
+    "risks": [
+      "Production remains HOLD; local demo acceptance only"
+    ],
+    "next_actions": [
+      "Review published sanitized evidence and delivery artifacts",
+      "Huy/Khoa review W3-03 and backend criteria",
+      "Hung review UI/manual accessibility and management report",
+      "Review PR57 then PR58 and publication; release PR59 only after member acceptance"
+    ],
+    "next_update_at": null
+  }
+}

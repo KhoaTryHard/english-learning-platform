@@ -1,0 +1,1367 @@
+{
+  "status": "AUTOMATED_SCANS_PASS_MANUAL_REVIEW_PENDING",
+  "audits": [
+    {
+      "screen": "login",
+      "url": "/login",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "register",
+      "url": "/register",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "dashboard-no-setup",
+      "url": "/",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "setup",
+      "url": "/setup",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "dashboard",
+      "url": "/",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "profile",
+      "url": "/profile",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "courses",
+      "url": "/courses",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "course",
+      "url": "/courses/10000000-0000-4000-8000-000000000001",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "lesson",
+      "url": "/lessons/0db3c2fa-76f7-4aac-8a96-8d9eb22142b0",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "assessments",
+      "url": "/assessments",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "assessment",
+      "url": "/assessments/5eada500-32a4-40d2-a996-8dc76ff3a162",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "progress",
+      "url": "/progress",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "history-empty",
+      "url": "/history",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "vocabulary-empty",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "vocabulary-data",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "flashcards",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "attempt",
+      "url": "/attempts/edc7e65e-a311-4f62-be94-7a2b1d10e014",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "result",
+      "url": "/results/1202defa-706a-41c3-97a8-ff344cd68cb0",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "forbidden",
+      "url": "/admin/users",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "not-found",
+      "url": "/unknown-accessibility-route",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "admin-home",
+      "url": "/admin",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "admin-users",
+      "url": "/admin/users",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "admin-courses",
+      "url": "/admin/courses",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "admin-modules",
+      "url": "/admin/modules",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "admin-lessons",
+      "url": "/admin/lessons",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "admin-vocabulary",
+      "url": "/admin/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "admin-learning-contents",
+      "url": "/admin/learning-contents",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "admin-assessments",
+      "url": "/admin/assessments",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "admin-statistics",
+      "url": "/admin/statistics",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "admin-import",
+      "url": "/admin/import",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-desktop"
+    },
+    {
+      "screen": "login",
+      "url": "/login",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "register",
+      "url": "/register",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "dashboard-no-setup",
+      "url": "/",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "setup",
+      "url": "/setup",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "dashboard",
+      "url": "/",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "profile",
+      "url": "/profile",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "courses",
+      "url": "/courses",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "course",
+      "url": "/courses/10000000-0000-4000-8000-000000000001",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "lesson",
+      "url": "/lessons/99902218-cd1e-4e98-a185-d493dd0b89d1",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "assessments",
+      "url": "/assessments",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "assessment",
+      "url": "/assessments/c607cb53-7192-4bf4-9320-9a5a83838702",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "progress",
+      "url": "/progress",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "history-empty",
+      "url": "/history",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "vocabulary-empty",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "vocabulary-data",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "flashcards",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "attempt",
+      "url": "/attempts/015a40f2-6fed-4259-bf73-15e3e7f7c70d",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "result",
+      "url": "/results/9f37359f-ad20-4d3d-961b-5f0087c0419b",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "forbidden",
+      "url": "/admin/users",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "not-found",
+      "url": "/unknown-accessibility-route",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "admin-home",
+      "url": "/admin",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "admin-users",
+      "url": "/admin/users",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "admin-courses",
+      "url": "/admin/courses",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "admin-modules",
+      "url": "/admin/modules",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "admin-lessons",
+      "url": "/admin/lessons",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "admin-vocabulary",
+      "url": "/admin/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "admin-learning-contents",
+      "url": "/admin/learning-contents",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "admin-assessments",
+      "url": "/admin/assessments",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "admin-statistics",
+      "url": "/admin/statistics",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "admin-import",
+      "url": "/admin/import",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-chromium-mobile"
+    },
+    {
+      "screen": "login",
+      "url": "/login",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "register",
+      "url": "/register",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "dashboard-no-setup",
+      "url": "/",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "setup",
+      "url": "/setup",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "dashboard",
+      "url": "/",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "profile",
+      "url": "/profile",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "courses",
+      "url": "/courses",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "course",
+      "url": "/courses/10000000-0000-4000-8000-000000000001",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "lesson",
+      "url": "/lessons/8754c05b-4764-41bc-a131-e6b5f14275b9",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "assessments",
+      "url": "/assessments",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "assessment",
+      "url": "/assessments/b05c1cc8-007a-4f11-a1eb-64e2e05c31d5",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "progress",
+      "url": "/progress",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "history-empty",
+      "url": "/history",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "vocabulary-empty",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "vocabulary-data",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "flashcards",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "attempt",
+      "url": "/attempts/412b7c3c-36c2-4685-9e27-29ecdbe9792a",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "result",
+      "url": "/results/c8f3d14e-c3d7-42fb-8736-52a55e1d2a09",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "forbidden",
+      "url": "/admin/users",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "not-found",
+      "url": "/unknown-accessibility-route",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "admin-home",
+      "url": "/admin",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "admin-users",
+      "url": "/admin/users",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "admin-courses",
+      "url": "/admin/courses",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "admin-modules",
+      "url": "/admin/modules",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "admin-lessons",
+      "url": "/admin/lessons",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "admin-vocabulary",
+      "url": "/admin/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "admin-learning-contents",
+      "url": "/admin/learning-contents",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "admin-assessments",
+      "url": "/admin/assessments",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "admin-statistics",
+      "url": "/admin/statistics",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "admin-import",
+      "url": "/admin/import",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-desktop"
+    },
+    {
+      "screen": "login",
+      "url": "/login",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "register",
+      "url": "/register",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "dashboard-no-setup",
+      "url": "/",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "setup",
+      "url": "/setup",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "dashboard",
+      "url": "/",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "profile",
+      "url": "/profile",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "courses",
+      "url": "/courses",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "course",
+      "url": "/courses/10000000-0000-4000-8000-000000000001",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "lesson",
+      "url": "/lessons/6bcd3fa5-f341-4fb1-8b8d-244b2e968871",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "assessments",
+      "url": "/assessments",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "assessment",
+      "url": "/assessments/e4020d65-fa4c-4174-aac8-6d27a0f91f10",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "progress",
+      "url": "/progress",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "history-empty",
+      "url": "/history",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "vocabulary-empty",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "vocabulary-data",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "flashcards",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "attempt",
+      "url": "/attempts/47e37501-5333-4250-aaf3-38523dce05fd",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "result",
+      "url": "/results/c1d0863a-3b8a-4eb8-ae84-c6da15db4b28",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "forbidden",
+      "url": "/admin/users",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "not-found",
+      "url": "/unknown-accessibility-route",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "admin-home",
+      "url": "/admin",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "admin-users",
+      "url": "/admin/users",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "admin-courses",
+      "url": "/admin/courses",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "admin-modules",
+      "url": "/admin/modules",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "admin-lessons",
+      "url": "/admin/lessons",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "admin-vocabulary",
+      "url": "/admin/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "admin-learning-contents",
+      "url": "/admin/learning-contents",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "admin-assessments",
+      "url": "/admin/assessments",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "admin-statistics",
+      "url": "/admin/statistics",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "admin-import",
+      "url": "/admin/import",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-firefox-mobile"
+    },
+    {
+      "screen": "login",
+      "url": "/login",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "register",
+      "url": "/register",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "dashboard-no-setup",
+      "url": "/",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "setup",
+      "url": "/setup",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "dashboard",
+      "url": "/",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "profile",
+      "url": "/profile",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "courses",
+      "url": "/courses",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "course",
+      "url": "/courses/10000000-0000-4000-8000-000000000001",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "lesson",
+      "url": "/lessons/dbf9ebcf-3d8b-40c2-b53f-b9de7b4b934b",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "assessments",
+      "url": "/assessments",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "assessment",
+      "url": "/assessments/1f4ed1f1-3ae3-4dc3-8212-1da3c150ad8a",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "progress",
+      "url": "/progress",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "history-empty",
+      "url": "/history",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "vocabulary-empty",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "vocabulary-data",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "flashcards",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "attempt",
+      "url": "/attempts/6af808a1-c95f-4aa6-b063-53cb1347c29d",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "result",
+      "url": "/results/189170ae-cf47-4aec-81ad-858a7e1684ca",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "forbidden",
+      "url": "/admin/users",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "not-found",
+      "url": "/unknown-accessibility-route",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "admin-home",
+      "url": "/admin",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "admin-users",
+      "url": "/admin/users",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "admin-courses",
+      "url": "/admin/courses",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "admin-modules",
+      "url": "/admin/modules",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "admin-lessons",
+      "url": "/admin/lessons",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "admin-vocabulary",
+      "url": "/admin/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "admin-learning-contents",
+      "url": "/admin/learning-contents",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "admin-assessments",
+      "url": "/admin/assessments",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "admin-statistics",
+      "url": "/admin/statistics",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "admin-import",
+      "url": "/admin/import",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "login",
+      "url": "/login",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "register",
+      "url": "/register",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "dashboard-no-setup",
+      "url": "/",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "setup",
+      "url": "/setup",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "dashboard",
+      "url": "/",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "profile",
+      "url": "/profile",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "courses",
+      "url": "/courses",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "course",
+      "url": "/courses/10000000-0000-4000-8000-000000000001",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "lesson",
+      "url": "/lessons/07324f73-7fa5-4756-90cd-7f3912592592",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "assessments",
+      "url": "/assessments",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "assessment",
+      "url": "/assessments/b8e1f180-7137-4803-84c1-e80ad536ee62",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "progress",
+      "url": "/progress",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "history-empty",
+      "url": "/history",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "vocabulary-empty",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "vocabulary-data",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "flashcards",
+      "url": "/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "attempt",
+      "url": "/attempts/9ed65b4a-5bcd-4d61-88ef-a03b1398f97b",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "result",
+      "url": "/results/67560fbb-1914-4046-9d79-f2d36bf8f51b",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "forbidden",
+      "url": "/admin/users",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "not-found",
+      "url": "/unknown-accessibility-route",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "admin-home",
+      "url": "/admin",
+      "violations": [],
+      "manualReviewRules": [
+        "color-contrast"
+      ],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "admin-users",
+      "url": "/admin/users",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "admin-courses",
+      "url": "/admin/courses",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "admin-modules",
+      "url": "/admin/modules",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "admin-lessons",
+      "url": "/admin/lessons",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "admin-vocabulary",
+      "url": "/admin/vocabulary",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "admin-learning-contents",
+      "url": "/admin/learning-contents",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "admin-assessments",
+      "url": "/admin/assessments",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "admin-statistics",
+      "url": "/admin/statistics",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "admin-import",
+      "url": "/admin/import",
+      "violations": [],
+      "manualReviewRules": [],
+      "project": "final-webkit-mobile"
+    }
+  ],
+  "manualKeyboardChecks": [
+    {
+      "screen": "forbidden",
+      "status": "MANUAL_REQUIRED",
+      "reason": "Windows headless WebKit link-only Tab navigation is unavailable; verify in target Safari with keyboard navigation enabled.",
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "not-found",
+      "status": "MANUAL_REQUIRED",
+      "reason": "Windows headless WebKit link-only Tab navigation is unavailable; verify in target Safari with keyboard navigation enabled.",
+      "project": "final-webkit-desktop"
+    },
+    {
+      "screen": "forbidden",
+      "status": "MANUAL_REQUIRED",
+      "reason": "Windows headless WebKit link-only Tab navigation is unavailable; verify in target Safari with keyboard navigation enabled.",
+      "project": "final-webkit-mobile"
+    },
+    {
+      "screen": "not-found",
+      "status": "MANUAL_REQUIRED",
+      "reason": "Windows headless WebKit link-only Tab navigation is unavailable; verify in target Safari with keyboard navigation enabled.",
+      "project": "final-webkit-mobile"
+    }
+  ],
+  "limitations": [
+    "Responsive desktop/mobile viewports, not physical devices or Safari certification",
+    "Windows headless WebKit link-only keyboard checks for forbidden/not-found require manual Safari verification",
+    "Axe incomplete rules require human review; this is not WCAG certification",
+    "Answer PUT503 and delayed actual response in import-isolation are explicitly labelled browser fault injection"
+  ]
+}

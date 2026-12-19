@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "project": {
+    "id": "khoa-final-mvp",
+    "title": "Khoa Final Mvp"
+  },
+  "sources": [
+    {
+      "path": "docs",
+      "type": "documentation",
+      "include": [
+        "architecture.md",
+        "architecture/assessment-data-mapping.md",
+        "architecture/diagrams/content-physical-erd.md",
+        "architecture/migration-plan.md",
+        "architecture/progress-data-mapping.md",
+        "contracts/CHANGELOG.md",
+        "contracts/internal-auth-decision-2026-11-01.md",
+        "contracts/internal-auth-review-2026-10-28.md",
+        "contracts/internal-v0.1.1.yaml",
+        "database.md",
+        "delivery/english-learning-platform-final.docx",
+        "delivery/english-learning-platform-final.pdf",
+        "erd.md",
+        "evidence/figma-assets.json",
+        "evidence/final-2026-12-10/browser.json",
+        "evidence/final-2026-12-10/core.json",
+        "evidence/final-2026-12-10/dlt-backcheck.json",
+        "evidence/final-2026-12-10/extra.json",
+        "evidence/final-2026-12-10/faults.json",
+        "evidence/final-2026-12-10/final-desktop-admin-import.png",
+        "evidence/final-2026-12-10/final-desktop-learner-history.png",
+        "evidence/final-2026-12-10/final-desktop-listening-playback.png",
+        "evidence/final-2026-12-10/final-desktop-statistics-live-filtered.png",
+        "evidence/final-2026-12-10/final-mobile-admin-import.png",
+        "evidence/final-2026-12-10/final-mobile-learner-history.png",
+        "evidence/final-2026-12-10/final-mobile-listening-playback.png",
+        "evidence/final-2026-12-10/final-mobile-statistics-live-filtered.png",
+        "evidence/final-2026-12-10/manifest.json",
+        "evidence/final-2026-12-10/operations.json",
+        "evidence/final-2026-12-10/precision.json",
+        "evidence/final-2026-12-10/result.json",
+        "evidence/final-2026-12-10/test-summary.json",
+        "evidence/khoa-2026-10-28.json",
+        "evidence/khoa-auth-readiness-handoff-2026-10-28.json",
+        "evidence/khoa-backlog-2026-11-01/manifest.json",
+        "evidence/khoa-final-2026-11-28/manifest.json",
+        "evidence/khoa-java25-2026-10-28.json",
+        "evidence/pr43-closeout-2026-11-28/manifest.json",
+        "evidence/pr43-closeout-2026-11-28/maven.json",
+        "evidence/w5-02-foundation-2026-10-31.json",
+        "evidence/w6-frontend.md",
+        "evidence/w6-hung-checkpoint-2026-10-27.md",
+        "evidence/w6/hung-checkpoint-results.json",
+        "evidence/w6/live-api-results.json",
+        "evidence/w6/live-lesson-desktop.png",
+        "evidence/w6/live-lesson-mobile.png",
+        "evidence/w7-frontend.md",
+        "evidence/w7/manifest.json",
+        "evidence/w8-frontend.md",
+        "evidence/w8/assessment-desktop.png",
+        "evidence/w8/assessment-mobile.png",
+        "evidence/w8/browser-contract.json",
+        "evidence/w8/browser-regression.json",
+        "evidence/w8/statistics-desktop.png",
+        "evidence/w8/statistics-mobile.png",
+        "evidence/w8/unit.json",
+        "operations.md",
+        "planning/w5-02-huy-handoff.md",
+        "planning/w5-w8-issues.json",
+        "planning/w5-w8-plan.md",
+        "planning/w6-plan.md",
+        "reviews/2026-10-27-document-cleanup.md",
+        "reviews/2026-10-27-project-audit.md",
+        "reviews/2026-10-28-khoa.md",
+        "reviews/2026-11-03-hung-w7.md",
+        "reviews/drive-inventory-2026-10-27.md",
+        "reviews/user-content-schema-2026-10-28.md",
+        "runbooks/khoa-local-demo.md",
+        "runbooks/khoa-w9.md",
+        "traceability-final.json",
+        "traceability.md",
+        "verification-junit.json",
+        "verification-operations.json",
+        "verification-smoke.json",
+        "verification.md"
+      ]
+    },
+    {
+      "path": "README.md",
+      "type": "overview"
+    },
+    {
+      "path": "docs/project-state.json",
+      "type": "metadata"
+    },
+    {
+      "path": "backend/services/assessment-service/README.md",
+      "type": "documentation"
+    },
+    {
+      "path": "backend/services/progress-service/README.md",
+      "type": "documentation"
+    },
+    {
+      "path": "frontend/README.md",
+      "type": "documentation"
+    },
+    {
+      "path": ".forgewright/code-reviewer/2026-11-28-pr43-closeout.md",
+      "type": "documentation"
+    },
+    {
+      "path": "infra/kafka/README.md",
+      "type": "documentation"
+    },
+    {
+      "path": "frontend/tests/live/compose.w7-kafka.yaml",
+      "type": "documentation"
+    },
+    {
+      "path": "contracts/http/public-v0.1.yaml",
+      "type": "documentation"
+    }
+  ],
+  "project_docs": {
+    "schema_version": 1,
+    "state": "docs/project-state.json",
+    "max_stale_days": 30
+  },
+  "truth": [
+    "README.md",
+    "docs/project-state.json"
+  ],
+  "adapters": {
+    "git": true,
+    "gitnexus": false,
+    "evidence_summary": false
+  },
+  "privacy": {
+    "mode": "allowlist",
+    "allow": [
+      "docs",
+      "README.md",
+      "docs/project-state.json",
+      "backend/services/assessment-service/README.md",
+      "backend/services/progress-service/README.md",
+      "frontend/README.md",
+      ".forgewright/code-reviewer/2026-11-28-pr43-closeout.md",
+      "infra/kafka/README.md",
+      "frontend/tests/live/compose.w7-kafka.yaml",
+      "contracts/http/public-v0.1.yaml"
+    ],
+    "exclude": [
+      "**/.env*",
+      "**/credentials/**",
+      "**/secrets/**",
+      "**/node_modules/**",
+      "**/.worktrees/**"
+    ]
+  }
+}

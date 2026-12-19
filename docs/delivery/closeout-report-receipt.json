@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-18",
+  "status": "PREPARED_FOR_MEMBER_REVIEW",
+  "sourceDriveId": "1yS6oGn7F58mjNAW11_4tqxhLOxhkhzS5",
+  "sourceSha256": "3a1d0fbc6ad831a203c959a425943cd02187bb3fef1fa76885a67077bf89fe98",
+  "backupDriveId": "1MpuaWeFMpbaxSFer8NbOXK19sLA9lAjH",
+  "renderer": "Microsoft Word native COM ExportAsFixedFormat; Poppler 100 DPI page images",
+  "pages": 53,
+  "visualReview": {
+    "reviewer": "Codex",
+    "allPagesIndividuallyInspected": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53
+    ],
+    "changedPagesComparedWithOriginal": [
+      10,
+      49,
+      50,
+      52,
+      53
+    ],
+    "unchangedPages": 48,
+    "findings": "No clipping, overlap, missing glyphs or unintended blank pages. Existing split table rows preserved from source. Contribution/review/signature fields preserved blank.",
+    "finalUpdate": {
+      "changedPagesComparedWithReviewedCheckpoint": [
+        52,
+        53
+      ],
+      "unchangedPages": 51,
+      "changedPagesInspected": true,
+      "pages": 53,
+      "findings": "Native Word render; only pages52/53 differ by raster comparison. No clipping, overlap or missing glyphs."
+    }
+  },
+  "memberAcceptance": "PENDING",
+  "artifacts": {
+    "BaoCaoQLDA-closeout-2026-12-18.docx": {
+      "sha256": "053f49420b5e6078d08e1946acf77eed62f8b9e3a54faccd03eeb6e72816946c",
+      "bytes": 411560
+    },
+    "BaoCaoQLDA-closeout-2026-12-18.pdf": {
+      "sha256": "2e294dc3064f8045ea81ec20c2363cedaa7ad798387a6bf361c9cdcc7ce3f0e3",
+      "bytes": 815783
+    }
+  },
+  "priorDrivePublication": {
+    "status": "VERIFIED",
+    "fileId": "1yS6oGn7F58mjNAW11_4tqxhLOxhkhzS5",
+    "modifiedTime": "2026-12-18T14:17:03.118Z",
+    "sha256": "70cf7ac1cef95893a6662612c8af94392b724ee7056f0986cb226a087446cf12",
+    "bytes": 410314,
+    "verification": "Google Drive metadata sha256Checksum and size match reviewed DOCX"
+  },
+  "finalRegressionSource": "a63694cc5b919ac00b7a98be482bf0dbe4c7bc23",
+  "drivePublication": {
+    "status": "VERIFIED",
+    "fileId": "1yS6oGn7F58mjNAW11_4tqxhLOxhkhzS5",
+    "modifiedTime": "2026-12-18T15:25:21.288Z",
+    "sha256": "053f49420b5e6078d08e1946acf77eed62f8b9e3a54faccd03eeb6e72816946c",
+    "bytes": 411560,
+    "verification": "Drive metadata sha256Checksum and size match final reviewed DOCX"
+  }
+}

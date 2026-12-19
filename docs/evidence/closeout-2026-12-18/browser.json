@@ -1,0 +1,477 @@
+{
+  "status": "PASS",
+  "uniqueScenarios": 11,
+  "executions": 66,
+  "retries": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "title": "LIVE accessibility: public and Learner routes, empty/data/error and flashcards",
+      "project": "final-chromium-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 16174
+    },
+    {
+      "title": "LIVE accessibility: every Admin route with real backend",
+      "project": "final-chromium-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 8413
+    },
+    {
+      "title": "LIVE accessibility: public and Learner routes, empty/data/error and flashcards",
+      "project": "final-chromium-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 17084
+    },
+    {
+      "title": "LIVE accessibility: every Admin route with real backend",
+      "project": "final-chromium-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 9411
+    },
+    {
+      "title": "LIVE accessibility: public and Learner routes, empty/data/error and flashcards",
+      "project": "final-firefox-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 28018
+    },
+    {
+      "title": "LIVE accessibility: every Admin route with real backend",
+      "project": "final-firefox-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 18468
+    },
+    {
+      "title": "LIVE accessibility: public and Learner routes, empty/data/error and flashcards",
+      "project": "final-firefox-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 26424
+    },
+    {
+      "title": "LIVE accessibility: every Admin route with real backend",
+      "project": "final-firefox-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 15436
+    },
+    {
+      "title": "LIVE accessibility: public and Learner routes, empty/data/error and flashcards",
+      "project": "final-webkit-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 26216
+    },
+    {
+      "title": "LIVE accessibility: every Admin route with real backend",
+      "project": "final-webkit-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 15845
+    },
+    {
+      "title": "LIVE accessibility: public and Learner routes, empty/data/error and flashcards",
+      "project": "final-webkit-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 29873
+    },
+    {
+      "title": "LIVE accessibility: every Admin route with real backend",
+      "project": "final-webkit-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 14721
+    },
+    {
+      "title": "LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fractional edit and atomic XLSX/DOCX import",
+      "project": "final-chromium-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 8920
+    },
+    {
+      "title": "LIVE Statistics: actual metrics, Course/Level filter, global total and empty-denominator null",
+      "project": "final-chromium-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 4557
+    },
+    {
+      "title": "LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fractional edit and atomic XLSX/DOCX import",
+      "project": "final-chromium-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 8747
+    },
+    {
+      "title": "LIVE Statistics: actual metrics, Course/Level filter, global total and empty-denominator null",
+      "project": "final-chromium-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 4382
+    },
+    {
+      "title": "LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fractional edit and atomic XLSX/DOCX import",
+      "project": "final-firefox-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 10751
+    },
+    {
+      "title": "LIVE Statistics: actual metrics, Course/Level filter, global total and empty-denominator null",
+      "project": "final-firefox-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5616
+    },
+    {
+      "title": "LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fractional edit and atomic XLSX/DOCX import",
+      "project": "final-firefox-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 10246
+    },
+    {
+      "title": "LIVE Statistics: actual metrics, Course/Level filter, global total and empty-denominator null",
+      "project": "final-firefox-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 4431
+    },
+    {
+      "title": "LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fractional edit and atomic XLSX/DOCX import",
+      "project": "final-webkit-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 13018
+    },
+    {
+      "title": "LIVE Statistics: actual metrics, Course/Level filter, global total and empty-denominator null",
+      "project": "final-webkit-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5657
+    },
+    {
+      "title": "LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fractional edit and atomic XLSX/DOCX import",
+      "project": "final-webkit-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 14034
+    },
+    {
+      "title": "LIVE Statistics: actual metrics, Course/Level filter, global total and empty-denominator null",
+      "project": "final-webkit-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5354
+    },
+    {
+      "title": "LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/retake/History and account isolation",
+      "project": "final-chromium-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 10515
+    },
+    {
+      "title": "LIVE QUIZ: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-chromium-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 49004
+    },
+    {
+      "title": "LIVE TEST: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-chromium-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 49433
+    },
+    {
+      "title": "LIVE last server-accepted save wins across two tabs, without revision API",
+      "project": "final-chromium-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 4304
+    },
+    {
+      "title": "LIVE WITH BROWSER FAULT INJECTION #49: first save503 stays unsaved through GET until real ACK",
+      "project": "final-chromium-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 3734
+    },
+    {
+      "title": "LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/retake/History and account isolation",
+      "project": "final-chromium-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 10654
+    },
+    {
+      "title": "LIVE QUIZ: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-chromium-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 48761
+    },
+    {
+      "title": "LIVE TEST: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-chromium-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 48900
+    },
+    {
+      "title": "LIVE last server-accepted save wins across two tabs, without revision API",
+      "project": "final-chromium-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 3638
+    },
+    {
+      "title": "LIVE WITH BROWSER FAULT INJECTION #49: first save503 stays unsaved through GET until real ACK",
+      "project": "final-chromium-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 3498
+    },
+    {
+      "title": "LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/retake/History and account isolation",
+      "project": "final-firefox-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 13866
+    },
+    {
+      "title": "LIVE QUIZ: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-firefox-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 49453
+    },
+    {
+      "title": "LIVE TEST: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-firefox-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 49154
+    },
+    {
+      "title": "LIVE last server-accepted save wins across two tabs, without revision API",
+      "project": "final-firefox-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5184
+    },
+    {
+      "title": "LIVE WITH BROWSER FAULT INJECTION #49: first save503 stays unsaved through GET until real ACK",
+      "project": "final-firefox-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 3985
+    },
+    {
+      "title": "LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/retake/History and account isolation",
+      "project": "final-firefox-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 13590
+    },
+    {
+      "title": "LIVE QUIZ: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-firefox-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 49176
+    },
+    {
+      "title": "LIVE TEST: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-firefox-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 48898
+    },
+    {
+      "title": "LIVE last server-accepted save wins across two tabs, without revision API",
+      "project": "final-firefox-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 4719
+    },
+    {
+      "title": "LIVE WITH BROWSER FAULT INJECTION #49: first save503 stays unsaved through GET until real ACK",
+      "project": "final-firefox-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 3935
+    },
+    {
+      "title": "LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/retake/History and account isolation",
+      "project": "final-webkit-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 17208
+    },
+    {
+      "title": "LIVE QUIZ: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-webkit-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 50433
+    },
+    {
+      "title": "LIVE TEST: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-webkit-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 50609
+    },
+    {
+      "title": "LIVE last server-accepted save wins across two tabs, without revision API",
+      "project": "final-webkit-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5510
+    },
+    {
+      "title": "LIVE WITH BROWSER FAULT INJECTION #49: first save503 stays unsaved through GET until real ACK",
+      "project": "final-webkit-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 4932
+    },
+    {
+      "title": "LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/retake/History and account isolation",
+      "project": "final-webkit-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 21082
+    },
+    {
+      "title": "LIVE QUIZ: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-webkit-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 58759
+    },
+    {
+      "title": "LIVE TEST: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-webkit-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 51436
+    },
+    {
+      "title": "LIVE last server-accepted save wins across two tabs, without revision API",
+      "project": "final-webkit-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5939
+    },
+    {
+      "title": "LIVE WITH BROWSER FAULT INJECTION #49: first save503 stays unsaved through GET until real ACK",
+      "project": "final-webkit-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 4918
+    },
+    {
+      "title": "LIVE Listening: owner validates audio and browser decodes and plays the published resource",
+      "project": "final-chromium-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5549
+    },
+    {
+      "title": "LIVE Listening: owner validates audio and browser decodes and plays the published resource",
+      "project": "final-chromium-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5027
+    },
+    {
+      "title": "LIVE Listening: owner validates audio and browser decodes and plays the published resource",
+      "project": "final-firefox-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5747
+    },
+    {
+      "title": "LIVE Listening: owner validates audio and browser decodes and plays the published resource",
+      "project": "final-firefox-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5015
+    },
+    {
+      "title": "LIVE Listening: owner validates audio and browser decodes and plays the published resource",
+      "project": "final-webkit-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5977
+    },
+    {
+      "title": "LIVE Listening: owner validates audio and browser decodes and plays the published resource",
+      "project": "final-webkit-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 4891
+    },
+    {
+      "title": "LIVE_WITH_DELAY_INJECTION: an A import cannot save into B after SPA logout/login",
+      "project": "final-chromium-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 6188
+    },
+    {
+      "title": "LIVE_WITH_DELAY_INJECTION: an A import cannot save into B after SPA logout/login",
+      "project": "final-chromium-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5653
+    },
+    {
+      "title": "LIVE_WITH_DELAY_INJECTION: an A import cannot save into B after SPA logout/login",
+      "project": "final-firefox-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 6112
+    },
+    {
+      "title": "LIVE_WITH_DELAY_INJECTION: an A import cannot save into B after SPA logout/login",
+      "project": "final-firefox-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 6835
+    },
+    {
+      "title": "LIVE_WITH_DELAY_INJECTION: an A import cannot save into B after SPA logout/login",
+      "project": "final-webkit-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 10453
+    },
+    {
+      "title": "LIVE_WITH_DELAY_INJECTION: an A import cannot save into B after SPA logout/login",
+      "project": "final-webkit-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 9674
+    }
+  ],
+  "limitations": [
+    "Responsive desktop/mobile viewports, not physical devices or Safari certification",
+    "Windows headless WebKit link-only keyboard checks for forbidden/not-found require manual Safari verification",
+    "Axe incomplete rules require human review; this is not WCAG certification",
+    "Answer PUT503 and delayed actual response in import-isolation are explicitly labelled browser fault injection"
+  ]
+}

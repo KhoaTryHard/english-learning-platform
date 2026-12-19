@@ -1,0 +1,221 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-10T15:09:32.550794+00:00",
+  "kind": "REAL_KAFKA_POSTGRES_PROCESS_FAULTS",
+  "checks": [
+    {
+      "case": "Consumer initially caught up",
+      "expected": 45,
+      "actual": 45
+    },
+    {
+      "case": "Reached before-dlt",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Observed failed DLT send for exact source record",
+      "expected": "assessment.completed.v1:0:45",
+      "actual": "assessment.completed.v1:0:45"
+    },
+    {
+      "case": "Retry reached after failed DLT publication",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Offset retained AFTER DLT publish failure",
+      "expected": 45,
+      "actual": 45
+    },
+    {
+      "case": "Failed record not prematurely in DLT",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Recovered DLT advances original offset",
+      "expected": 46,
+      "actual": 46
+    },
+    {
+      "case": "Recovered DLT contains original key/event",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Captured DLT equals exact owner payload bytes",
+      "expected": "{\"eventId\":\"9a9f6a74-5fe3-45b2-bd85-4dceb37b0307\",\"occurredAt\":\"2026-12-10T15:05:32.395115113Z\",\"correlationId\":\"cdeea92c-4c31-4423-a44c-25f51c979b21\",\"schemaVersion\":1,\"eventType\":\"AssessmentCompleted\",\"payload\":{\"resultId\":\"5a5b8c44-05d8-4714-b113-42a1de6cc042\",\"submissionId\":\"a17025aa-1eb0-474e-9518-b5449b106f0a\",\"assessmentId\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessmentType\":\"QUIZ\",\"courseId\":\"10000000-0000-4000-8000-000000000001\",\"levelIdAtStart\":\"10000000-0000-4000-8000-000000000002\",\"lessonId\":null,\"earnedPoints\":0,\"maxPoints\":6,\"completedAt\":\"2026-12-10T15:05:32.395115113Z\",\"userId\":\"88461d3f-4c61-4094-9721-086f81e2924e\"}}",
+      "actual": "{\"eventId\":\"9a9f6a74-5fe3-45b2-bd85-4dceb37b0307\",\"occurredAt\":\"2026-12-10T15:05:32.395115113Z\",\"correlationId\":\"cdeea92c-4c31-4423-a44c-25f51c979b21\",\"schemaVersion\":1,\"eventType\":\"AssessmentCompleted\",\"payload\":{\"resultId\":\"5a5b8c44-05d8-4714-b113-42a1de6cc042\",\"submissionId\":\"a17025aa-1eb0-474e-9518-b5449b106f0a\",\"assessmentId\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessmentType\":\"QUIZ\",\"courseId\":\"10000000-0000-4000-8000-000000000001\",\"levelIdAtStart\":\"10000000-0000-4000-8000-000000000002\",\"lessonId\":null,\"earnedPoints\":0,\"maxPoints\":6,\"completedAt\":\"2026-12-10T15:05:32.395115113Z\",\"userId\":\"88461d3f-4c61-4094-9721-086f81e2924e\"}}"
+    },
+    {
+      "case": "Duplicate actually published one acknowledged source record",
+      "expected": 47,
+      "actual": 47
+    },
+    {
+      "case": "Duplicate consumed successfully",
+      "expected": 47,
+      "actual": 47
+    },
+    {
+      "case": "Duplicate preserves complete business rows",
+      "expected": {
+        "learning_history": "{\"history_id\":\"3794b7da-9591-4321-85a4-4066e02eb993\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessment_type\":\"QUIZ\",\"submission_id\":\"5f0ac2d9-4d8b-4911-ab63-19106e47d078\",\"result_id\":\"fd9d279a-7850-4e42-b131-432edc24bfaf\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":null,\"earned_points\":0,\"max_points\":6,\"completed_at\":\"2026-12-10T15:00:22.90989+00:00\",\"payload_hash\":\"8feeaa7970197f6da7e896884b3180bafba5cff95ee23bf313deecf63ddb38f1\"}\n{\"history_id\":\"68edd107-f563-4197-adf9-d769cc7adc53\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"83fddddb-96fa-4dce-8df5-7878505c5617\",\"assessment_type\":\"EXERCISE\",\"submission_id\":\"a769425c-3a0c-4d4f-9aa6-544cc10ed8b6\",\"result_id\":\"6264d2e4-a745-4ffe-9ef4-51bc6a4ca4d4\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":\"c088c55c-6d8a-4628-8da9-9a243564cc5a\",\"earned_points\":0,\"max_points\":3,\"completed_at\":\"2026-12-10T15:07:01.371985+00:00\",\"payload_hash\":\"1d0f3bfa265671247b60d76b30d642e2d19198a9e76e3ff4237fb04bf590e6ac\"}\n{\"history_id\":\"b90cbb92-d55f-4956-a121-b25640398f71\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"83fddddb-96fa-4dce-8df5-7878505c5617\",\"assessment_type\":\"EXERCISE\",\"submission_id\":\"c6c1f317-9555-4efb-a09f-3b66ffbcb41d\",\"result_id\":\"53e3ae05-37fe-4e47-b102-dcd5bb55a644\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":\"c088c55c-6d8a-4628-8da9-9a243564cc5a\",\"earned_points\":0,\"max_points\":3,\"completed_at\":\"2026-12-10T15:07:01.938897+00:00\",\"payload_hash\":\"8cc8f42969db90e696b1818b862fabfd0d23393f8e7e0eb01efefcbcc6be883f\"}\n{\"history_id\":\"c2720c38-e2df-465e-8326-5af17147a06c\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessment_type\":\"QUIZ\",\"submission_id\":\"999bd42d-80a0-48ca-aebf-256800b08fb6\",\"result_id\":\"0e4eb0e6-a9b5-4b40-b8fa-2ad05436b4e1\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":null,\"earned_points\":0,\"max_points\":6,\"completed_at\":\"2026-12-10T15:02:01.312607+00:00\",\"payload_hash\":\"eab0f5128c19a885ef0281c5f423f80e76d9f897621f56caa5d0165f989994c7\"}\n{\"history_id\":\"d566defe-cfe2-4782-9745-158b5cf03dab\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessment_type\":\"QUIZ\",\"submission_id\":\"810f94cc-d45e-47d1-a5d5-130304969475\",\"result_id\":\"7fb0ccf3-ccba-4f3c-af77-158a54ac1ea9\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":null,\"earned_points\":0,\"max_points\":6,\"completed_at\":\"2026-12-10T15:02:50.076722+00:00\",\"payload_hash\":\"7af29c61aa5f52def3dde6f366ee69cd7078b58122516e2fe58012e54627e058\"}\n{\"history_id\":\"ec665266-4f14-4e54-8d84-0da225a5a36e\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessment_type\":\"QUIZ\",\"submission_id\":\"a17025aa-1eb0-474e-9518-b5449b106f0a\",\"result_id\":\"5a5b8c44-05d8-4714-b113-42a1de6cc042\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":null,\"earned_points\":0,\"max_points\":6,\"completed_at\":\"2026-12-10T15:05:32.395115+00:00\",\"payload_hash\":\"d2c39da3f718fbf08a7af831a784b7e4fb537c638b94a33f13e5836efa55a4b3\"}\n{\"history_id\":\"f6c454fd-c030-4aa0-85b9-0f3ccda6a957\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessment_type\":\"QUIZ\",\"submission_id\":\"44e2612e-b30d-404d-ad89-b3f38a50e498\",\"result_id\":\"a792188a-bcfe-49d9-b2f9-7bf92dcc24a5\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":null,\"earned_points\":0,\"max_points\":6,\"completed_at\":\"2026-12-10T15:00:53.785105+00:00\",\"payload_hash\":\"3832656b5119becb1f3427c0e4649f5ac33c0d326420cc6b735d53d85411bbb3\"}",
+        "lesson_completion": "{\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"lesson_id\":\"c088c55c-6d8a-4628-8da9-9a243564cc5a\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_first_completion\":\"10000000-0000-4000-8000-000000000002\",\"first_submission_id\":\"a769425c-3a0c-4d4f-9aa6-544cc10ed8b6\",\"completed_at\":\"2026-12-10T15:07:01.371985+00:00\"}",
+        "course_progress": "{\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"completed_lessons\":1,\"updated_at\":\"2026-12-10T15:07:32.896523+00:00\"}"
+      },
+      "actual": {
+        "learning_history": "{\"history_id\":\"3794b7da-9591-4321-85a4-4066e02eb993\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessment_type\":\"QUIZ\",\"submission_id\":\"5f0ac2d9-4d8b-4911-ab63-19106e47d078\",\"result_id\":\"fd9d279a-7850-4e42-b131-432edc24bfaf\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":null,\"earned_points\":0,\"max_points\":6,\"completed_at\":\"2026-12-10T15:00:22.90989+00:00\",\"payload_hash\":\"8feeaa7970197f6da7e896884b3180bafba5cff95ee23bf313deecf63ddb38f1\"}\n{\"history_id\":\"68edd107-f563-4197-adf9-d769cc7adc53\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"83fddddb-96fa-4dce-8df5-7878505c5617\",\"assessment_type\":\"EXERCISE\",\"submission_id\":\"a769425c-3a0c-4d4f-9aa6-544cc10ed8b6\",\"result_id\":\"6264d2e4-a745-4ffe-9ef4-51bc6a4ca4d4\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":\"c088c55c-6d8a-4628-8da9-9a243564cc5a\",\"earned_points\":0,\"max_points\":3,\"completed_at\":\"2026-12-10T15:07:01.371985+00:00\",\"payload_hash\":\"1d0f3bfa265671247b60d76b30d642e2d19198a9e76e3ff4237fb04bf590e6ac\"}\n{\"history_id\":\"b90cbb92-d55f-4956-a121-b25640398f71\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"83fddddb-96fa-4dce-8df5-7878505c5617\",\"assessment_type\":\"EXERCISE\",\"submission_id\":\"c6c1f317-9555-4efb-a09f-3b66ffbcb41d\",\"result_id\":\"53e3ae05-37fe-4e47-b102-dcd5bb55a644\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":\"c088c55c-6d8a-4628-8da9-9a243564cc5a\",\"earned_points\":0,\"max_points\":3,\"completed_at\":\"2026-12-10T15:07:01.938897+00:00\",\"payload_hash\":\"8cc8f42969db90e696b1818b862fabfd0d23393f8e7e0eb01efefcbcc6be883f\"}\n{\"history_id\":\"c2720c38-e2df-465e-8326-5af17147a06c\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessment_type\":\"QUIZ\",\"submission_id\":\"999bd42d-80a0-48ca-aebf-256800b08fb6\",\"result_id\":\"0e4eb0e6-a9b5-4b40-b8fa-2ad05436b4e1\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":null,\"earned_points\":0,\"max_points\":6,\"completed_at\":\"2026-12-10T15:02:01.312607+00:00\",\"payload_hash\":\"eab0f5128c19a885ef0281c5f423f80e76d9f897621f56caa5d0165f989994c7\"}\n{\"history_id\":\"d566defe-cfe2-4782-9745-158b5cf03dab\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessment_type\":\"QUIZ\",\"submission_id\":\"810f94cc-d45e-47d1-a5d5-130304969475\",\"result_id\":\"7fb0ccf3-ccba-4f3c-af77-158a54ac1ea9\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":null,\"earned_points\":0,\"max_points\":6,\"completed_at\":\"2026-12-10T15:02:50.076722+00:00\",\"payload_hash\":\"7af29c61aa5f52def3dde6f366ee69cd7078b58122516e2fe58012e54627e058\"}\n{\"history_id\":\"ec665266-4f14-4e54-8d84-0da225a5a36e\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessment_type\":\"QUIZ\",\"submission_id\":\"a17025aa-1eb0-474e-9518-b5449b106f0a\",\"result_id\":\"5a5b8c44-05d8-4714-b113-42a1de6cc042\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":null,\"earned_points\":0,\"max_points\":6,\"completed_at\":\"2026-12-10T15:05:32.395115+00:00\",\"payload_hash\":\"d2c39da3f718fbf08a7af831a784b7e4fb537c638b94a33f13e5836efa55a4b3\"}\n{\"history_id\":\"f6c454fd-c030-4aa0-85b9-0f3ccda6a957\",\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"assessment_id\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessment_type\":\"QUIZ\",\"submission_id\":\"44e2612e-b30d-404d-ad89-b3f38a50e498\",\"result_id\":\"a792188a-bcfe-49d9-b2f9-7bf92dcc24a5\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_start\":\"10000000-0000-4000-8000-000000000002\",\"lesson_id\":null,\"earned_points\":0,\"max_points\":6,\"completed_at\":\"2026-12-10T15:00:53.785105+00:00\",\"payload_hash\":\"3832656b5119becb1f3427c0e4649f5ac33c0d326420cc6b735d53d85411bbb3\"}",
+        "lesson_completion": "{\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"lesson_id\":\"c088c55c-6d8a-4628-8da9-9a243564cc5a\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"level_id_at_first_completion\":\"10000000-0000-4000-8000-000000000002\",\"first_submission_id\":\"a769425c-3a0c-4d4f-9aa6-544cc10ed8b6\",\"completed_at\":\"2026-12-10T15:07:01.371985+00:00\"}",
+        "course_progress": "{\"user_id\":\"88461d3f-4c61-4094-9721-086f81e2924e\",\"course_id\":\"10000000-0000-4000-8000-000000000001\",\"completed_lessons\":1,\"updated_at\":\"2026-12-10T15:07:32.896523+00:00\"}"
+      }
+    },
+    {
+      "case": "Duplicate adds no dead letter",
+      "expected": [
+        [
+          "88461d3f-4c61-4094-9721-086f81e2924e",
+          {
+            "eventId": "87903f50-9019-4d24-bff2-81afd7a750ec",
+            "occurredAt": "2026-12-10T15:02:50.076721640Z",
+            "correlationId": "e166fd0f-5592-4482-b423-759d7e31d5d1",
+            "schemaVersion": 1,
+            "eventType": "AssessmentCompleted",
+            "payload": {
+              "resultId": "7fb0ccf3-ccba-4f3c-af77-158a54ac1ea9",
+              "submissionId": "810f94cc-d45e-47d1-a5d5-130304969475",
+              "assessmentId": "e40897c1-7fc7-4563-a567-df9b99db4013",
+              "assessmentType": "QUIZ",
+              "courseId": "10000000-0000-4000-8000-000000000001",
+              "levelIdAtStart": "10000000-0000-4000-8000-000000000002",
+              "lessonId": null,
+              "earnedPoints": 1,
+              "maxPoints": 6,
+              "completedAt": "2026-12-10T15:02:50.076721640Z",
+              "userId": "88461d3f-4c61-4094-9721-086f81e2924e"
+            }
+          },
+          "{\"eventId\":\"87903f50-9019-4d24-bff2-81afd7a750ec\",\"occurredAt\":\"2026-12-10T15:02:50.076721640Z\",\"correlationId\":\"e166fd0f-5592-4482-b423-759d7e31d5d1\",\"schemaVersion\":1,\"eventType\":\"AssessmentCompleted\",\"payload\":{\"resultId\":\"7fb0ccf3-ccba-4f3c-af77-158a54ac1ea9\",\"submissionId\":\"810f94cc-d45e-47d1-a5d5-130304969475\",\"assessmentId\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessmentType\":\"QUIZ\",\"courseId\":\"10000000-0000-4000-8000-000000000001\",\"levelIdAtStart\":\"10000000-0000-4000-8000-000000000002\",\"lessonId\":null,\"earnedPoints\":1,\"maxPoints\":6,\"completedAt\":\"2026-12-10T15:02:50.076721640Z\",\"userId\":\"88461d3f-4c61-4094-9721-086f81e2924e\"}}"
+        ],
+        [
+          "88461d3f-4c61-4094-9721-086f81e2924e",
+          {
+            "eventId": "d9b0bfc0-14f8-4d06-a48b-aa10bcc8e70e",
+            "invalid": "schema"
+          },
+          "{\"eventId\":\"d9b0bfc0-14f8-4d06-a48b-aa10bcc8e70e\",\"invalid\":\"schema\"}"
+        ],
+        [
+          "88461d3f-4c61-4094-9721-086f81e2924e",
+          {
+            "eventId": "9a9f6a74-5fe3-45b2-bd85-4dceb37b0307",
+            "occurredAt": "2026-12-10T15:05:32.395115113Z",
+            "correlationId": "cdeea92c-4c31-4423-a44c-25f51c979b21",
+            "schemaVersion": 1,
+            "eventType": "AssessmentCompleted",
+            "payload": {
+              "resultId": "5a5b8c44-05d8-4714-b113-42a1de6cc042",
+              "submissionId": "a17025aa-1eb0-474e-9518-b5449b106f0a",
+              "assessmentId": "e40897c1-7fc7-4563-a567-df9b99db4013",
+              "assessmentType": "QUIZ",
+              "courseId": "10000000-0000-4000-8000-000000000001",
+              "levelIdAtStart": "10000000-0000-4000-8000-000000000002",
+              "lessonId": null,
+              "earnedPoints": 0,
+              "maxPoints": 6,
+              "completedAt": "2026-12-10T15:05:32.395115113Z",
+              "userId": "88461d3f-4c61-4094-9721-086f81e2924e"
+            }
+          },
+          "{\"eventId\":\"9a9f6a74-5fe3-45b2-bd85-4dceb37b0307\",\"occurredAt\":\"2026-12-10T15:05:32.395115113Z\",\"correlationId\":\"cdeea92c-4c31-4423-a44c-25f51c979b21\",\"schemaVersion\":1,\"eventType\":\"AssessmentCompleted\",\"payload\":{\"resultId\":\"5a5b8c44-05d8-4714-b113-42a1de6cc042\",\"submissionId\":\"a17025aa-1eb0-474e-9518-b5449b106f0a\",\"assessmentId\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessmentType\":\"QUIZ\",\"courseId\":\"10000000-0000-4000-8000-000000000001\",\"levelIdAtStart\":\"10000000-0000-4000-8000-000000000002\",\"lessonId\":null,\"earnedPoints\":0,\"maxPoints\":6,\"completedAt\":\"2026-12-10T15:05:32.395115113Z\",\"userId\":\"88461d3f-4c61-4094-9721-086f81e2924e\"}}"
+        ],
+        [
+          "ae5aa1d8-628d-4684-88e5-cebce6a788cf",
+          {
+            "eventId": "640349fd-05f5-4176-b0c4-8863e3615989",
+            "invalid": "dlt-retry-backcheck"
+          },
+          "{\"eventId\":\"640349fd-05f5-4176-b0c4-8863e3615989\",\"invalid\":\"dlt-retry-backcheck\"}"
+        ]
+      ],
+      "actual": [
+        [
+          "88461d3f-4c61-4094-9721-086f81e2924e",
+          {
+            "eventId": "87903f50-9019-4d24-bff2-81afd7a750ec",
+            "occurredAt": "2026-12-10T15:02:50.076721640Z",
+            "correlationId": "e166fd0f-5592-4482-b423-759d7e31d5d1",
+            "schemaVersion": 1,
+            "eventType": "AssessmentCompleted",
+            "payload": {
+              "resultId": "7fb0ccf3-ccba-4f3c-af77-158a54ac1ea9",
+              "submissionId": "810f94cc-d45e-47d1-a5d5-130304969475",
+              "assessmentId": "e40897c1-7fc7-4563-a567-df9b99db4013",
+              "assessmentType": "QUIZ",
+              "courseId": "10000000-0000-4000-8000-000000000001",
+              "levelIdAtStart": "10000000-0000-4000-8000-000000000002",
+              "lessonId": null,
+              "earnedPoints": 1,
+              "maxPoints": 6,
+              "completedAt": "2026-12-10T15:02:50.076721640Z",
+              "userId": "88461d3f-4c61-4094-9721-086f81e2924e"
+            }
+          },
+          "{\"eventId\":\"87903f50-9019-4d24-bff2-81afd7a750ec\",\"occurredAt\":\"2026-12-10T15:02:50.076721640Z\",\"correlationId\":\"e166fd0f-5592-4482-b423-759d7e31d5d1\",\"schemaVersion\":1,\"eventType\":\"AssessmentCompleted\",\"payload\":{\"resultId\":\"7fb0ccf3-ccba-4f3c-af77-158a54ac1ea9\",\"submissionId\":\"810f94cc-d45e-47d1-a5d5-130304969475\",\"assessmentId\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessmentType\":\"QUIZ\",\"courseId\":\"10000000-0000-4000-8000-000000000001\",\"levelIdAtStart\":\"10000000-0000-4000-8000-000000000002\",\"lessonId\":null,\"earnedPoints\":1,\"maxPoints\":6,\"completedAt\":\"2026-12-10T15:02:50.076721640Z\",\"userId\":\"88461d3f-4c61-4094-9721-086f81e2924e\"}}"
+        ],
+        [
+          "88461d3f-4c61-4094-9721-086f81e2924e",
+          {
+            "eventId": "d9b0bfc0-14f8-4d06-a48b-aa10bcc8e70e",
+            "invalid": "schema"
+          },
+          "{\"eventId\":\"d9b0bfc0-14f8-4d06-a48b-aa10bcc8e70e\",\"invalid\":\"schema\"}"
+        ],
+        [
+          "88461d3f-4c61-4094-9721-086f81e2924e",
+          {
+            "eventId": "9a9f6a74-5fe3-45b2-bd85-4dceb37b0307",
+            "occurredAt": "2026-12-10T15:05:32.395115113Z",
+            "correlationId": "cdeea92c-4c31-4423-a44c-25f51c979b21",
+            "schemaVersion": 1,
+            "eventType": "AssessmentCompleted",
+            "payload": {
+              "resultId": "5a5b8c44-05d8-4714-b113-42a1de6cc042",
+              "submissionId": "a17025aa-1eb0-474e-9518-b5449b106f0a",
+              "assessmentId": "e40897c1-7fc7-4563-a567-df9b99db4013",
+              "assessmentType": "QUIZ",
+              "courseId": "10000000-0000-4000-8000-000000000001",
+              "levelIdAtStart": "10000000-0000-4000-8000-000000000002",
+              "lessonId": null,
+              "earnedPoints": 0,
+              "maxPoints": 6,
+              "completedAt": "2026-12-10T15:05:32.395115113Z",
+              "userId": "88461d3f-4c61-4094-9721-086f81e2924e"
+            }
+          },
+          "{\"eventId\":\"9a9f6a74-5fe3-45b2-bd85-4dceb37b0307\",\"occurredAt\":\"2026-12-10T15:05:32.395115113Z\",\"correlationId\":\"cdeea92c-4c31-4423-a44c-25f51c979b21\",\"schemaVersion\":1,\"eventType\":\"AssessmentCompleted\",\"payload\":{\"resultId\":\"5a5b8c44-05d8-4714-b113-42a1de6cc042\",\"submissionId\":\"a17025aa-1eb0-474e-9518-b5449b106f0a\",\"assessmentId\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessmentType\":\"QUIZ\",\"courseId\":\"10000000-0000-4000-8000-000000000001\",\"levelIdAtStart\":\"10000000-0000-4000-8000-000000000002\",\"lessonId\":null,\"earnedPoints\":0,\"maxPoints\":6,\"completedAt\":\"2026-12-10T15:05:32.395115113Z\",\"userId\":\"88461d3f-4c61-4094-9721-086f81e2924e\"}}"
+        ],
+        [
+          "ae5aa1d8-628d-4684-88e5-cebce6a788cf",
+          {
+            "eventId": "640349fd-05f5-4176-b0c4-8863e3615989",
+            "invalid": "dlt-retry-backcheck"
+          },
+          "{\"eventId\":\"640349fd-05f5-4176-b0c4-8863e3615989\",\"invalid\":\"dlt-retry-backcheck\"}"
+        ]
+      ]
+    },
+    {
+      "case": "Raw replay preserves exact key and payload bytes",
+      "expected": "88461d3f-4c61-4094-9721-086f81e2924eFINALKEYSEP{\"eventId\":\"9a9f6a74-5fe3-45b2-bd85-4dceb37b0307\",\"occurredAt\":\"2026-12-10T15:05:32.395115113Z\",\"correlationId\":\"cdeea92c-4c31-4423-a44c-25f51c979b21\",\"schemaVersion\":1,\"eventType\":\"AssessmentCompleted\",\"payload\":{\"resultId\":\"5a5b8c44-05d8-4714-b113-42a1de6cc042\",\"submissionId\":\"a17025aa-1eb0-474e-9518-b5449b106f0a\",\"assessmentId\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessmentType\":\"QUIZ\",\"courseId\":\"10000000-0000-4000-8000-000000000001\",\"levelIdAtStart\":\"10000000-0000-4000-8000-000000000002\",\"lessonId\":null,\"earnedPoints\":0,\"maxPoints\":6,\"completedAt\":\"2026-12-10T15:05:32.395115113Z\",\"userId\":\"88461d3f-4c61-4094-9721-086f81e2924e\"}}",
+      "actual": "88461d3f-4c61-4094-9721-086f81e2924eFINALKEYSEP{\"eventId\":\"9a9f6a74-5fe3-45b2-bd85-4dceb37b0307\",\"occurredAt\":\"2026-12-10T15:05:32.395115113Z\",\"correlationId\":\"cdeea92c-4c31-4423-a44c-25f51c979b21\",\"schemaVersion\":1,\"eventType\":\"AssessmentCompleted\",\"payload\":{\"resultId\":\"5a5b8c44-05d8-4714-b113-42a1de6cc042\",\"submissionId\":\"a17025aa-1eb0-474e-9518-b5449b106f0a\",\"assessmentId\":\"e40897c1-7fc7-4563-a567-df9b99db4013\",\"assessmentType\":\"QUIZ\",\"courseId\":\"10000000-0000-4000-8000-000000000001\",\"levelIdAtStart\":\"10000000-0000-4000-8000-000000000002\",\"lessonId\":null,\"earnedPoints\":0,\"maxPoints\":6,\"completedAt\":\"2026-12-10T15:05:32.395115113Z\",\"userId\":\"88461d3f-4c61-4094-9721-086f81e2924e\"}}"
+    },
+    {
+      "case": "Raw replay stays idempotent",
+      "expected": 7,
+      "actual": 7
+    }
+  ],
+  "finishedAt": "2026-12-10T15:10:53.231285+00:00"
+}
