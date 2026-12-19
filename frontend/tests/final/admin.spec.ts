@@ -66,7 +66,22 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
     .getByRole('button', { name: `Xem / sửa ${fixture.lesson.title}`, exact: true })
     .click();
   await page.getByRole('textbox', { name: 'Nội dung bài học', exact: true }).fill(`Updated live content ${suffix}`);
+  await expect(page.getByRole('textbox', { name: 'Nội dung bài học', exact: true }))
+    .toHaveValue(`Updated live content ${suffix}`);
+  const lessonSaved = page.waitForResponse(
+    (response) => response.request().method() === 'PATCH'
+      && new URL(response.url()).pathname === `/api/v1/admin/lessons/${fixture.lesson.lessonId}`,
+  );
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  const lessonResponse = await lessonSaved;
+  expect(lessonResponse.status()).toBe(200);
+  expect(lessonResponse.request().postDataJSON()).toMatchObject({
+    content: `Updated live content ${suffix}`,
+  });
+  expect(await lessonResponse.json()).toMatchObject({
+    lessonId: fixture.lesson.lessonId,
+    content: `Updated live content ${suffix}`,
+  });
   await expect(page.getByText('Đã lưu thay đổi trên máy chủ.')).toBeVisible();
   expect(
     (await api<Schema<'Lesson'>>(admin, 'GET', `/admin/lessons/${fixture.lesson.lessonId}`))
