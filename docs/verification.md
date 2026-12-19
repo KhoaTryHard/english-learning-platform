@@ -1,3 +1,9 @@
+# Browser revalidation và tích hợp develop — 19/12/2026
+
+Chủ repository yêu cầu tạm dừng test và merge vào develop. Source mới `7fa988190b8d9cef1c27f9dfc5edbe5d38279173` bổ sung kiểm tra input/PATCH/ACK và dữ liệu đọc lại cho thao tác lưu Lesson trong E2E; ca Admin targeted WebKit mobile 3/3, lint/typecheck PASS.
+
+Chưa có lượt 66/66 PASS trong phiên này. Hai lượt đầy đủ trước ở `50ddf6e` đều 65/66, lần lượt lỗi media clock WebKit và đọc nội dung Lesson cũ. Lượt trên stack tái sử dụng bị dừng do ảnh Firefox vượt 32767px; lượt trên stack TEST mới dừng theo yêu cầu chủ repo sau sáu ca hoàn tất PASS. Không cộng kết quả các lượt để ghi PASS. [Receipt đã loại dữ liệu tài khoản](evidence/browser-e2e-2026-12-19/integration-status.json), [technical review](../.forgewright/code-reviewer/2026-12-19-develop-integration.md). Kiểm thử tiếp và smoke sau merge đang tạm dừng; nghiệm thu thành viên/manual accessibility vẫn riêng biệt.
+
 # Kiểm chứng closeout — 18/12/2026
 
 Một lượt đầy đủ `scripts/verify-final.ps1` PASS tại source `a63694cc5b919ac00b7a98be482bf0dbe4c7bc23`, kết thúc 22:21 +07:00. [Manifest mới](evidence/closeout-2026-12-18/manifest.json), [gói bàn giao](delivery/handoff-2026-12-18.md).
