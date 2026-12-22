@@ -27,6 +27,11 @@ import { HistoryPage, ProgressPage } from '../features/progress/ProgressPages';
 import { Empty } from '../shared/ui/States';
 import { AdminHome, AdminLayout } from '../features/admin/AdminLayout';
 import { AdminPage } from '../features/admin/AdminPage';
+import {
+  CourseDetailPage,
+  LessonDetailPage,
+  ModuleDetailPage,
+} from '../features/admin/CourseBuilder';
 import { ImportPage } from '../features/admin/ImportPage';
 import { StatisticsPage } from '../features/admin/StatisticsPage';
 import { AdminAssessmentsPage } from '../features/admin/AssessmentsPage';
@@ -83,6 +88,12 @@ export function App() {
                 <Route path="import" element={<ImportPage />} />
                 <Route path="statistics" element={<StatisticsPage />} />
                 <Route path="assessments" element={<AdminAssessmentsPage />} />
+                <Route path="courses/:courseId" element={<CourseDetailPage />} />
+                <Route path="courses/:courseId/modules/:moduleId" element={<ModuleDetailPage />} />
+                <Route
+                  path="courses/:courseId/modules/:moduleId/lessons/:lessonId"
+                  element={<LessonDetailPage />}
+                />
                 <Route path=":kind" element={<AdminPage />} />
               </Route>
             </Route>

@@ -110,7 +110,8 @@ test('LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/ret
   const firstHistory = page
     .locator('tbody tr')
     .filter({ has: page.locator(`a[href="/results/${resultOne}"]`) });
-  await expect(firstHistory).toContainText(levelId);
+  await expect(firstHistory).toContainText('A1');
+  await expect(firstHistory).not.toContainText(levelId);
   await expect(page.locator(`a[href="/results/${resultTwo}"]`)).toBeVisible();
   await screenReceipt(page, info, 'learner-history');
   await page.goto(`/lessons/${fixture.lesson.lessonId}`);

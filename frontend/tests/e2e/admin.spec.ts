@@ -24,7 +24,7 @@ test('Admin routes, draft CRUD and Learner boundary on desktop/mobile (MOCK)', a
   await expect(page.getByLabel('Bài học đích')).toBeVisible();
   await page.getByRole('button', { name: 'Lesson Word' }).click();
   await expect(page.getByLabel('Module đích')).toBeVisible();
-  await expect(page.getByLabel('Thứ tự bài học')).toHaveValue('1');
+  await expect(page.getByLabel('Thứ tự bài học')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('admin-import.png'), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,

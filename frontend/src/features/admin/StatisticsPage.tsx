@@ -1,3 +1,4 @@
+import { StatsTotals } from './Overview';
 import { useCallback, useState } from 'react';
 import { allPages, request, type Schema } from '../../shared/api/client';
 import { useResource } from '../../shared/hooks/useResource';
@@ -7,9 +8,21 @@ import { MotionProgress, StaggerItem } from '../../shared/ui/Motion';
 export function StatisticsPage() {
   const [courseId, setCourseId] = useState('');
   const [levelId, setLevelId] = useState('');
-  const [filter, setFilter] = useState({ courseId: '', levelId: '' });
+  const [filter, setFilter] = useState({ courseId: '', levelId: '', levelName: '' });
   const courses = useResource(
     useCallback((signal: AbortSignal) => allPages<Schema<'Course'>>('/admin/courses', signal), []),
+  );
+  const levels = useResource(
+    useCallback(
+      (signal: AbortSignal) =>
+        courseId
+          ? allPages<Schema<'Level'>>(
+              '/admin/courses/' + encodeURIComponent(courseId) + '/levels',
+              signal,
+            )
+          : Promise.resolve([]),
+      [courseId],
+    ),
   );
   const resource = useResource(
     useCallback(
@@ -28,13 +41,17 @@ export function StatisticsPage() {
   return (
     <>
       <PageHeading title="Thống kê">
-        Sáu nhóm chỉ số học tập. Dữ liệu có thể cần thời gian đồng bộ.
+        So sánh tiến độ và kết quả học tập giữa các khóa học.
       </PageHeading>
       <form
-        className="panel stack"
+        className="panel stack ad-statfilter"
         onSubmit={(event) => {
           event.preventDefault();
-          setFilter({ courseId: courseId.trim(), levelId: levelId.trim() });
+          setFilter({
+            courseId,
+            levelId,
+            levelName: levels.data?.find((l) => l.levelId === levelId)?.name ?? '',
+          });
         }}
       >
         <div className="admin-form-grid statistics-filter-grid">
@@ -57,20 +74,32 @@ export function StatisticsPage() {
             </select>
           </label>
           <label>
-            Mã trình độ (tùy chọn){' '}
-            <input
-              disabled={!courseId}
+            Trình độ
+            <select
               value={levelId}
               onChange={(event) => setLevelId(event.target.value)}
-              pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-              placeholder="Để trống để xem mọi trình độ"
-              aria-describedby="statistics-level-help"
-            />
+              disabled={!courseId || !levels.data?.length}
+            >
+              <option value="">
+                {courseId && levels.loading ? 'Đang tải trình độ…' : 'Tất cả trình độ'}
+              </option>
+              {levels.data?.map((level) => (
+                <option key={level.levelId} value={level.levelId}>
+                  {level.name}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
-        <small id="statistics-level-help">
-          Chọn khóa học trước; mã trình độ phải thuộc khóa đã chọn.
-        </small>
+        {courseId && levels.error ? (
+          <div role="alert">
+            Không tải được trình độ.{' '}
+            <button type="button" className="text-button" onClick={levels.retry}>
+              Thử lại
+            </button>
+          </div>
+        ) : null}
+        {courseId && levels.data?.length === 0 && <small>Khóa học này chưa có trình độ.</small>}
         <div className="inline-actions">
           <button className="button" type="submit">
             Áp dụng bộ lọc
@@ -93,11 +122,9 @@ export function StatisticsPage() {
       ) : (
         resource.data && (
           <>
+            <StatsTotals stats={resource.data} />
             <StaggerItem index={0}>
-              <section className="panel stack" aria-label="Thống kê toàn hệ thống">
-                <p>
-                  Tổng người học toàn hệ thống: <strong>{resource.data.totalLearners}</strong>
-                </p>
+              <section aria-label="Thống kê toàn hệ thống">
                 <p className="muted">
                   Cập nhật:{' '}
                   <time dateTime={resource.data.generatedAt}>
@@ -111,36 +138,50 @@ export function StatisticsPage() {
             {resource.data.courses.length === 0 ? (
               <Empty title="Chưa có thống kê phù hợp." />
             ) : (
-              resource.data.courses.map((row, index) => {
-                const courseName =
-                  courses.data?.find((c) => c.courseId === row.courseId)?.name ||
-                  `Khóa học ${row.courseId}`;
-                return (
-                  <StaggerItem key={`${row.courseId}-${row.levelId}`} index={index + 1}>
-                    <section className="panel stack">
-                      <h2>{courseName}</h2>
-                      <div className="stats-metrics">
-                        <p>Trình độ: {row.levelId || 'Tất cả'}</p>
-                        <p>Người học hiện tại: {row.currentLearnerCount}</p>
-                        <p>Tiến độ trung bình: {percent(row.averageProgressPercent)}</p>
-                        <p>Lượt hoàn thành bài học lần đầu: {row.completedLessonCount}</p>
-                        <p>
-                          Lượt làm Exercise: {row.attemptCounts.EXERCISE} · Quiz:{' '}
-                          {row.attemptCounts.QUIZ} · Test: {row.attemptCounts.TEST}
-                        </p>
-                        <p>Điểm Quiz/Test trung bình: {percent(row.averageQuizTestScorePercent)}</p>
-                      </div>
-                      {row.averageProgressPercent !== null && (
-                        <MotionProgress
-                          value={row.averageProgressPercent}
-                          max={100}
-                          ariaLabel={`Tiến độ trung bình ${courseName}`}
-                        />
-                      )}
-                    </section>
-                  </StaggerItem>
-                );
-              })
+              <div className="ad-statlist">
+                {resource.data.courses.map((row, index) => {
+                  const courseName =
+                    courses.data?.find((c) => c.courseId === row.courseId)?.name ||
+                    'Chưa có tên khóa học';
+                  return (
+                    <StaggerItem key={`${row.courseId}-${row.levelId}`} index={index + 1}>
+                      <section className="panel ad-statrow">
+                        <h2>{courseName}</h2>
+                        <div className="stats-metrics">
+                          <p>
+                            Trình độ:{' '}
+                            {row.levelId
+                              ? (row.levelId === filter.levelId && filter.levelName) ||
+                                'Chưa có tên trình độ'
+                              : 'Tất cả'}
+                          </p>
+                          <p>
+                            Người học hiện tại: <b>{row.currentLearnerCount}</b>
+                          </p>
+                          <p>Tiến độ trung bình: {percent(row.averageProgressPercent)}</p>
+                          <p>
+                            Lượt hoàn thành bài học lần đầu: <b>{row.completedLessonCount}</b>
+                          </p>
+                          <p>
+                            Lượt làm Exercise: {row.attemptCounts.EXERCISE} · Quiz:{' '}
+                            {row.attemptCounts.QUIZ} · Test: {row.attemptCounts.TEST}
+                          </p>
+                          <p>
+                            Điểm Quiz/Test trung bình: {percent(row.averageQuizTestScorePercent)}
+                          </p>
+                        </div>
+                        {row.averageProgressPercent !== null && (
+                          <MotionProgress
+                            value={row.averageProgressPercent}
+                            max={100}
+                            ariaLabel={`Tiến độ trung bình ${courseName}`}
+                          />
+                        )}
+                      </section>
+                    </StaggerItem>
+                  );
+                })}
+              </div>
             )}
           </>
         )

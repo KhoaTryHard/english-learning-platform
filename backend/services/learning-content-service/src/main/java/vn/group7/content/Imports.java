@@ -202,35 +202,50 @@ public class Imports {
         if (doc.getElementsByTagNameNS(NS, tag).getLength() > 0)
           throw fileError(422, "IMPORT_VALIDATION_FAILED", "Word chỉ hỗ trợ paragraph text");
       var ps = doc.getElementsByTagNameNS(NS, "p");
-      String title = null;
-      int titleAt = 0;
-      var body = new ArrayList<String>();
+      var items = new ArrayList<Item>();
+      Map<String,Object> f = null;
+      boolean legacy = false;
+      String section = "content";
+      var body = new StringBuilder();
       for (int i = 0; i < ps.getLength(); i++) {
         var p = (Element) ps.item(i);
-        StringBuilder text = new StringBuilder();
+        var text = new StringBuilder();
         appendText(p, text);
         String t = text.toString();
-        if (title == null) {
-          if (t.isBlank()) continue;
-          title = t;
-          titleAt = i + 1;
-          var styles = p.getElementsByTagNameNS(NS, "pStyle");
-          if (styles.getLength() == 0
-              || !"Title".equals(((Element) styles.item(0)).getAttributeNS(NS, "val")))
-            errors.add(
-                issue(
-                    null,
-                    i + 1,
-                    "title",
-                    "TITLE_STYLE_REQUIRED",
-                    "Paragraph không rỗng đầu tiên cần style Title"));
-        } else body.add(t);
+        var styles = p.getElementsByTagNameNS(NS, "pStyle");
+        String style = styles.getLength()==0 ? "" : ((Element)styles.item(0)).getAttributeNS(NS,"val");
+        if (f == null && t.isBlank()) continue;
+        if (f == null || (!legacy && style.equals("Heading1"))) {
+          if (f != null) f.put(section, body.toString());
+          else {
+            legacy = style.equals("Title");
+            if (!legacy && !style.equals("Heading1"))
+              errors.add(issue(null,i+1,"title","TITLE_STYLE_REQUIRED","Tên bài cần kiểu Heading 1 hoặc Title"));
+          }
+          if (items.size()>=100) throw fileError(422,"IMPORT_VALIDATION_FAILED","Tối đa 100 bài mỗi file");
+          f = new LinkedHashMap<>();
+          f.put("title",t);
+          items.add(new Item(i+1,f));
+          section = "content";
+          body.setLength(0);
+        } else if (!legacy && style.equals("Heading2")) {
+          f.put(section,body.toString());
+          body.setLength(0);
+          section = switch(t.strip().toLowerCase(Locale.ROOT)) {
+            case "ngữ pháp","grammar" -> "GRAMMAR";
+            case "bài đọc","reading" -> "READING";
+            default -> "unknown";
+          };
+          if (section.equals("unknown") || f.containsKey(section))
+            errors.add(issue(null,items.get(items.size()-1).location,"content","INVALID",
+                "Mục sai hoặc lặp ở đoạn "+(i+1)+". Dùng Ngữ pháp hoặc Bài đọc."));
+        } else {
+          if (body.length()>0) body.append('\n');
+          body.append(t);
+        }
       }
-      if (title == null) errors.add(issue(null, 1, "title", "REQUIRED", "Thiếu Title"));
-      return List.of(
-          new Item(
-              titleAt == 0 ? 1 : titleAt,
-              Json.nullable("title", title, "content", String.join("\n", body))));
+      if (f!=null) f.put(section,body.toString());
+      return items;
     } catch (ApiError e) {
       throw e;
     } catch (Exception e) {
@@ -251,6 +266,11 @@ public class Imports {
   }
 
   public Map<String, Object> run(String type, MultipartFile file, UUID parent, Integer order) {
+    return run(type,file,parent,order,false,"");
+  }
+
+  public Map<String,Object> run(String type, MultipartFile file, UUID parent, Integer order,
+      boolean preview, String audioIds) {
     String ext = type.equals("vocabulary") ? ".xlsx" : ".docx",
         mime =
             type.equals("vocabulary")
@@ -277,6 +297,10 @@ public class Imports {
     var items = type.equals("vocabulary") ? excel(bytes, errors) : word(files, errors);
     Set<String> keys = new HashSet<>();
     boolean dbDuplicate = false;
+    String[] audio = audioIds.isEmpty() ? new String[items.size()] : audioIds.split(",",-1);
+    if (audio.length != items.size() || (order!=null && (long)order+items.size()-1>Integer.MAX_VALUE))
+      throw ApiError.bad("orderNo","Kiểm tra thứ tự và số bài");
+    var rows = new ArrayList<Map<String,Object>>();
     for (var item : items) {
       var f = item.fields;
       for (var field :
@@ -323,28 +347,42 @@ public class Imports {
               issue(item.location, null, "word", "IMPORT_DUPLICATE", "Từ đã có trong Lesson"));
         }
       }
-      if (type.equals("lessons")
-          && f.get("title") != null
-          && db.count(
-                  "SELECT count(*) FROM lesson WHERE module_id=? AND (title_normalized=? OR"
-                      + " order_no=?)",
-                  parent,
-                  Input.norm(f.get("title").toString()),
-                  order)
-              > 0) {
-        dbDuplicate = true;
-        errors.add(
-            issue(
-                null,
-                item.location,
-                "title",
-                "IMPORT_DUPLICATE",
-                "Trùng title/thứ tự trong Module"));
+      if (type.equals("lessons")) {
+        int index = rows.size();
+        int position = order + index;
+        String title = Objects.toString(f.get("title"),"");
+        String key = Input.norm(title);
+        if (!keys.add(key))
+          errors.add(issue(null,item.location,"title","IMPORT_DUPLICATE","Trùng tên trong file"));
+        if (db.count("SELECT count(*) FROM lesson WHERE module_id=? AND (title_normalized=? OR order_no=?)",
+              parent,key,position)>0) {
+          dbDuplicate = true;
+          errors.add(issue(null,item.location,"title","IMPORT_DUPLICATE","Trùng tên hoặc thứ tự "+position+" trong Module"));
+        }
+        for (String section : List.of("GRAMMAR","READING")) {
+          if (!f.containsKey(section)) continue;
+          String value = f.get(section).toString();
+          if (value.isBlank() || value.length()>20000)
+            errors.add(issue(null,item.location,section,"INVALID","Cần từ 1 đến 20.000 ký tự"));
+        }
+        if (audio[index]!=null && !audio[index].isEmpty()) {
+          UUID audioId = Input.id(audio[index]);
+          if (db.count("SELECT count(*) FROM audio_file WHERE audio_id=?",audioId)==0)
+            throw ApiError.bad("audioIds","Không tìm thấy tệp nghe");
+          f.put("audio",AudioController.PREFIX+audioId);
+        }
+        rows.add(Map.of("orderNo",position,"title",title,"grammar",f.containsKey("GRAMMAR"),
+            "reading",f.containsKey("READING"),"content",Objects.toString(f.get("content"),"")));
       }
     }
     if (items.isEmpty())
       errors.add(issue(null, null, "file", "EMPTY_IMPORT", "File không có nội dung"));
     if (!errors.isEmpty()) {
+      if (type.equals("lessons"))
+        for (var error : errors)
+          for (var lesson : items)
+            if (Objects.equals(error.get("paragraph"),lesson.location))
+              error.put("message",lesson.fields.get("title")+" — "+error.get("message"));
       long invalid =
           errors.stream()
               .map(x -> x.get(type.equals("vocabulary") ? "row" : "paragraph"))
@@ -364,6 +402,7 @@ public class Imports {
               "import",
               outcome("REJECTED", items.size(), items.size() - inv, inv, 0, List.of(), errors)));
     }
+    if (preview) return Map.of("lessons",rows);
     try {
       return db.tx(
           () -> {
@@ -384,7 +423,7 @@ public class Imports {
                     f.get("phonetic"),
                     Input.norm(f.get("word").toString()),
                     Input.norm(f.get("meaning").toString()));
-              else
+              else {
                 db.run(
                     "INSERT INTO"
                         + " lesson(lesson_id,module_id,title,title_normalized,content,order_no)"
@@ -394,7 +433,16 @@ public class Imports {
                     f.get("title"),
                     Input.norm(f.get("title").toString()),
                     f.get("content"),
-                    order);
+                    order + ids.size());
+                for (String section : List.of("GRAMMAR","READING")) {
+                  if (f.containsKey(section))
+                    db.run("INSERT INTO learning_content(lesson_id,type,title,text) VALUES(?,?,?,?)",
+                        id,section,section.equals("GRAMMAR") ? "Ngữ pháp" : "Bài đọc",f.get(section));
+                }
+                if (f.containsKey("audio"))
+                  db.run("INSERT INTO learning_content(lesson_id,type,title,resource_url) VALUES(?,'LISTENING','Bài nghe',?)",
+                      id,f.get("audio"));
+              }
               ids.add(id);
             }
             return outcome("SUCCESS", items.size(), items.size(), 0, ids.size(), ids, List.of());

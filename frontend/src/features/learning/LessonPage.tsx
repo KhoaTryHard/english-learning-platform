@@ -190,7 +190,10 @@ export function LessonPage() {
                         <>
                           {content.text && <p className="text-content">{content.text}</p>}
                           {type === 'LISTENING' &&
-                            (content.resourceUrl && /^https?:\/\//.test(content.resourceUrl) ? (
+                            (content.resourceUrl &&
+                            /^(https?:\/\/|\/api\/v1\/media\/audio\/[0-9a-f-]{36}$)/i.test(
+                              content.resourceUrl,
+                            ) ? (
                               audioError[content.contentId] ? (
                                 <p className="notice" role="status">
                                   Chưa phát được tài nguyên nghe. Hãy thử lại sau.

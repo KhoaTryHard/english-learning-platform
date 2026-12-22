@@ -90,12 +90,24 @@ export function HistoryPage() {
   const { courses } = useLearning();
   const [courseId, setCourseId] = useState('');
   const [search, setSearch] = useState('');
+  const levels = useResource(
+    useCallback(
+      async (signal: AbortSignal) => {
+        const ids = [...new Set(history.data?.map((row) => row.courseId))].filter((id) =>
+          courses?.some((c) => c.courseId === id),
+        );
+        const groups = await Promise.all(ids.map((id) => api.levels(id, signal).catch(() => [])));
+        return new Map(groups.flat().map((level) => [level.levelId, level.name]));
+      },
+      [history.data, courses],
+    ),
+  );
   if (history.loading) return <Loading />;
   if (history.error) return <ErrorState error={history.error} retry={history.retry} />;
   const items = history.data!.filter(
     (item) =>
       (!courseId || item.courseId === courseId) &&
-      `${item.assessmentType} ${item.assessmentId} ${courses?.find((c) => c.courseId === item.courseId)?.name || item.courseId}`
+      `${item.assessmentType} ${courses?.find((c) => c.courseId === item.courseId)?.name || 'Khóa học không còn hiển thị'}`
         .toLowerCase()
         .includes(search.toLowerCase()),
   );
@@ -122,7 +134,7 @@ export function HistoryPage() {
             <option value="">Tất cả khóa học</option>
             {[...new Set(history.data!.map((h) => h.courseId))].map((id) => (
               <option value={id} key={id}>
-                {courses?.find((c) => c.courseId === id)?.name || id}
+                {courses?.find((c) => c.courseId === id)?.name || 'Khóa học không còn hiển thị'}
               </option>
             ))}
           </select>
@@ -175,10 +187,15 @@ export function HistoryPage() {
               {items.map((item) => (
                 <tr key={item.historyId}>
                   <td>
-                    {courses?.find((c) => c.courseId === item.courseId)?.name || item.courseId}
+                    {courses?.find((c) => c.courseId === item.courseId)?.name ||
+                      'Khóa học không còn hiển thị'}
                   </td>
                   <td>{item.assessmentType}</td>
-                  <td>{item.levelIdAtStart}</td>
+                  <td>
+                    {levels.loading
+                      ? 'Đang tải…'
+                      : (levels.data?.get(item.levelIdAtStart) ?? 'Chưa có thông tin')}
+                  </td>
                   <td>{new Date(item.completedAt).toLocaleString('vi-VN')}</td>
                   <td>
                     <Link to={`/results/${item.resultId}`}>

@@ -129,6 +129,9 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
 
   await page.goto('/admin/import');
   await page
+    .getByRole('combobox', { name: 'Khóa học', exact: true })
+    .selectOption(fixture.lesson.courseId);
+  await page
     .getByRole('combobox', { name: 'Bài học đích', exact: true })
     .selectOption(fixture.lesson.lessonId);
   const downloading = page.waitForEvent('download');
@@ -160,13 +163,15 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   ).toEqual(words.map((word) => word.vocabularyId).sort());
   await page.getByRole('button', { name: 'Lesson Word', exact: true }).click();
   await page
+    .getByRole('combobox', { name: 'Khóa học', exact: true })
+    .selectOption(fixture.module.courseId);
+  await page
     .getByRole('combobox', { name: 'Module đích', exact: true })
     .selectOption(fixture.module.moduleId);
-  await page.getByLabel('Thứ tự bài học', { exact: true }).fill('2');
   await page
     .getByLabel('File .docx', { exact: true })
     .setInputFiles(fixturePath('lesson-missing-title.docx'));
-  await page.getByRole('button', { name: 'Import file', exact: true }).click();
+  await page.getByRole('button', { name: 'Xem trước', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'File đã bị từ chối', exact: true }),
   ).toBeVisible();
@@ -176,7 +181,8 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   await page
     .getByLabel('File .docx', { exact: true })
     .setInputFiles(fixturePath('lesson-leading-empty.docx'));
-  await page.getByRole('button', { name: 'Import file', exact: true }).click();
+  await page.getByRole('button', { name: 'Xem trước', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận import', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Import thành công', exact: true })).toBeVisible();
   expect(
     await all<Schema<'Lesson'>>(admin, `/admin/lessons?moduleId=${fixture.module.moduleId}`),
@@ -220,10 +226,10 @@ test('LIVE Statistics: actual metrics, Course/Level filter, global total and emp
   await page.goto('/admin/statistics');
   await expect(page.getByRole('heading', { name: 'Thống kê', exact: true })).toBeVisible();
   const course = page.getByRole('combobox', { name: 'Khóa học', exact: true });
-  const level = page.getByRole('textbox', { name: 'Mã trình độ (tùy chọn)', exact: true });
+  const level = page.getByRole('combobox', { name: 'Trình độ', exact: true });
   expect(await level.isDisabled()).toBe(true);
   await course.selectOption(courseId);
-  await level.fill(levelId);
+  await level.selectOption(levelId);
   const filteredResponse = page.waitForResponse((r) => {
     const url = new URL(r.url());
     return (
@@ -264,7 +270,7 @@ test('LIVE Statistics: actual metrics, Course/Level filter, global total and emp
   await screenReceipt(page, info, 'statistics-live-filtered');
   await course.selectOption(otherCourseId);
   await expect(level).toHaveValue('');
-  await level.fill(otherLevelId);
+  await level.selectOption(otherLevelId);
   await course.selectOption(empty.courseId);
   await expect(level).toHaveValue('');
   const emptyResponse = page.waitForResponse((r) => {

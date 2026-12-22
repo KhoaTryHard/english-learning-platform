@@ -178,6 +178,8 @@ public class Gateway {
       out.setStatus(response.statusCode());
       for (String h : List.of("Content-Type", "Content-Disposition", "Set-Cookie"))
         for (String v : response.headers().allValues(h)) out.addHeader(h, v);
+      if (response.body().length > 0 && !r.getMethod().equals("HEAD"))
+        out.setContentLength(response.body().length);
       out.getOutputStream().write(response.body());
     } catch (ApiError e) {
       out.setStatus(e.status);

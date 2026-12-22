@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { demoStore, server } from '../../../tests/setup';
@@ -114,8 +114,11 @@ it('keeps invalid readiness draft on 409 and locks navigation during the write',
   expect(screen.getByRole('button', { name: 'Đóng chỉnh sửa' })).toBeDisabled();
   expect(await screen.findByText('Cần câu hỏi hợp lệ')).toBeInTheDocument();
   expect(patch).toEqual({ title: detail.title, timeLimitSeconds: null, ready: true });
-  expect(screen.getByText('Bản nháp')).toBeInTheDocument();
+  expect(screen.getByRole('dialog')).toBeVisible();
+  expect(screen.getByRole('table')).toBeInTheDocument();
   expect(screen.getByLabelText('Tên bài')).toHaveValue(detail.title);
+  await user.click(screen.getByRole('button', { name: 'Đóng chỉnh sửa' }));
+  expect(await screen.findByText('Bản nháp')).toBeInTheDocument();
 });
 
 it('requires an explicit single-choice answer, keeps option IDs and limits options to six', async () => {
@@ -151,4 +154,15 @@ it('requires an explicit single-choice answer, keeps option IDs and limits optio
   expect(payload?.options).toHaveLength(6);
   expect(payload?.correctOptionId).toBe(payload?.options[1].optionId);
   expect(new Set(payload?.options.map((o) => o.optionId)).size).toBe(6);
+});
+
+it('keeps the assessment open when cancelling a nested question dialog', async () => {
+  const user = userEvent.setup();
+  render(<AdminAssessmentsPage />);
+  await user.click(await screen.findByRole('button', { name: 'Xem / sửa Bài tập tuần 8' }));
+  await user.click(await screen.findByRole('button', { name: 'Thêm câu hỏi' }));
+  const dialog = screen.getByRole('dialog', { name: 'Thêm câu hỏi' });
+  fireEvent(dialog, new Event('cancel', { cancelable: true }));
+  expect(dialog).not.toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: 'Xem / sửa bài' })).toBeVisible();
 });

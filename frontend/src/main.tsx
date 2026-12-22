@@ -10,6 +10,7 @@ import '@fontsource/be-vietnam-pro/latin-600.css';
 import '@fontsource/be-vietnam-pro/latin-700.css';
 import { App } from './app/App';
 import './shared/styles/app.css';
+import './features/admin/admin.css';
 
 async function bootstrap() {
   // Compile-time DEV guard keeps demo handlers/fixtures out of the production JS graph.

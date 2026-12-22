@@ -92,7 +92,7 @@ it('keeps a Content outage visible and retries only when the learner requests it
   const user = userEvent.setup();
   renderLesson();
   await screen.findByRole('heading', { name: 'Dịch vụ đang tạm gián đoạn.' });
-  expect(screen.getByText('Mã tra cứu: lesson-outage-test')).toBeVisible();
+  expect(screen.queryByText(/lesson-outage-test/)).not.toBeInTheDocument();
   expect(calls).toBe(1);
   await user.click(screen.getByRole('button', { name: 'Thử lại' }));
   await screen.findByRole('heading', { name: lessons[0].title, level: 1 });
@@ -191,4 +191,18 @@ it('blocks lessons from unselected courses and omits Chưa nhớ / Đã nhớ co
   await screen.findByRole('heading', { name: lessons[0].title, level: 1 });
   expect(screen.getByRole('button', { name: 'Lưu từ' })).toBeEnabled();
   expect(screen.queryByRole('button', { name: /Chưa nhớ|Đã nhớ/ })).not.toBeInTheDocument();
+});
+
+it('renders an audio element for an available uploaded Listening item', async () => {
+  const uploadedUrl = '/api/v1/media/audio/11111111-1111-4111-8111-111111111111';
+  const data = payload();
+  data.contents = data.contents.filter((item) => item.type === 'LISTENING');
+  data.contents[0].resourceUrl = uploadedUrl;
+  data.contents[0].availability = 'AVAILABLE';
+  serveLesson(data);
+  const { container } = renderLesson();
+  await screen.findByRole('heading', { name: 'Ordering dinner' });
+  const audio = container.querySelector('audio');
+  expect(audio).not.toBeNull();
+  expect(audio).toHaveAttribute('src', uploadedUrl);
 });

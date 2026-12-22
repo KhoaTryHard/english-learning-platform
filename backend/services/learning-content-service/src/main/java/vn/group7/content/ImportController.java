@@ -25,9 +25,11 @@ public class ImportController {
   ResponseEntity<?> lessons(
       @RequestParam MultipartFile file,
       @RequestParam String moduleId,
-      @RequestParam Integer orderNo) {
-    return ResponseEntity.status(201)
-        .body(imports.run("lessons", file, Input.id(moduleId), orderNo));
+      @RequestParam Integer orderNo,
+      @RequestParam(defaultValue = "false") boolean preview,
+      @RequestParam(defaultValue = "") String audioIds) {
+    return ResponseEntity.status(preview ? 200 : 201)
+        .body(imports.run("lessons", file, Input.id(moduleId), orderNo, preview, audioIds));
   }
 
   @GetMapping("/api/v1/admin/import-templates/{type}")

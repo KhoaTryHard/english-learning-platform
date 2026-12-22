@@ -25,7 +25,6 @@ export function ErrorState({ error, retry }: { error: unknown; retry?: () => voi
     <div className="state error-state" role="alert">
       <h2>{title}</h2>
       <p>{e.message}</p>
-      {error instanceof ApiFailure && error.traceId && <small>Mã tra cứu: {error.traceId}</small>}
       {retry && (
         <button className="button secondary" onClick={retry}>
           Thử lại
@@ -49,7 +48,6 @@ export function FormError({ error }: { error: unknown }) {
   return (
     <div className="form-error" role="alert">
       <p>{error instanceof Error ? error.message : 'Vui lòng thử lại.'}</p>
-      {error instanceof ApiFailure && error.traceId && <small>Mã tra cứu: {error.traceId}</small>}
       {error instanceof ApiFailure && error.fields.length > 0 && (
         <ul>
           {error.fields.map((f, i) => (

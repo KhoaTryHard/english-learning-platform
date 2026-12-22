@@ -1,3 +1,5 @@
+import { AdminDialog } from './AdminDialog';
+import { Pencil, Timer, ClipboardList, BookOpen, Plus, RefreshCw, Check } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { allPages, mutate, request, type Schema } from '../../shared/api/client';
@@ -10,9 +12,11 @@ type Detail = Schema<'AssessmentDetail'>;
 type Question = Schema<'AdminQuestion'>;
 const path = (id: string) => `/admin/assessments/${encodeURIComponent(id)}`;
 
+const assessmentNames: Record<string, string> = { EXERCISE: 'Bài tập', QUIZ: 'Quiz', TEST: 'Test' };
 export function AdminAssessmentsPage() {
   const [courseId, setCourseId] = useState('');
   const [type, setType] = useState('');
+  const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('');
   const [selected, setSelected] = useState<string>();
   const [creating, setCreating] = useState(false);
@@ -26,12 +30,77 @@ export function AdminAssessmentsPage() {
   const courses = useResource(
     useCallback((signal: AbortSignal) => allPages<Schema<'Course'>>('/admin/courses', signal), []),
   );
+  const results = list.data?.filter((a) =>
+    a.title.toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi')),
+  );
+  const [page, setPage] = useState(1);
+  const tableRef = useRef<HTMLDivElement>(null);
+  const pageSize = 10;
+  const total = results?.length ?? 0;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const current = Math.min(page, pages);
+  const start = (current - 1) * pageSize;
+  function changePage(next: number) {
+    setPage(next);
+    tableRef.current?.focus({ preventScroll: true });
+    tableRef.current?.scrollIntoView({ block: 'start' });
+  }
   return (
     <>
-      <PageHeading title="Bài luyện tập và kiểm tra">
-        Quản lý Exercise, Quiz, Test và câu hỏi. Lượt làm cũ giữ nguyên nội dung tại thời điểm bắt
-        đầu.
-      </PageHeading>
+      {(creating || selected) && (
+        <AdminDialog
+          title={creating ? 'Tạo bài mới' : 'Xem / sửa bài'}
+          wide
+          busy={busy}
+          onClose={() => {
+            setCreating(false);
+            setSelected(undefined);
+          }}
+        >
+          <AssessmentEditor
+            key={selected || 'new'}
+            id={selected}
+            onPending={setBusy}
+            onClose={() => {
+              setCreating(false);
+              setSelected(undefined);
+            }}
+            onSaved={(id) => {
+              setCreating(false);
+              setSelected(id);
+              list.retry();
+            }}
+          />
+        </AdminDialog>
+      )}
+      <div className="ad-resource-heading">
+        <PageHeading title="Bài luyện tập và kiểm tra">
+          Quản lý Exercise, Quiz, Test và câu hỏi. Lượt làm cũ giữ nguyên nội dung tại thời điểm bắt
+          đầu.
+        </PageHeading>
+        <div className="ad-tabs">
+          {['', 'EXERCISE', 'QUIZ', 'TEST'].map((t, i) => (
+            <button
+              key={t}
+              disabled={busy}
+              aria-pressed={(new URLSearchParams(filter).get('type') || '') === t}
+              onClick={() => {
+                const params = new URLSearchParams();
+                if (courseId) params.set('courseId', courseId);
+                if (t) params.set('type', t);
+                else params.delete('type');
+                setType(t);
+                setPage(1);
+                setFilter(params.size ? '?' + params : '');
+                setSelected(undefined);
+                setCreating(false);
+              }}
+            >
+              {['Tất cả', 'Bài tập', 'Quiz', 'Test'][i]}
+            </button>
+          ))}
+        </div>
+      </div>
       <form
         className="admin-toolbar assessment-toolbar"
         onSubmit={(e) => {
@@ -40,11 +109,25 @@ export function AdminAssessmentsPage() {
           const q = new URLSearchParams();
           if (courseId) q.set('courseId', courseId);
           if (type) q.set('type', type);
+          setPage(1);
           setFilter(q.size ? `?${q}` : '');
           setSelected(undefined);
           setCreating(false);
         }}
       >
+        <label className="ad-search">
+          Tìm kiếm
+          <input
+            value={search}
+            type="search"
+            disabled={busy}
+            placeholder="Tìm tên đề"
+            onChange={(e) => {
+              setPage(1);
+              setSearch(e.target.value);
+            }}
+          />
+        </label>
         <label>
           Khóa học
           <select
@@ -60,19 +143,12 @@ export function AdminAssessmentsPage() {
             ))}
           </select>
         </label>
-        <label>
-          Loại bài
-          <select disabled={busy} value={type} onChange={(e) => setType(e.target.value)}>
-            <option value="">Tất cả</option>
-            {['EXERCISE', 'QUIZ', 'TEST'].map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </label>
+
         <button className="button secondary" disabled={busy}>
           Áp dụng
         </button>
         <button className="button secondary" type="button" disabled={busy} onClick={list.retry}>
+          <RefreshCw />
           Làm mới
         </button>
         <button
@@ -84,91 +160,157 @@ export function AdminAssessmentsPage() {
             setSelected(undefined);
           }}
         >
+          <Plus />
           Tạo bài mới
         </button>
       </form>
-      {courses.error ? <ErrorState error={courses.error} retry={courses.retry} /> : null}
-      {(creating || selected) && (
-        <AssessmentEditor
-          key={selected || 'new'}
-          id={selected}
-          onPending={setBusy}
-          onClose={() => {
-            setCreating(false);
-            setSelected(undefined);
-          }}
-          onSaved={(id) => {
-            setCreating(false);
-            setSelected(id);
-            list.retry();
-          }}
-        />
-      )}
-      {list.loading ? (
-        <Loading />
-      ) : list.error ? (
-        <ErrorState error={list.error} retry={list.retry} />
-      ) : !list.data?.length ? (
-        <Empty title="Chưa có bài phù hợp." />
-      ) : (
-        <div
-          className="panel admin-table-wrap"
-          role="region"
-          aria-labelledby="admin-assessment-list"
-          tabIndex={0}
-        >
-          <table className="admin-table">
-            <caption id="admin-assessment-list">Exercise / Quiz / Test</caption>
-            <thead>
-              <tr>
-                <th scope="col">Tên bài</th>
-                <th scope="col">Loại</th>
-                <th scope="col">Trạng thái</th>
-                <th scope="col">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.data.map((a) => (
-                <tr key={a.assessmentId}>
-                  <th scope="row">
-                    {a.title}
-                    <small className="admin-id">{a.assessmentId}</small>
-                  </th>
-                  <td>
-                    {a.type} · {a.questionCount} câu
-                  </td>
-                  <td>{a.ready ? 'Sẵn sàng' : 'Bản nháp'}</td>
-                  <td>
-                    <button
-                      className="text-button"
-                      disabled={busy}
-                      onClick={() => {
-                        setCreating(false);
-                        setSelected(a.assessmentId);
-                      }}
-                    >
-                      Xem / sửa {a.title}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {(search || courseId || filter) && (
+        <div className="ad-clear">
+          <button
+            className="text-button"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setSearch('');
+              setCourseId('');
+              setType('');
+              setFilter('');
+              setPage(1);
+            }}
+          >
+            Xóa bộ lọc
+          </button>
         </div>
       )}
+      {courses.error ? <ErrorState error={courses.error} retry={courses.retry} /> : null}
+      <div className="ad-stack">
+        {list.loading ? (
+          <Loading />
+        ) : list.error ? (
+          <ErrorState error={list.error} retry={list.retry} />
+        ) : !results?.length ? (
+          <Empty title="Chưa có bài phù hợp." />
+        ) : (
+          <div
+            ref={tableRef}
+            className="panel admin-table-wrap"
+            role="region"
+            aria-labelledby="admin-assessment-list"
+            tabIndex={0}
+          >
+            <table className="admin-table">
+              <caption id="admin-assessment-list">Danh sách · {total} bài</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tên bài</th>
+                  <th scope="col">Loại</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.slice(start, start + pageSize).map((a) => (
+                  <tr
+                    key={a.assessmentId}
+                    className={selected === a.assessmentId ? 'ad-selected' : undefined}
+                  >
+                    <th scope="row">
+                      <div className="ad-flex">
+                        <span
+                          className={
+                            'ad-icon tone' + (a.type === 'QUIZ' ? 0 : a.type === 'TEST' ? 2 : 1)
+                          }
+                        >
+                          {a.type === 'QUIZ' ? (
+                            <Timer />
+                          ) : a.type === 'TEST' ? (
+                            <ClipboardList />
+                          ) : (
+                            <BookOpen />
+                          )}
+                        </span>
+                        <div>
+                          {a.title}
+                          <small>
+                            {a.timeLimitSeconds
+                              ? a.timeLimitSeconds + ' giây'
+                              : 'Không giới hạn thời gian'}
+                          </small>
+                        </div>
+                      </div>
+                    </th>
+                    <td>
+                      {assessmentNames[a.type]} · {a.questionCount} câu
+                    </td>
+                    <td>
+                      <span className={'admin-status ' + (a.ready ? 'published' : '')}>
+                        {a.ready ? 'Sẵn sàng' : 'Bản nháp'}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        className="text-button"
+                        aria-label={'Xem / sửa ' + a.title}
+                        disabled={busy}
+                        onClick={() => {
+                          setCreating(false);
+                          setSelected(a.assessmentId);
+                        }}
+                      >
+                        <Pencil /> Xem / sửa
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {pages > 1 && (
+              <nav className="ad-user-pages" aria-label="Phân trang bài luyện tập và kiểm tra">
+                <span aria-live="polite">
+                  {start + 1}–{Math.min(start + pageSize, total)} trong {total} bài
+                </span>
+                <button
+                  type="button"
+                  className="button secondary"
+                  disabled={current === 1}
+                  onClick={() => changePage(current - 1)}
+                >
+                  Trước
+                </button>
+                <strong>
+                  Trang {current} / {pages}
+                </strong>
+                <button
+                  type="button"
+                  className="button secondary"
+                  disabled={current === pages}
+                  onClick={() => changePage(current + 1)}
+                >
+                  Sau
+                </button>
+              </nav>
+            )}
+          </div>
+        )}
+      </div>
     </>
   );
 }
 
-function AssessmentEditor({
+function focusEditor(node: HTMLElement | null) {
+  node?.focus();
+}
+export function AssessmentEditor({
   id,
+  preset,
   onPending,
   onClose,
   onSaved,
 }: {
   id?: string;
+  preset?: { type?: Assessment['type']; courseId?: string; lessonId?: string };
   onPending: (v: boolean) => void;
-  onClose: () => void;
+  onClose?: () => void;
   onSaved: (id: string) => void;
 }) {
   const resource = useResource(
@@ -178,11 +320,22 @@ function AssessmentEditor({
     ),
   );
   if (resource.loading) return <Loading />;
-  if (resource.error) return <ErrorState error={resource.error} retry={resource.retry} />;
+  if (resource.error)
+    return (
+      <>
+        {onClose && (
+          <button type="button" className="text-button" onClick={onClose}>
+            Đóng chỉnh sửa
+          </button>
+        )}
+        <ErrorState error={resource.error} retry={resource.retry} />
+      </>
+    );
   return (
     <AssessmentForm
       key={`${id}-${resource.data?.questions.length}`}
       initial={resource.data || undefined}
+      preset={preset}
       onPending={onPending}
       onClose={onClose}
       onSaved={onSaved}
@@ -193,21 +346,23 @@ function AssessmentEditor({
 
 function AssessmentForm({
   initial,
+  preset,
   onPending,
   onClose,
   onSaved,
   reload,
 }: {
   initial?: Detail;
+  preset?: { type?: Assessment['type']; courseId?: string; lessonId?: string };
   onPending: (v: boolean) => void;
-  onClose: () => void;
+  onClose?: () => void;
   onSaved: (id: string) => void;
   reload: () => void;
 }) {
   const [title, setTitle] = useState(initial?.title || '');
-  const [type, setType] = useState<Assessment['type']>(initial?.type || 'EXERCISE');
-  const [courseId, setCourseId] = useState(initial?.courseId || '');
-  const [lessonId, setLessonId] = useState(initial?.lessonId || '');
+  const [type, setType] = useState<Assessment['type']>(initial?.type || preset?.type || 'EXERCISE');
+  const [courseId, setCourseId] = useState(initial?.courseId || preset?.courseId || '');
+  const [lessonId, setLessonId] = useState(initial?.lessonId || preset?.lessonId || '');
   const [seconds, setSeconds] = useState(String(initial?.timeLimitSeconds || ''));
   const [ready, setReady] = useState(initial?.ready || false);
   const [busy, setBusy] = useState(false);
@@ -219,7 +374,9 @@ function AssessmentForm({
     useCallback(
       (signal: AbortSignal) =>
         initial
-          ? Promise.resolve([] as Schema<'Course'>[])
+          ? request<Schema<'Course'>>('/admin/courses/' + encodeURIComponent(initial.courseId), {
+              signal,
+            }).then((item) => [item])
           : allPages<Schema<'Course'>>('/admin/courses', signal),
       [initial],
     ),
@@ -228,7 +385,11 @@ function AssessmentForm({
     useCallback(
       (signal: AbortSignal) =>
         initial
-          ? Promise.resolve([] as Schema<'Lesson'>[])
+          ? !initial.lessonId
+            ? Promise.resolve([])
+            : request<Schema<'Lesson'>>('/admin/lessons/' + encodeURIComponent(initial.lessonId), {
+                signal,
+              }).then((item) => [item])
           : allPages<Schema<'Lesson'>>('/admin/lessons', signal),
       [initial],
     ),
@@ -253,7 +414,7 @@ function AssessmentForm({
       )
         throw new Error('Nhập tên bài và thời gian nguyên dương cho Quiz/Test.');
       if (!initial && (!courseId || (type === 'EXERCISE' && !lessonId)))
-        throw new Error('Chọn khóa học và bài học cho Exercise.');
+        throw new Error('Chọn khóa học và bài học liên kết.');
       const body: Schema<'AssessmentPatch'> | Schema<'AssessmentCreate'> = initial
         ? { ...configuration, ready }
         : { ...configuration, type, courseId, lessonId: lessonId || null };
@@ -280,10 +441,14 @@ function AssessmentForm({
     <InlineReveal revealKey={initial?.assessmentId || 'new'}>
       <section className="panel admin-editor stack">
         <div className="between">
-          <h2>{initial ? 'Cấu hình bài và câu hỏi' : 'Tạo bài nháp'}</h2>
-          <button type="button" className="text-button" disabled={busy} onClick={onClose}>
-            Đóng chỉnh sửa
-          </button>
+          <h2 tabIndex={-1} ref={focusEditor}>
+            {initial ? 'Cấu hình bài và câu hỏi' : 'Tạo bài nháp'}
+          </h2>
+          {onClose && (
+            <button type="button" className="text-button" disabled={busy} onClick={onClose}>
+              Đóng chỉnh sửa
+            </button>
+          )}
         </div>
         <form className="stack" onSubmit={(e) => void save(e)}>
           <fieldset disabled={busy} className="stack">
@@ -300,12 +465,14 @@ function AssessmentForm({
               <label>
                 Loại bài
                 <select
-                  disabled={!!initial}
+                  disabled={!!initial || !!preset?.type}
                   value={type}
                   onChange={(e) => setType(e.target.value as Assessment['type'])}
                 >
                   {['EXERCISE', 'QUIZ', 'TEST'].map((t) => (
-                    <option key={t}>{t}</option>
+                    <option key={t} value={t}>
+                      {assessmentNames[t]}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -315,6 +482,7 @@ function AssessmentForm({
                     Khóa học của bài
                     <select
                       required
+                      disabled={!!preset?.courseId}
                       value={courseId}
                       onChange={(e) => {
                         setCourseId(e.target.value);
@@ -333,6 +501,7 @@ function AssessmentForm({
                     Bài học liên kết
                     <select
                       required={type === 'EXERCISE'}
+                      disabled={!!preset?.lessonId}
                       value={lessonId}
                       onChange={(e) => setLessonId(e.target.value)}
                     >
@@ -365,8 +534,15 @@ function AssessmentForm({
               )}
             </div>
             {initial ? (
-              <p className="admin-id">
-                Khóa học: {initial.courseId} · Bài học: {initial.lessonId || 'Không gắn bài học'}
+              <p className="muted">
+                Khóa học:{' '}
+                {courses.data?.[0]?.name ??
+                  (courses.loading ? 'Đang tải…' : 'Chưa có tên khóa học')}{' '}
+                · Bài học:{' '}
+                {initial.lessonId
+                  ? (lessons.data?.[0]?.title ??
+                    (lessons.loading ? 'Đang tải…' : 'Chưa có tên bài học'))
+                  : 'Không gắn bài học'}
               </p>
             ) : (
               <>
@@ -374,7 +550,11 @@ function AssessmentForm({
                 {lessons.error ? <ErrorState error={lessons.error} retry={lessons.retry} /> : null}
               </>
             )}
-            {type === 'EXERCISE' && <p className="muted">Exercise không giới hạn thời gian.</p>}
+            {type === 'EXERCISE' && (
+              <p className="muted">
+                Bài tập cuối bài không giới hạn thời gian. Nộp bài để ghi nhận hoàn thành bài học.
+              </p>
+            )}
             {initial && (
               <label className="admin-checkbox">
                 <input
@@ -402,13 +582,43 @@ function AssessmentForm({
         {initial && (
           <>
             <h3>Câu hỏi ({initial.questionCount})</h3>
-            {initial.questions.map((q) => (
-              <div className="between" key={q.questionId}>
+            {initial.questions.map((q, index) => (
+              <div className="ad-question" key={q.questionId}>
                 <p>
-                  {q.content} · {q.points} điểm · {q.questionType}
+                  <strong>Câu {index + 1}. </strong>
+                  {q.content}{' '}
+                  <small className="ad-context">
+                    {q.points} điểm ·{' '}
+                    {q.questionType === 'TRUE_FALSE' ? 'Đúng / Sai' : 'Chọn một đáp án'}
+                  </small>
                 </p>
-                <button className="text-button" disabled={busy} onClick={() => setQuestion(q)}>
-                  Sửa câu hỏi {q.content}
+                <details open={q === initial.questions[0]}>
+                  <summary>Đáp án</summary>
+                  {q.questionType === 'SINGLE_CHOICE' ? (
+                    q.options.map((o) => (
+                      <div
+                        key={o.optionId}
+                        className={q.correctOptionId === o.optionId ? 'ad-correct' : ''}
+                      >
+                        {o.text}
+                        {q.correctOptionId === o.optionId && <Check aria-label="Đúng" />}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="ad-correct">
+                      {q.correctAnswer ? 'Đúng' : 'Sai'}
+                      <Check />
+                    </div>
+                  )}
+                </details>
+                <button
+                  className="text-button"
+                  aria-label={'Sửa câu hỏi ' + q.content}
+                  disabled={busy}
+                  onClick={() => setQuestion(q)}
+                >
+                  <Pencil />
+                  Sửa câu hỏi
                 </button>
               </div>
             ))}
@@ -416,18 +626,24 @@ function AssessmentForm({
               Thêm câu hỏi
             </button>
             {question && (
-              <QuestionForm
-                key={question === 'new' ? 'new' : question.questionId}
-                assessmentId={initial.assessmentId}
-                initial={question === 'new' ? undefined : question}
-                onPending={pending}
+              <AdminDialog
+                title={question === 'new' ? 'Thêm câu hỏi' : 'Sửa câu hỏi'}
+                busy={busy}
                 onClose={() => setQuestion(undefined)}
-                onSaved={() => {
-                  setQuestion(undefined);
-                  reload();
-                  onSaved(initial.assessmentId);
-                }}
-              />
+              >
+                <QuestionForm
+                  key={question === 'new' ? 'new' : question.questionId}
+                  assessmentId={initial.assessmentId}
+                  initial={question === 'new' ? undefined : question}
+                  onPending={pending}
+                  onClose={() => setQuestion(undefined)}
+                  onSaved={() => {
+                    setQuestion(undefined);
+                    reload();
+                    onSaved(initial.assessmentId);
+                  }}
+                />
+              </AdminDialog>
             )}
           </>
         )}
@@ -521,7 +737,7 @@ function QuestionForm({
   }
   return (
     <InlineReveal revealKey={initial?.questionId || 'new'}>
-      <form className="panel stack" onSubmit={(e) => void save(e)}>
+      <form tabIndex={-1} ref={focusEditor} className="panel stack" onSubmit={(e) => void save(e)}>
         <h3>{initial ? 'Sửa câu hỏi' : 'Câu hỏi mới'}</h3>
         <fieldset className="stack" disabled={busy}>
           <label>

@@ -1,10 +1,22 @@
+import { Fragment } from 'react';
+import {
+  LayoutDashboard,
+  Users,
+  ChartColumn,
+  GraduationCap,
+  FileUp,
+  ClipboardCheck,
+  ChevronRight,
+} from 'lucide-react';
+export { AdminHome } from './Overview';
+const icons = [Users, ChartColumn, GraduationCap, FileUp, ClipboardCheck];
 import { useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { LayoutGroup, motion } from 'motion/react';
 import { useAuth } from '../auth/AuthProvider';
 import { BrandMark, FormError } from '../../shared/ui/States';
-import { EASE_OUT_QUINT, MotionLink, PageTransition, SPRING_PILL } from '../../shared/ui/Motion';
+import { PageTransition, SPRING_PILL } from '../../shared/ui/Motion';
 
 const groups = [
   {
@@ -18,11 +30,7 @@ const groups = [
     name: 'Khóa học và học liệu',
     links: [
       ['/admin/courses', 'Khóa học'],
-      ['/admin/modules', 'Module'],
-      ['/admin/lessons', 'Bài học'],
-      ['/admin/vocabulary', 'Từ vựng'],
-      ['/admin/learning-contents', 'Học liệu'],
-      ['/admin/import', 'Import dữ liệu'],
+      ['/admin/import', 'Import hàng loạt'],
     ],
   },
   {
@@ -31,6 +39,20 @@ const groups = [
   },
 ];
 export const adminLinks = groups.flatMap(({ links }) => links);
+
+const legacyTitles: Record<string, string> = {
+  '/admin/modules': 'Module',
+  '/admin/lessons': 'Bài học',
+  '/admin/vocabulary': 'Từ vựng',
+  '/admin/learning-contents': 'Học liệu',
+};
+
+function contextLabel(pathname: string) {
+  if (pathname === '/admin/courses' || pathname.startsWith('/admin/courses/')) return 'Khóa học';
+  return (
+    legacyTitles[pathname] ?? adminLinks.find(([to]) => pathname === to)?.[1] ?? 'Tổng quan'
+  );
+}
 
 export function AdminLayout() {
   const { user, logout } = useAuth();
@@ -84,7 +106,7 @@ export function AdminLayout() {
       </div>
       <aside id="admin-sidebar" className={`sidebar ${menu ? 'open' : ''}`}>
         <Link className="brand desktop-brand" to="/admin">
-          <BrandMark subtitle="Không gian quản trị" />
+          <BrandMark />
         </Link>
         <LayoutGroup id="admin-nav">
           <nav id="admin-navigation" aria-label="Điều hướng quản trị">
@@ -104,32 +126,46 @@ export function AdminLayout() {
                       transition={SPRING_PILL}
                     />
                   )}
-                  <span className="nav-link-content">Tổng quan</span>
+                  <span className="nav-link-content">
+                    <LayoutDashboard />
+                    Tổng quan
+                  </span>
                 </>
               )}
             </NavLink>
-            {adminLinks.map(([to, label]) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) => `has-pill${isActive ? ' active' : ''}`}
-                onClick={navigate}
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <motion.span
-                        layoutId="admin-nav-pill"
-                        className="nav-active-pill"
-                        aria-hidden="true"
-                        transition={SPRING_PILL}
-                      />
+            {adminLinks.map(([to, label], index) => {
+              const Icon = icons[index];
+              return (
+                <Fragment key={to}>
+                  {index === 2 || index === 4 ? (
+                    <span className="ad-group">{index === 2 ? 'Nội dung' : 'Đánh giá'}</span>
+                  ) : null}
+                  <NavLink
+                    key={to}
+                    to={to}
+                    className={({ isActive }) => `has-pill${isActive ? ' active' : ''}`}
+                    onClick={navigate}
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {isActive && (
+                          <motion.span
+                            layoutId="admin-nav-pill"
+                            className="nav-active-pill"
+                            aria-hidden="true"
+                            transition={SPRING_PILL}
+                          />
+                        )}
+                        <span className="nav-link-content">
+                          <Icon />
+                          {label}
+                        </span>
+                      </>
                     )}
-                    <span className="nav-link-content">{label}</span>
-                  </>
-                )}
-              </NavLink>
-            ))}
+                  </NavLink>
+                </Fragment>
+              );
+            })}
           </nav>
         </LayoutGroup>
         <button type="button" className="logout" disabled={busy} onClick={() => void signOut()}>
@@ -152,7 +188,9 @@ export function AdminLayout() {
       </aside>
       <div className="workspace">
         <header className="context-bar">
-          <span className="learner-context-title">Không gian quản trị</span>
+          <span className="learner-context-title">
+            Quản trị <ChevronRight size={15} /> {contextLabel(location.pathname)}
+          </span>
           <div className="learner-account">
             <span className="learner-avatar" aria-hidden="true">
               {(user?.fullName || user?.email || 'Q').slice(0, 1).toUpperCase()}
@@ -170,44 +208,5 @@ export function AdminLayout() {
         </main>
       </div>
     </div>
-  );
-}
-
-export function AdminHome() {
-  return (
-    <>
-      <header className="page-heading">
-        <h1>Tổng quan quản trị</h1>
-        <p className="muted">Quản lý tài khoản, nội dung học và kết quả học tập.</p>
-      </header>
-      {groups.map(({ name, links }, groupIndex) => (
-        <section key={name} className="admin-home-section stack">
-          <h2>{name}</h2>
-          <div className="admin-home-grid">
-            {links.map(([to, label], itemIndex) => (
-              <MotionLink
-                className="panel admin-home-card"
-                key={to}
-                to={to}
-                initial={{ opacity: 0.92, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.22,
-                  delay: Math.min(groupIndex * 2 + itemIndex, 8) * 0.035,
-                  ease: EASE_OUT_QUINT,
-                }}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.99 }}
-              >
-                <strong>{label}</strong>
-                <span className="purple" aria-hidden="true">
-                  →
-                </span>
-              </MotionLink>
-            ))}
-          </div>
-        </section>
-      ))}
-    </>
   );
 }

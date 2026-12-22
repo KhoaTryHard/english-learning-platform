@@ -22,6 +22,27 @@ export function adminHandlers(store: DemoStore, persist: () => void) {
         return error(403, 'CSRF không hợp lệ.');
       const url = new URL(request.url),
         [, kind, id, sub, qid] = url.pathname.replace('/api/v1', '').split('/').slice(1);
+      if (kind === 'media' && id === 'audio' && request.method === 'POST') {
+        const form = await request.formData();
+        const file = form.get('file');
+        const audioId = crypto.randomUUID();
+        const fileName = file instanceof File ? file.name : 'audio.wav';
+        const size = file instanceof File ? file.size : 0;
+        return HttpResponse.json(
+          { audioId, url: `/api/v1/media/audio/${audioId}`, fileName, size },
+          { status: 201 },
+        );
+      }
+      if (kind === 'courses' && sub === 'levels' && request.method === 'GET') {
+        const items = levels.filter((l) => l.courseId === id);
+        return HttpResponse.json({
+          items,
+          page: 0,
+          size: 100,
+          totalElements: items.length,
+          totalPages: 1,
+        });
+      }
       if (kind === 'statistics') {
         if (request.method !== 'GET') return error(405, 'Thống kê chỉ hỗ trợ đọc.');
         const courseFilter = url.searchParams.get('courseId') || '';

@@ -502,5 +502,29 @@
     "roles": [
       "ADMIN"
     ]
+  },
+  {
+    "path": "/api/v1/admin/courses/{courseId}/levels",
+    "method": "GET",
+    "owner": "Learning Content Service",
+    "roles": [
+      "ADMIN"
+    ]
+  },
+  {
+    "path": "/api/v1/admin/media/audio",
+    "method": "POST",
+    "owner": "Learning Content Service",
+    "roles": [
+      "ADMIN"
+    ]
+  },
+  {
+    "path": "/api/v1/media/audio/{audioId}",
+    "method": "GET",
+    "owner": "Learning Content Service",
+    "roles": [
+      "AUTHENTICATED"
+    ]
   }
 ]

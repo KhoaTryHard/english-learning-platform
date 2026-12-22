@@ -72,7 +72,9 @@ it('loads every history page, retains retakes and old course/level snapshots', a
     }),
   );
   show(<HistoryPage />);
-  expect(await screen.findByText(oldLevel)).toBeInTheDocument();
+  expect(await screen.findByText('B1')).toBeInTheDocument();
+  expect(screen.queryByText(oldLevel)).not.toBeInTheDocument();
+  expect(screen.getByText('Chưa có thông tin')).toBeVisible();
   expect(requests).toEqual([0, 1]);
   expect(screen.getAllByRole('link', { name: '0/1 · 0% →' })).toHaveLength(2);
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Lọc khóa học' }), oldCourse);
