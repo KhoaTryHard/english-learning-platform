@@ -27,7 +27,7 @@ it('keeps the selected editor stable while a write is pending', async () => {
   expect(screen.getByRole('button', { name: 'Tạo mới' })).toBeDisabled();
   expect(screen.getByRole('button', { name: `Xem / sửa ${courses[1].name}` })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Đóng chỉnh sửa' })).toBeDisabled();
-  await screen.findByText('Đã lưu thay đổi trên máy chủ.');
+  await screen.findByText('Đã lưu thay đổi.');
   expect(screen.getByRole('button', { name: 'Tạo mới' })).toBeEnabled();
 });
 function show(kind: Parameters<typeof ResourcePage>[0]['kind']) {
@@ -79,7 +79,7 @@ it('reads detail and patches only fullName/status, keeping seeded Admin readonly
   await user.selectOptions(within(form).getByLabelText('Trạng thái tài khoản'), 'BLOCKED');
   expect(within(form).getByLabelText('Email')).toHaveAttribute('readonly');
   await user.click(within(form).getByRole('button', { name: 'Lưu thay đổi' }));
-  await screen.findByText('Đã lưu thay đổi trên máy chủ.');
+  await screen.findByText('Đã lưu thay đổi.');
   expect(body).toEqual({ fullName: 'Tên mới', status: 'BLOCKED' });
   await user.click(await screen.findByRole('button', { name: 'Xem / sửa Quản trị viên' }));
   await screen.findByText('Tài khoản Admin chỉ đọc tại đây.');
@@ -118,7 +118,7 @@ it.each([409, 503])(
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
     await screen.findByText('Exercise chưa sẵn sàng');
     expect(title).toHaveValue('Bản đang chỉnh');
-    expect(screen.queryByText('Đã lưu thay đổi trên máy chủ.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Đã lưu thay đổi.')).not.toBeInTheDocument();
     expect(demoStore.adminData.lessons[0]).toMatchObject({ title: lessons[0].title });
   },
 );
@@ -190,7 +190,7 @@ it('requires Grammar/Reading text and sends a whitelisted type-specific create',
   await user.type(within(editor).getByLabelText('Tiêu đề'), 'Ngữ pháp mới');
   await user.type(within(editor).getByLabelText('Nội dung học liệu'), 'Nội dung');
   await user.click(within(editor).getByRole('button', { name: 'Lưu thay đổi' }));
-  await screen.findByText('Đã lưu thay đổi trên máy chủ.');
+  await screen.findByText('Đã lưu thay đổi.');
   expect(body).toEqual({
     lessonId: lessons[0].lessonId,
     type: 'GRAMMAR',

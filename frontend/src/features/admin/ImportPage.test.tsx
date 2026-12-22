@@ -40,7 +40,7 @@ async function chooseFile(
   user: ReturnType<typeof userEvent.setup>,
   kind: 'vocabulary' | 'lessons' = 'vocabulary',
 ) {
-  if (kind === 'lessons') await user.click(screen.getByRole('button', { name: 'Lesson Word' }));
+  if (kind === 'lessons') await user.click(screen.getByRole('button', { name: 'Bài học Word' }));
   const label = kind === 'lessons' ? 'Module đích' : 'Bài học đích';
   await waitFor(() => expect(screen.getByLabelText(label)).toBeEnabled());
   await user.selectOptions(
@@ -62,7 +62,7 @@ it('passes the selected vocabulary file/target and presents atomic 422 row error
   const user = userEvent.setup();
   render(<ImportPage />);
   const file = await chooseFile(user);
-  await user.click(screen.getByRole('button', { name: 'Import file' }));
+  await user.click(screen.getByRole('button', { name: 'Thêm file' }));
   await screen.findByRole('heading', { name: 'File đã bị từ chối' });
   expect(upload).toHaveBeenCalledWith('vocabulary', file, lessons[0].lessonId, '1');
   expect(screen.getByText('Dòng 3')).toBeVisible();
@@ -85,8 +85,8 @@ it('passes Lesson module/order and prevents switching or duplicate upload while 
   const file = await chooseFile(user, 'lessons');
   await user.clear(screen.getByLabelText('Thứ tự bài học'));
   await user.type(screen.getByLabelText('Thứ tự bài học'), '4');
-  await user.dblClick(screen.getByRole('button', { name: 'Import file' }));
-  expect(screen.getByRole('button', { name: 'Vocabulary Excel' })).toBeDisabled();
+  await user.dblClick(screen.getByRole('button', { name: 'Thêm file' }));
+  expect(screen.getByRole('button', { name: 'Từ vựng Excel' })).toBeDisabled();
   expect(upload).toHaveBeenCalledTimes(1);
   expect(upload).toHaveBeenCalledWith('lessons', file, modules[0].moduleId, '4');
   complete(accepted);
@@ -97,8 +97,8 @@ it('does not claim rollback or automatically retry when the result is unknown', 
   const user = userEvent.setup();
   render(<ImportPage />);
   await chooseFile(user);
-  await user.click(screen.getByRole('button', { name: 'Import file' }));
-  await screen.findByText(/Chưa xác định được kết quả import/);
+  await user.click(screen.getByRole('button', { name: 'Thêm file' }));
+  await screen.findByText(/Chưa xác định được kết quả/);
   expect(upload).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('Import thành công')).not.toBeInTheDocument();
   expect(screen.queryByText(/Không tạo bản ghi nào/)).not.toBeInTheDocument();
@@ -124,7 +124,7 @@ it.each([409, 413, 415])('preserves file-level rejection details on HTTP %s', as
   const user = userEvent.setup();
   render(<ImportPage />);
   await chooseFile(user);
-  await user.click(screen.getByRole('button', { name: 'Import file' }));
+  await user.click(screen.getByRole('button', { name: 'Thêm file' }));
   await screen.findByText('File đã bị từ chối');
   expect(screen.getByText('Sai container hoặc duplicate')).toBeVisible();
   expect(
@@ -136,7 +136,7 @@ it('flags a response violating rejection atomicity instead of claiming success',
   const user = userEvent.setup();
   render(<ImportPage />);
   await chooseFile(user);
-  await user.click(screen.getByRole('button', { name: 'Import file' }));
+  await user.click(screen.getByRole('button', { name: 'Thêm file' }));
   await screen.findByText('Kết quả cần kiểm tra lại');
   expect(screen.queryByText('Import thành công')).not.toBeInTheDocument();
 });

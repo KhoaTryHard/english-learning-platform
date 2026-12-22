@@ -1,34 +1,119 @@
 :root {
-  --purple: #5142d9;
-  --ink: #202438;
-  --ink-strong: #172033;
-  --paper: #f7f8fa;
-  --canvas: #f5f7fb;
-  --surface: #fff;
+  /* === LinguaTrack Brand & Semantic Palette (WCAG AA calibrated) === */
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-active: #3730a3;
+  --primary-soft: #eef2ff;
+  --primary-subtle: #f5f7ff;
+  --primary-border: #c7d2fe;
+
+  --secondary: #0ea5e9;
+  --secondary-soft: #e0f2fe;
+  --secondary-ink: #0369a1;
+  --secondary-border: #bae6fd;
+
+  --accent: #14b8a6;
+  --accent-soft: #ccfbf1;
+  --accent-ink: #0f766e;
+  --accent-border: #99f6e4;
+
+  /* === Surfaces & Neutrals === */
+  --bg: #f8fafc;
+  --surface: #ffffff;
   --surface-subtle: #f8fafc;
-  --muted: #606779;
-  --navy: #242339;
-  --hero-surface: #16213e;
-  --lesson-hero: #28234e;
-  --lavender: #eeebff;
-  --lavender-soft: #f5f7ff;
-  --lavender-line: #ded9fa;
-  --lavender-soft-line: #dce3f5;
-  --sand: #fff2dc;
-  --sand-line: #eed5ae;
-  --amber: #8a5000;
-  --amber-ink: #68400b;
-  --line: #dfe3eb;
-  --line-subtle: #e4e7ec;
-  --mint: #eaf5ef;
-  --mint-line: #bfe3d0;
-  --green: #197456;
-  --danger-ink: #a52936;
-  --danger-surface: #fff2f1;
-  --danger-line: #ffd8d3;
-  --radius-control: 8px;
-  --radius-panel: 12px;
-  --shadow-card: 0 4px 12px rgb(16 24 40 / 5%);
-  --shadow-elevated: 0 16px 40px rgb(16 24 40 / 12%);
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* === Typography Colors (WCAG AA >= 4.5:1 on white & #F8FAFC) === */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #526074;
+
+  /* === Semantic Status Colors === */
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --success-ink: #15803d;
+  --success-border: #bbf7d0;
+
+  --warning: #f59e0b;
+  --warning-soft: #fef3c7;
+  --warning-ink: #92400e;
+  --warning-border: #fde68a;
+
+  --error: #ef4444;
+  --error-soft: #fee2e2;
+  --error-ink: #b91c1c;
+  --error-border: #fecaca;
+
+  /* === Brand Dark Surfaces (Auth / Course Hero / Lesson Banner) === */
+  --brand-dark: #0f172a;
+  --brand-indigo: #1e1b4b;
+  --brand-indigo-mid: #312e81;
+
+  /* === Typography === */
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* === Spacing Scale (4px / 8px base) === */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* === Border Radius === */
+  --radius-sm: 8px;
+  --radius-control: 10px;
+  --radius-md: 12px;
+  --radius-panel: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* === Elevation Shadows === */
+  --shadow-xs: 0 1px 2px rgb(15 23 42 / 4%);
+  --shadow-card: 0 1px 3px rgb(15 23 42 / 5%), 0 4px 14px rgb(15 23 42 / 4%);
+  --shadow-md: 0 4px 12px rgb(15 23 42 / 6%), 0 12px 28px rgb(15 23 42 / 6%);
+  --shadow-elevated: 0 12px 32px rgb(15 23 42 / 10%), 0 4px 10px rgb(15 23 42 / 4%);
+  --shadow-primary: 0 4px 14px rgb(79 70 229 / 24%);
+
+  /* === Motion === */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 320ms;
+
+  /* === Layout Dimensions === */
+  --sidebar-width: 256px;
+  --sidebar-collapsed: 76px;
+  --header-height: 68px;
+
+  /* === Legacy Token Aliases (for backward safety) === */
+  --purple: var(--primary);
+  --ink: var(--text-primary);
+  --ink-strong: var(--text-primary);
+  --paper: var(--surface-muted);
+  --canvas: var(--bg);
+  --muted: var(--text-secondary);
+  --navy: var(--brand-dark);
+  --hero-surface: var(--brand-dark);
+  --lesson-hero: var(--brand-indigo);
+  --lavender: var(--primary-soft);
+  --lavender-soft: var(--primary-subtle);
+  --lavender-line: var(--primary-border);
+  --lavender-soft-line: var(--primary-border);
+  --sand: var(--warning-soft);
+  --sand-line: var(--warning-border);
+  --amber: var(--warning-ink);
+  --amber-ink: var(--warning-ink);
+  --line: var(--border);
+  --line-subtle: var(--border);
+  --mint: var(--success-soft);
+  --mint-line: var(--success-border);
+  --green: var(--success-ink);
+  --danger-ink: var(--error-ink);
+  --danger-surface: var(--error-soft);
+  --danger-line: var(--error-border);
 }

@@ -7,6 +7,7 @@ import { demoId, vocabulary } from '../../mocks/data';
 import { api } from '../../shared/api/platform';
 import * as transport from '../../shared/api/client';
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
+import { LearningProvider } from '../learning-setup/LearningProvider';
 import { VocabularyPage } from './VocabularyPage';
 
 function deferred<T>() {
@@ -30,7 +31,9 @@ function AccountCollection() {
       >
         Account B
       </button>
-      <VocabularyPage />
+      <LearningProvider key={user?.userId} userId={user?.userId}>
+        <VocabularyPage />
+      </LearningProvider>
     </>
   );
 }
@@ -201,7 +204,7 @@ it('imports the current account course normally and skips its existing saved wor
   const user = userEvent.setup();
   show();
   await user.click(await screen.findByRole('button', { name: 'Nạp thêm từ khóa học' }));
-  await screen.findByText('Đã nạp thêm 6 từ vựng từ khóa học hiện tại.');
+  await screen.findByText('Đã nạp thêm 6 từ vựng từ khóa Tiếng Anh B1.');
   const expected = vocabulary
     .filter((entry) => entry.courseId === demoId(1))
     .map((entry) => entry.vocabularyId)
@@ -209,5 +212,5 @@ it('imports the current account course normally and skips its existing saved wor
   expect(demoStore.saved[a].map((entry) => entry.vocabularyId).sort()).toEqual(expected);
   expect(demoStore.saved[b]).toEqual([]);
   await user.click(screen.getByRole('button', { name: 'Nạp thêm từ khóa học' }));
-  await screen.findByText('Tất cả từ vựng trong khóa học hiện tại đã nằm trong sổ từ của bạn.');
+  await screen.findByText('Tất cả từ vựng trong khóa Tiếng Anh B1 đã nằm trong sổ từ của bạn.');
 });

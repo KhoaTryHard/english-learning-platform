@@ -109,7 +109,7 @@ export function writeAdmin(kind: AdminKind, id: string | undefined, d: Draft) {
         throw new Error('Loại học liệu không hợp lệ.');
       const fields = {
         title: d.title.trim(),
-        text: type === 'LISTENING' ? null : d.text.trim(),
+        text: d.text.trim() || null,
         resourceUrl: type === 'LISTENING' ? d.resourceUrl.trim() : null,
       };
       body = id ? { ...fields, ...published } : { lessonId: d.lessonId, type, ...fields };

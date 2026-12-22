@@ -11,6 +11,38 @@ async function login(page: Page) {
   await expect(page.getByRole('heading', { name: 'Chào Hưng, tiếp tục học nhé!' })).toBeVisible();
 }
 
+test('enrolled courses retain their levels and progress after switching and reloading', async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto('/courses');
+  const card = (name: string) => page.getByRole('article').filter({ hasText: name });
+  await card('Tiếng Anh giao tiếp').getByRole('link', { name: 'Tham gia khóa học' }).click();
+  await page.getByRole('radio', { name: 'A2', exact: true }).check();
+  await page.getByRole('button', { name: 'Bắt đầu học' }).click();
+  await expect(page.getByRole('heading', { name: 'Tiếng Anh giao tiếp', level: 1 })).toBeVisible();
+  await page.goto('/courses');
+  await expect(card('Tiếng Anh giao tiếp')).toContainText('A2');
+  await expect(card('Tiếng Anh B1')).toContainText('/2 bài hoàn thành');
+  await card('Tiếng Anh B1').getByRole('link', { name: 'Đổi trình độ' }).click();
+  await page.getByRole('radio', { name: 'B2', exact: true }).check();
+  await page.getByRole('button', { name: 'Lưu và vào học' }).click();
+  await expect(page.getByRole('heading', { name: 'Tiếng Anh B1', level: 1 })).toBeVisible();
+  await page.goto('/progress');
+  const switcher = page.getByRole('combobox', { name: 'Chuyển khóa học' });
+  await switcher.selectOption(uid(2));
+  await page.reload();
+  await expect(switcher).toHaveValue(uid(2));
+  await expect(page.getByRole('heading', { name: 'Tiếng Anh giao tiếp' })).toBeVisible();
+  await page.goto('/courses');
+  await expect(card('Tiếng Anh B1')).toContainText('B2');
+  await expect(card('Tiếng Anh giao tiếp')).toContainText('A2');
+  await page.goto(`/lessons/${uid(203)}`);
+  await expect(
+    page.getByRole('heading', { name: 'A friendly conversation', level: 1 }),
+  ).toBeVisible();
+});
+
 test('register → login → setup → lesson → Exercise/Result, save vocabulary and retake', async ({
   page,
 }) => {
@@ -20,7 +52,7 @@ test('register → login → setup → lesson → Exercise/Result, save vocabula
   await page.getByLabel('Họ tên').fill('Lê Tiến Hưng');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
-  await page.getByLabel('Xác nhận mật khẩu').fill('LearningDemo2026!');
+  await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill('LearningDemo2026!');
   await page.getByRole('button', { name: /Tạo tài khoản/ }).click();
   await expect(page.getByText('Tài khoản đã được tạo. Bạn có thể đăng nhập ngay.')).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill(email);
@@ -41,12 +73,14 @@ test('register → login → setup → lesson → Exercise/Result, save vocabula
   await page.getByRole('button', { name: /Câu tiếp theo/ }).click();
   await page.getByRole('radio', { name: 'Sai', exact: true }).check();
   await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận nộp bài', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Kết quả bài tập cuối bài' })).toBeVisible();
   await expect(page.getByText('2/2', { exact: true })).toBeVisible();
   const firstResult = page.url();
   await page.getByRole('link', { name: 'Làm lại', exact: true }).click();
   await page.getByRole('button', { name: /Bắt đầu lượt làm mới/ }).click();
   await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận nộp bài', exact: true }).click();
   await expect(page.getByText('0/2', { exact: true })).toBeVisible();
   expect(page.url()).not.toBe(firstResult);
   await page.goto('/progress');
@@ -74,21 +108,43 @@ test('Quiz deadline and saved FALSE survive refresh and logout/login', async ({ 
     );
   });
   await page.reload();
+  const prompt = page.getByRole('dialog', { name: /bài kiểm tra đang làm dở/ });
+  await expect(prompt).toBeVisible();
+  await expect(prompt.getByRole('button')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.mouse.click(10, 10);
+  await expect(prompt).toBeVisible();
+  await prompt.getByRole('button', { name: 'Tiếp tục làm bài' }).click();
   await expect(page.getByRole('radio', { name: /Could I have the menu/ })).toBeChecked();
   await page.getByRole('button', { name: /Câu tiếp theo/ }).click();
   await expect(page.getByRole('radio', { name: 'Sai', exact: true })).toBeChecked();
+  await page.goto('/assessments');
+  await prompt.getByRole('button', { name: 'Bỏ qua' }).click();
+  const openTests = page.getByRole('region', { name: 'Bài kiểm tra đang làm' });
+  await expect(openTests.getByRole('timer')).toBeVisible();
+  await expect(openTests.getByText('2/2 câu')).toBeVisible();
+  await openTests.getByRole('link', { name: /Tiếp tục làm bài/ }).click();
+  await expect(page).toHaveURL(attemptUrl);
+  await expect(prompt).not.toBeVisible();
+  await expect(page.getByRole('radio', { name: /Could I have the menu/ })).toBeChecked();
   await page.goto('/profile');
+  await prompt.getByRole('button', { name: 'Bỏ qua' }).click();
+  await expect(prompt).not.toBeVisible();
   await expect(page.getByRole('heading', { name: 'Hồ sơ học viên' })).toBeVisible();
   const menu = page.getByRole('button', { name: 'Menu', exact: true });
   if (await menu.isVisible()) await menu.click();
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Chào mừng trở lại.' })).toBeVisible();
-  await page.goto(new URL(attemptUrl).pathname);
+  await page.goto('/vocabulary');
   await expect(page.getByRole('heading', { name: 'Chào mừng trở lại.' })).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill('hung.demo@example.com');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
+  await expect(prompt).toBeVisible();
+  await prompt.getByRole('button', { name: 'Tiếp tục làm bài' }).click();
   await expect(page).toHaveURL(attemptUrl);
+  await expect(page.getByRole('radio', { name: /Could I have the menu/ })).toBeChecked();
   const after = await page.evaluate(() => {
     const store = JSON.parse(sessionStorage.getItem('lt:demo:v2')!);
     return Object.values(store.attempts).map(

@@ -77,6 +77,7 @@ test('LIVE accessibility: public and Learner routes, empty/data/error and flashc
   await audit(page, info, 'attempt');
   await page.getByRole('radio', { name: 'Sai', exact: true }).check();
   await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận nộp bài', exact: true }).click();
   await expect(page.getByText('1/1', { exact: true })).toBeVisible();
   await audit(page, info, 'result');
   await page.goto('/admin/users');

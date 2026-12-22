@@ -1,23 +1,42 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Filter,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Save,
+  Search,
+  Shield,
+  Upload,
+  X,
+} from 'lucide-react';
 import { listAdmin, readAdmin, recordId, recordTitle, writeAdmin } from './api';
 import type { AdminKind, AdminRecord, Draft } from './api';
+import { isLocalTrack } from '../../shared/api/media';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
+import { Avatar, Badge, useToast } from '../../shared/ui/Primitives';
 import { InlineReveal } from '../../shared/ui/Motion';
 
 const labels: Record<AdminKind, string> = {
   users: 'Người dùng',
   courses: 'Khóa học',
-  modules: 'Module',
+  modules: 'Chủ đề',
   lessons: 'Bài học',
   vocabulary: 'Từ vựng',
   'learning-contents': 'Học liệu',
 };
+
 export function isAdminKind(value: string | undefined): value is AdminKind {
   return !!value && Object.hasOwn(labels, value);
 }
+
 export function AdminPage() {
   const { kind } = useParams();
   return isAdminKind(kind) ? (
@@ -34,6 +53,8 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
   const [open, setOpen] = useState(false);
   const [success, setSuccess] = useState('');
   const [writing, setWriting] = useState(false);
+  const toast = useToast();
+
   const load = useCallback(
     (signal: AbortSignal) => listAdmin(kind, applied, signal),
     [kind, applied],
@@ -50,17 +71,56 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
     ),
   );
   const canCreate = kind !== 'users' && kind !== 'vocabulary';
+
   return (
     <>
-      <PageHeading eyebrow="QUẢN TRỊ NỘI DUNG" title={labels[kind]}>
+      <PageHeading
+        eyebrow={kind === 'users' ? 'QUẢN TRỊ TÀI KHOẢN' : 'QUẢN TRỊ NỘI DUNG'}
+        title={labels[kind]}
+        actions={
+          <div className="admin-actions">
+            <button
+              type="button"
+              className="button secondary"
+              onClick={list.retry}
+              disabled={writing}
+            >
+              <RefreshCw size={15} aria-hidden="true" />
+              Làm mới
+            </button>
+            {canCreate && (
+              <button
+                type="button"
+                className="button"
+                disabled={writing}
+                onClick={() => {
+                  setSelection(undefined);
+                  setOpen(true);
+                  setSuccess('');
+                }}
+              >
+                <Plus size={16} aria-hidden="true" />
+                Tạo mới
+              </button>
+            )}
+            {kind === 'vocabulary' && (
+              <Link className="button" to="/admin/import">
+                <Upload size={16} aria-hidden="true" />
+                Import từ vựng
+              </Link>
+            )}
+          </div>
+        }
+      >
         {kind === 'vocabulary'
           ? 'Xem và cập nhật từ đã nhập. Thêm từ mới bằng Import Excel.'
           : kind === 'users'
-            ? 'Tìm tài khoản và quản lý thông tin, quyền truy cập của Learner.'
+            ? 'Tìm học viên và quản lý thông tin, quyền truy cập.'
             : 'Tạo bản nháp, cập nhật nội dung và quản lý hiển thị.'}
       </PageHeading>
-      <div className="admin-toolbar">
-        {kind !== 'courses' && (
+
+      {kind !== 'courses' && (
+        <div className="panel admin-toolbar-card">
           <form
             className="admin-filter"
             onSubmit={(e) => {
@@ -75,14 +135,17 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
                 ? 'Tìm người dùng'
                 : `Lọc theo ${kind === 'modules' ? 'khóa học' : kind === 'lessons' ? 'module' : 'bài học'}`}
               {kind === 'users' ? (
-                <input
-                  type="search"
-                  disabled={writing}
-                  value={filter}
-                  maxLength={200}
-                  onChange={(e) => setFilter(e.target.value)}
-                  placeholder="Tên hoặc email"
-                />
+                <div className="input-shell">
+                  <Search size={16} className="input-icon" aria-hidden="true" />
+                  <input
+                    type="search"
+                    disabled={writing}
+                    value={filter}
+                    maxLength={200}
+                    onChange={(e) => setFilter(e.target.value)}
+                    placeholder="Tên hoặc email"
+                  />
+                </div>
               ) : (
                 <select
                   value={filter}
@@ -99,42 +162,24 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
               )}
             </label>
             <button className="button secondary" type="submit" disabled={writing}>
+              <Filter size={15} aria-hidden="true" />
               Áp dụng
             </button>
           </form>
-        )}
-        <div className="admin-actions">
-          <button className="button secondary" onClick={list.retry} disabled={writing}>
-            Làm mới
-          </button>
-          {canCreate && (
-            <button
-              className="button"
-              disabled={writing}
-              onClick={() => {
-                setSelection(undefined);
-                setOpen(true);
-                setSuccess('');
-              }}
-            >
-              Tạo mới
-            </button>
-          )}
-          {kind === 'vocabulary' && (
-            <Link className="button" to="/admin/import">
-              Import từ vựng
-            </Link>
-          )}
         </div>
-      </div>
+      )}
+
       {!!parents.error && <ErrorState error={parents.error} retry={parents.retry} />}
+
       {success && (
         <InlineReveal revealKey={success}>
           <p className="notice success" role="status">
-            {success}
+            <CheckCircle2 size={17} aria-hidden="true" />
+            <span>{success}</span>
           </p>
         </InlineReveal>
       )}
+
       {open && (
         <AdminEditor
           key={`${kind}-${selection || 'new'}`}
@@ -143,13 +188,15 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
           onPending={setWriting}
           onClose={() => setOpen(false)}
           onSaved={() => {
-            setSuccess('Đã lưu thay đổi trên máy chủ.');
+            setSuccess('Đã lưu thay đổi.');
+            toast.push('Đã lưu thay đổi thành công.', 'success');
             setOpen(false);
             list.retry();
             parents.retry();
           }}
         />
       )}
+
       {list.loading ? (
         <Loading />
       ) : list.error ? (
@@ -176,55 +223,104 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
               </tr>
             </thead>
             <tbody>
-              {list.data.map((row) => (
-                <tr key={recordId(row)}>
-                  <th scope="row">
-                    <strong>{recordTitle(row)}</strong>
-                    <small className="admin-id">{recordId(row)}</small>
-                  </th>
-                  <td>
-                    {'email' in row
-                      ? row.email
-                      : 'meaning' in row
-                        ? row.meaning
-                        : 'type' in row
-                          ? row.type
-                          : 'orderNo' in row
-                            ? `Thứ tự ${row.orderNo}`
-                            : 'Khóa học'}
-                    {'availability' in row && row.availability === 'UNAVAILABLE' && (
-                      <p className="notice">Tài nguyên không khả dụng</p>
-                    )}
-                  </td>
-                  <td>
-                    <span
-                      className={`admin-status ${'published' in row && row.published ? 'published' : ''}`}
-                    >
-                      {'status' in row
-                        ? row.status === 'ACTIVE'
-                          ? 'Hoạt động'
-                          : 'Đã chặn'
-                        : 'published' in row && row.published
-                          ? 'Đã xuất bản'
-                          : 'Bản nháp'}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      className="text-button"
-                      disabled={writing}
-                      aria-label={`Xem / sửa ${recordTitle(row)}`}
-                      onClick={() => {
-                        setSelection(recordId(row));
-                        setOpen(true);
-                        setSuccess('');
-                      }}
-                    >
-                      Xem / sửa
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {list.data.map((row) => {
+                const isUser = 'email' in row;
+                const isPublished = 'published' in row && row.published;
+                const isActive = 'status' in row && row.status === 'ACTIVE';
+                return (
+                  <tr key={recordId(row)}>
+                    <th scope="row">
+                      <div className="admin-row-identity">
+                        {isUser && (
+                          <Avatar
+                            name={recordTitle(row)}
+                            size="sm"
+                            tone={row.role === 'ADMIN' ? 'secondary' : 'primary'}
+                          />
+                        )}
+                        <div className="admin-row-title-wrap">
+                          <strong>{recordTitle(row)}</strong>
+                          <small className="admin-id">{recordId(row)}</small>
+                        </div>
+                      </div>
+                    </th>
+                    <td>
+                      <div className="admin-row-info">
+                        {isUser ? (
+                          <>
+                            <span>{row.email}</span>
+                            <Badge tone={row.role === 'ADMIN' ? 'secondary' : 'neutral'}>
+                              {row.role === 'ADMIN' && <Shield size={12} aria-hidden="true" />}
+                              {row.role}
+                            </Badge>
+                          </>
+                        ) : 'meaning' in row ? (
+                          <span>
+                            {row.meaning}
+                            {row.phonetic ? ` · ${row.phonetic}` : ''}
+                          </span>
+                        ) : 'type' in row ? (
+                          <Badge
+                            tone={
+                              row.type === 'GRAMMAR'
+                                ? 'primary'
+                                : row.type === 'LISTENING'
+                                  ? 'secondary'
+                                  : 'accent'
+                            }
+                          >
+                            {row.type}
+                          </Badge>
+                        ) : 'orderNo' in row ? (
+                          <Badge tone="neutral">Thứ tự {row.orderNo}</Badge>
+                        ) : (
+                          <span className="muted">Khóa học</span>
+                        )}
+                      </div>
+                      {'availability' in row && row.availability === 'UNAVAILABLE' && (
+                        <p className="notice admin-inline-notice">Tài nguyên không khả dụng</p>
+                      )}
+                    </td>
+                    <td>
+                      <span
+                        className={`admin-status ${
+                          'status' in row
+                            ? isActive
+                              ? 'published'
+                              : 'blocked'
+                            : isPublished
+                              ? 'published'
+                              : 'draft'
+                        }`}
+                      >
+                        {'status' in row
+                          ? isActive
+                            ? 'Hoạt động'
+                            : 'Đã chặn'
+                          : isPublished
+                            ? 'Đã xuất bản'
+                            : 'Bản nháp'}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="text-button admin-edit-btn"
+                        disabled={writing}
+                        aria-label={`Xem / sửa ${recordTitle(row)}`}
+                        onClick={() => {
+                          setSelection(recordId(row));
+                          setOpen(true);
+                          setSuccess('');
+                        }}
+                      >
+                        <Pencil size={14} aria-hidden="true" />
+                        Xem / sửa
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -280,9 +376,9 @@ function AdminEditor({
   if (detail.loading) return <Loading text="Đang tải bản ghi…" />;
   if (detail.error)
     return (
-      <section className="panel">
+      <section className="panel stack">
         <ErrorState error={detail.error} retry={detail.retry} />
-        <button className="text-button" onClick={onClose}>
+        <button type="button" className="text-button" onClick={onClose}>
           Đóng chỉnh sửa
         </button>
       </section>
@@ -299,6 +395,7 @@ function AdminEditor({
     />
   );
 }
+
 function recordIdOrNew(row?: AdminRecord) {
   return row ? recordId(row) : 'new';
 }
@@ -319,11 +416,13 @@ function EditorForm({
   onPending: (value: boolean) => void;
 }) {
   const [draft, setDraft] = useState(() => toDraft(row));
+  const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const lock = useRef(false);
   const mounted = useRef(true);
   const titleRef = useRef<HTMLHeadingElement>(null);
+
   useEffect(() => {
     mounted.current = true;
     titleRef.current?.focus();
@@ -331,6 +430,7 @@ function EditorForm({
       mounted.current = false;
     };
   }, []);
+
   const parentKind = kind === 'modules' ? 'courses' : kind === 'lessons' ? 'modules' : 'lessons';
   const needsParent = !id && ['modules', 'lessons', 'learning-contents'].includes(kind);
   const parents = useResource(
@@ -341,6 +441,7 @@ function EditorForm({
     ),
   );
   const set = (key: string, value: string) => setDraft((prev) => ({ ...prev, [key]: value }));
+
   const text = (
     key: string,
     label: string,
@@ -370,7 +471,11 @@ function EditorForm({
       )}
     </label>
   );
+
   const readonlyAdmin = kind === 'users' && row && 'role' in row && row.role === 'ADMIN';
+  const supportsPreview =
+    kind === 'lessons' || (kind === 'learning-contents' && draft.type !== 'LISTENING');
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (lock.current || readonlyAdmin) return;
@@ -414,41 +519,55 @@ function EditorForm({
       }
     }
   }
+
   return (
     <InlineReveal revealKey={`${kind}-${id || 'new'}`}>
       <section className="panel admin-editor" aria-label="Chỉnh sửa bản ghi">
-        <div className="between">
-          <h2 tabIndex={-1} ref={titleRef}>
-            {id ? 'Chi tiết và chỉnh sửa' : 'Tạo bản nháp mới'}
-          </h2>
-          <button className="text-button" disabled={busy} onClick={onClose}>
-            Đóng chỉnh sửa
-          </button>
+        <div className="between admin-editor-header">
+          <div>
+            <h2 tabIndex={-1} ref={titleRef}>
+              {id ? 'Chi tiết và chỉnh sửa' : 'Tạo bản nháp mới'}
+            </h2>
+            {readonlyAdmin ? (
+              <p className="notice">Tài khoản Admin chỉ đọc tại đây.</p>
+            ) : (
+              <p className="muted">
+                {id
+                  ? 'Cấp cha và định danh được giữ nguyên.'
+                  : 'Bản ghi mới chưa xuất bản. Hoàn thiện nội dung trước khi bật hiển thị.'}
+              </p>
+            )}
+          </div>
+          <div className="inline-actions">
+            {supportsPreview && (
+              <button
+                type="button"
+                className="button secondary sm"
+                onClick={() => setPreview((v) => !v)}
+              >
+                {preview ? (
+                  <EyeOff size={15} aria-hidden="true" />
+                ) : (
+                  <Eye size={15} aria-hidden="true" />
+                )}
+                {preview ? 'Ẩn xem trước' : 'Xem trước'}
+              </button>
+            )}
+            <button type="button" className="text-button" disabled={busy} onClick={onClose}>
+              <X size={16} aria-hidden="true" />
+              Đóng chỉnh sửa
+            </button>
+          </div>
         </div>
-        {readonlyAdmin ? (
-          <p className="notice">Tài khoản Admin chỉ đọc tại đây.</p>
-        ) : (
-          <p className="muted">
-            {id
-              ? 'Cấp cha và định danh được giữ nguyên.'
-              : 'Bản ghi mới chưa xuất bản. Hoàn thiện nội dung trước khi bật hiển thị.'}
-          </p>
-        )}
-        {row && (
-          <p className="admin-id">
-            ID: {recordId(row)}
-            {'courseId' in row && ` · Course: ${row.courseId}`}
-            {'moduleId' in row && ` · Module: ${row.moduleId}`}
-            {'lessonId' in row && ` · Lesson: ${row.lessonId}`}
-          </p>
-        )}
+
         <FormError error={error} />
         {!!parents.error && <ErrorState error={parents.error} retry={parents.retry} />}
+
         <form onSubmit={(e) => void submit(e)} aria-busy={busy}>
           <fieldset disabled={busy || !!readonlyAdmin} className="admin-form-grid">
             {needsParent && (
               <label>
-                {kind === 'modules' ? 'Khóa học' : kind === 'lessons' ? 'Module' : 'Bài học'}
+                {kind === 'modules' ? 'Khóa học' : kind === 'lessons' ? 'Chủ đề' : 'Bài học'}
                 <select
                   required
                   value={
@@ -477,6 +596,7 @@ function EditorForm({
                 </select>
               </label>
             )}
+
             {kind === 'users' && (
               <>
                 <label>
@@ -493,6 +613,7 @@ function EditorForm({
                 </label>
               </>
             )}
+
             {kind === 'courses' && text('name', 'Tên khóa học', 200)}
             {['modules', 'lessons', 'learning-contents'].includes(kind) &&
               text('title', 'Tiêu đề', 200)}
@@ -534,11 +655,11 @@ function EditorForm({
                 </label>
                 {draft.type === 'LISTENING' ? (
                   <label>
-                    URL nghe HTTPS
+                    {isLocalTrack(draft.resourceUrl) ? 'Tệp nghe TOEIC' : 'URL nghe HTTPS'}
                     <input
-                      type="url"
+                      type={isLocalTrack(draft.resourceUrl) ? 'text' : 'url'}
                       required
-                      pattern="https://.*"
+                      pattern={isLocalTrack(draft.resourceUrl) ? undefined : 'https://.*'}
                       maxLength={2048}
                       value={draft.resourceUrl}
                       onChange={(e) => set('resourceUrl', e.target.value)}
@@ -549,6 +670,7 @@ function EditorForm({
                 )}
               </>
             )}
+
             {id && kind !== 'users' && (
               <label className="admin-checkbox">
                 <input
@@ -560,20 +682,45 @@ function EditorForm({
               </label>
             )}
           </fieldset>
+
+          {preview && supportsPreview && (
+            <div className="admin-preview-box stack">
+              <span className="eyebrow">XEM TRƯỚC NỘI DUNG</span>
+              <h3>{draft.title || '(Chưa có tiêu đề)'}</h3>
+              <p className="text-content">
+                {(kind === 'lessons' ? draft.content : draft.text) || '(Chưa có nội dung)'}
+              </p>
+            </div>
+          )}
+
+          {kind === 'users' && draft.status === 'BLOCKED' && !readonlyAdmin && (
+            <p className="notice warning-notice">
+              <AlertTriangle size={16} aria-hidden="true" />
+              <span>
+                Tài khoản ở trạng thái Đã chặn sẽ không thể tiếp tục đăng nhập hay truy cập hệ
+                thống.
+              </span>
+            </p>
+          )}
+
           {kind === 'lessons' && (
             <p className="notice">
               Xuất bản bài học cần Exercise cuối bài sẵn sàng. Nếu kiểm tra không đạt hoặc dịch vụ
               gián đoạn, thay đổi chưa được xác nhận.
             </p>
           )}
+
           {!readonlyAdmin && (
-            <button
-              className="button"
-              type="submit"
-              disabled={busy || (needsParent && (parents.loading || !!parents.error))}
-            >
-              {busy ? 'Đang lưu…' : 'Lưu thay đổi'}
-            </button>
+            <div className="inline-actions">
+              <button
+                className="button"
+                type="submit"
+                disabled={busy || (needsParent && (parents.loading || !!parents.error))}
+              >
+                <Save size={16} aria-hidden="true" />
+                {busy ? 'Đang lưu…' : 'Lưu thay đổi'}
+              </button>
+            </div>
           )}
         </form>
       </section>

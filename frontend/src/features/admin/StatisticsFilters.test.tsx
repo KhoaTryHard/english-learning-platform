@@ -27,7 +27,7 @@ it('filters at the owner API, never requests Learner-only Level data, clears Lev
   const user = userEvent.setup();
   render(<StatisticsPage />);
   await screen.findByText('Chưa có thống kê phù hợp.');
-  const level = screen.getByRole('textbox', { name: 'Mã trình độ (tùy chọn)' });
+  const level = screen.getByRole('textbox', { name: 'Trình độ (tùy chọn)' });
   expect(level).toBeDisabled();
   await user.selectOptions(screen.getByRole('combobox', { name: 'Khóa học' }), courses[0].courseId);
   await user.type(level, demoId(11));

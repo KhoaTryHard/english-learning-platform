@@ -32,7 +32,7 @@ test('LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/ret
   await page.getByLabel('Họ tên').fill(`Learner ${suffix}`);
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
-  await page.getByLabel('Xác nhận mật khẩu').fill(password);
+  await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill(password);
   await page.getByRole('button', { name: /Tạo tài khoản/ }).click();
   await expect(page.getByText('Tài khoản đã được tạo. Bạn có thể đăng nhập ngay.')).toBeVisible();
   await login(page, email);
@@ -75,6 +75,7 @@ test('LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/ret
   await expect(page.getByRole('timer')).toHaveCount(0);
   await page.getByRole('radio', { name: 'Đúng', exact: true }).check();
   await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận nộp bài', exact: true }).click();
   await expect(page.getByText('0/1', { exact: true })).toBeVisible();
   const resultOne = page.url().split('/').at(-1)!;
   await expect
@@ -89,6 +90,7 @@ test('LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/ret
   await page.getByRole('button', { name: /Bắt đầu lượt làm mới/ }).click();
   await page.getByRole('radio', { name: 'Sai', exact: true }).check();
   await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận nộp bài', exact: true }).click();
   await expect(page.getByText('1/1', { exact: true })).toBeVisible();
   const resultTwo = page.url().split('/').at(-1)!;
   expect(resultTwo).not.toBe(resultOne);
@@ -110,12 +112,15 @@ test('LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/ret
   const firstHistory = page
     .locator('tbody tr')
     .filter({ has: page.locator(`a[href="/results/${resultOne}"]`) });
-  await expect(firstHistory).toContainText(levelId);
+  const levels = await all<Schema<'Level'>>(page.request, `/courses/${courseId}/levels`);
+  const level = levels.find((entry) => entry.levelId === levelId)!;
+  await expect(firstHistory.getByRole('cell').nth(2)).toHaveText(level.name);
+  await expect(firstHistory).not.toContainText(levelId);
   await expect(page.locator(`a[href="/results/${resultTwo}"]`)).toBeVisible();
   await screenReceipt(page, info, 'learner-history');
   await page.goto(`/lessons/${fixture.lesson.lessonId}`);
   await expect(
-    page.getByRole('heading', { name: 'Hãy chọn khóa học này trước khi mở bài.' }),
+    page.getByRole('heading', { name: fixture.lesson.title, exact: true }),
   ).toBeVisible();
   await page.goto('/admin/users');
   await expect(page.getByRole('heading', { name: 'Bạn chưa có quyền quản trị.' })).toBeVisible();
@@ -279,6 +284,7 @@ test('LIVE WITH BROWSER FAULT INJECTION #49: first save503 stays unsaved through
     { questionId: fixture.question.questionId, questionType: 'TRUE_FALSE', value: false },
   ]);
   await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận nộp bài', exact: true }).click();
   await expect(page.getByText('1/1', { exact: true })).toBeVisible();
   await info.attach('scope', {
     body: 'LIVE except first PUT answers503 injected at browser; GET/retry/submit use real Gateway APIs.',

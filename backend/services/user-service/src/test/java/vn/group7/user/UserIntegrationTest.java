@@ -261,6 +261,28 @@ class UserIntegrationTest {
   }
 
   @Test
+  void keepsPriorCourseWhenSelectingAnotherAndUpdatesOnlyItsOwnLevel() throws Exception {
+    csrf();
+    UUID uid = Input.id(registration("parallel@example.com").get("userId").toString());
+    UUID first = UUID.randomUUID(), second = UUID.randomUUID(), level = UUID.randomUUID();
+    db.run("INSERT INTO learning_setup(user_id,current_course_id,current_level_id) VALUES(?,?,?)",
+        uid, first, level);
+    db.run("UPDATE learning_setup SET current_course_id=?,current_level_id=? WHERE user_id=?",
+        second, UUID.randomUUID(), uid);
+    db.run("UPDATE learning_setup SET current_level_id=? WHERE user_id=?", UUID.randomUUID(), uid);
+    assertEquals(2, db.count("SELECT count(*) FROM course_enrollment WHERE user_id=?", uid));
+    var path = "http://localhost:" + port + "/internal/v1/users/" + uid + "/learning-setup?courseId=";
+    var request = HttpRequest.newBuilder(URI.create(path + first))
+        .header("Authorization", "Bearer " + TestSupport.caller("assessment").service("user"))
+        .GET().build();
+    var setup = Json.map(http.send(request, HttpResponse.BodyHandlers.ofString()).body());
+    assertEquals(first.toString(), setup.get("courseId"));
+    assertEquals(level.toString(), setup.get("levelId"));
+    var cohort = Json.map(cohortRequest("?courseId=" + first + "&levelId=" + level).body());
+    assertEquals(1, ((Number) cohort.get("totalElements")).intValue());
+  }
+
+  @Test
   void cohortPagingFiltersKeepGlobalCountAndBlockedLearners() throws Exception {
     UUID course = UUID.randomUUID(), level = UUID.randomUUID();
     for (int i = 0; i < 3; i++) {
