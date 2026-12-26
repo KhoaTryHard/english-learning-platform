@@ -17,9 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'http://127.0.0.1:5173'
 BASE = os.environ.get('GATEWAY_URL', 'http://127.0.0.1:18080') + '/api/v1'
 COURSE = '10000000-0000-4000-8000-000000000001'
-LEVEL = '10000000-0000-4000-8000-000000000002'
 OTHER = '20000000-0000-4000-8000-000000000001'
-OTHER_LEVEL = '20000000-0000-4000-8000-000000000002'
 CHECKS = []
 
 
@@ -152,7 +150,7 @@ def main_flow(state, state_path):
     else:
         learner, account=register(); second, account2=register(); third, account3=register()
     state['accounts']=[account,account2,account3]
-    state['courseId']=COURSE; state['levelId']=LEVEL
+    state['courseId']=COURSE
     state_path.write_text(json.dumps(state,indent=2))
     anon=Client()
     anon.call('GET','/me/profile',expected=401)
@@ -163,7 +161,7 @@ def main_flow(state, state_path):
     check('CSRF rejection leaves profile',learner.call('GET','/me/profile')['fullName'],'Final persistence')
     no_setup,unused_account=register()
     check('Dashboard no setup',no_setup.call('GET','/me/dashboard')['progress'],None)
-    for client in (learner,second,third): client.call('PUT','/me/learning-setup',dict(courseId=COURSE,levelId=LEVEL))
+    for client in (learner,second,third): client.call('PUT','/me/learning-setup',dict(courseId=COURSE))
     owner.call('PATCH','/admin/users/'+account3['userId'],{'status':'BLOCKED'})
     # Blocking revokes the existing session: subsequent authenticated reads are 401.
     third.call('GET','/me/profile',expected=401)
@@ -256,11 +254,10 @@ def main_flow(state, state_path):
     total=stats['totalLearners']
     check('Statistics null empty Course',owner.call('GET','/admin/statistics?courseId='+OTHER)['courses'][0]['averageProgressPercent'],None)
     check('Statistics null no results',owner.call('GET','/admin/statistics?courseId='+OTHER)['courses'][0]['averageQuizTestScorePercent'],None)
-    for query in ('levelId='+LEVEL,'courseId='+COURSE+'&levelId='+OTHER_LEVEL,'courseId=bad'):
-        owner.call('GET','/admin/statistics?'+query,expected=400)
+    owner.call('GET','/admin/statistics?courseId=bad',expected=400)
     owner.call('GET','/admin/statistics?courseId='+str(uuid.uuid4()),expected=404)
-    learner.call('PUT','/me/learning-setup',dict(courseId=OTHER,levelId=OTHER_LEVEL))
-    snapshot=owner.call('GET','/admin/statistics?courseId='+COURSE+'&levelId='+LEVEL)['courses'][0]
+    learner.call('PUT','/me/learning-setup',dict(courseId=OTHER))
+    snapshot=owner.call('GET','/admin/statistics?courseId='+COURSE)['courses'][0]
     check('adding a course keeps the previous cohort',snapshot['currentLearnerCount'],3)
     check('previous course progress is unchanged',snapshot['averageProgressPercent'],row['averageProgressPercent'])
     check('new course also counts the learner',owner.call('GET','/admin/statistics?courseId='+OTHER)['courses'][0]['currentLearnerCount'],1)

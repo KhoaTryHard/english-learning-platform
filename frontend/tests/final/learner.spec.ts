@@ -6,9 +6,7 @@ import {
   unique,
   password,
   courseId,
-  levelId,
   otherCourseId,
-  otherLevelId,
   createLesson,
   importWords,
   chooseSetup,
@@ -109,15 +107,12 @@ test('LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/ret
     (await api<Schema<'Progress'>>(page.request, 'GET', `/me/progress?courseId=${courseId}`))
       .completedLessons,
   ).toBe(1);
-  await chooseSetup(page, otherCourseId, otherLevelId);
+  await chooseSetup(page, otherCourseId);
   await page.goto('/history');
   const firstHistory = page
     .locator('tbody tr')
     .filter({ has: page.locator(`a[href="/results/${resultOne}"]`) });
-  const levels = await all<Schema<'Level'>>(page.request, `/courses/${courseId}/levels`);
-  const level = levels.find((entry) => entry.levelId === levelId)!;
-  await expect(firstHistory.getByRole('cell').nth(2)).toHaveText(level.name);
-  await expect(firstHistory).not.toContainText(levelId);
+  await expect(firstHistory.getByRole('cell')).toHaveCount(4);
   await expect(page.locator(`a[href="/results/${resultTwo}"]`)).toBeVisible();
   await screenReceipt(page, info, 'learner-history');
   await page.goto(`/lessons/${fixture.lesson.lessonId}`);

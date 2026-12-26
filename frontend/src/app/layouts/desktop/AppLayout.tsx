@@ -68,7 +68,7 @@ const links: NavEntry[] = [
 
 function currentPageLabel(pathname: string): string {
   if (pathname === '/') return 'Tổng quan học tập';
-  if (pathname.startsWith('/setup')) return 'Chọn khóa học & trình độ';
+  if (pathname.startsWith('/setup')) return 'Chọn khóa học';
   if (pathname.startsWith('/courses')) return 'Khóa học';
   if (pathname.startsWith('/vocabulary')) return 'Sổ từ vựng & Flashcard';
   if (pathname.startsWith('/assessments')) return 'Bài tập và kiểm tra';
@@ -229,7 +229,7 @@ export function AppLayout() {
         <div className="sidebar-bottom">
           {!collapsed && (
             <Link
-              to={course ? `/courses/${course.courseId}` : '/setup'}
+              to={course ? `/courses/${course.courseId}` : '/courses'}
               className="sidebar-course-card"
               onClick={() => setMenu(false)}
             >
@@ -268,7 +268,7 @@ export function AppLayout() {
           <div className="context-bar-right">
             {switcher || (
               <Link
-                to={course ? `/courses/${course.courseId}` : '/setup'}
+                to={course ? `/courses/${course.courseId}` : '/courses'}
                 className="context-course-pill"
               >
                 <BookOpen size={15} aria-hidden="true" />

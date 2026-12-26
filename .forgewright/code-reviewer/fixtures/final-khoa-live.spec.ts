@@ -6,9 +6,7 @@ import { resolve } from 'node:path';
 test.skip(process.env.RUN_KHOA_FINAL_LIVE !== '1', 'Requires the isolated Khoa TEST stack.');
 const origin = 'http://127.0.0.1:5173';
 const courseId = '10000000-0000-4000-8000-000000000001';
-const levelId = '10000000-0000-4000-8000-000000000002';
 const otherCourseId = '20000000-0000-4000-8000-000000000001';
-const otherLevelId = '20000000-0000-4000-8000-000000000002';
 const checks: { method: string; path: string; expected: number; actual: number }[] = [];
 test.beforeEach(({ page }) => { checks.length = 0; test.setTimeout(120000); page.setDefaultTimeout(15000); });
 test.afterEach(async ({}, info) => {
@@ -89,7 +87,7 @@ test('LIVE with injected save503 regression49: GET and tab return preserve unsav
   await page.getByLabel('Mật khẩu',{exact:true}).fill(credentials.password);
   await page.getByRole('button',{name:/Đăng nhập/}).click();
   await page.waitForURL(u=>u.pathname!=='/login');
-  await call(page.request,'PUT','/me/learning-setup',{courseId,levelId});
+  await call(page.request,'PUT','/me/learning-setup',{courseId});
   await page.goto('/profile');
   await page.getByLabel('Họ tên',{exact:true}).fill('Khoa Final LIVE');
   await page.getByRole('button',{name:'Lưu thay đổi'}).click();

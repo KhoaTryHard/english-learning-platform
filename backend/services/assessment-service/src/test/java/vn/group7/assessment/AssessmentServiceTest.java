@@ -23,7 +23,6 @@ import vn.group7.core.*;
 class AssessmentServiceTest {
   static final String COURSE = UUID.randomUUID().toString(),
       LESSON = UUID.randomUUID().toString(),
-      LEVEL = UUID.randomUUID().toString(),
       USER = UUID.randomUUID().toString();
 
   @Configuration
@@ -113,13 +112,12 @@ class AssessmentServiceTest {
     public Map<String, Object> context(String course, String lesson) {
       if (unavailable) throw ApiError.dependency();
       return Map.of(lesson == null ? "published" : "visibleToLearner", visible,
-          "levels", List.of(Map.of("levelId", LEVEL)));
+          "courseId", course);
     }
 
     @Override
-    public String level(String user, String course) {
+    public void requireEnrollment(String user, String course) {
       if (unavailable) throw ApiError.dependency();
-      return LEVEL;
     }
   }
 
@@ -326,7 +324,7 @@ class AssessmentServiceTest {
     var event = Json.map(db.queryForObject("SELECT payload FROM outbox_event", String.class));
     assertEquals("AssessmentCompleted", event.get("eventType"));
     try (var stream =
-        getClass().getResourceAsStream("/contracts/AssessmentCompleted_v1.schema.json")) {
+        getClass().getResourceAsStream("/contracts/AssessmentCompleted_v2.schema.json")) {
       var schema =
           com.networknt.schema.JsonSchemaFactory.getInstance(
                   com.networknt.schema.SpecVersion.VersionFlag.V202012)
@@ -550,7 +548,7 @@ class AssessmentServiceTest {
     public void publish(String topic, String key, String payload) throws Exception {
       assertFalse(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive(), "Kafka network call must be outside a DB transaction");
       if (fail) throw new java.io.IOException("Test broker unavailable");
-      assertEquals("assessment.completed.v1", topic);
+      assertEquals("assessment.completed.v2", topic);
       assertEquals(USER, key);
       payloads.add(payload);
     }
@@ -577,7 +575,7 @@ class AssessmentServiceTest {
 
   @Test
   void metricsUseAllRetakesAndTimeoutsAndUnroundedRatios() {
-    assertTrue(((List<?>) service.statistics(null, null).get("courses")).isEmpty());
+    assertTrue(((List<?>) service.statistics(null).get("courses")).isEmpty());
     String quiz = create("QUIZ");
     var first = service.putQuestion(quiz, null,
         Map.of("questionType", "TRUE_FALSE", "content", "one", "points", 1, "correctAnswer", true));
@@ -593,7 +591,7 @@ class AssessmentServiceTest {
     service.expireDue();
     assertEquals("TIMEOUT", service.attempt(timeout, USER).get("status"));
     service.submit(start(ready()), USER, trace());
-    var rows = (List<?>) service.statistics(COURSE, LEVEL).get("courses");
+    var rows = (List<?>) service.statistics(COURSE).get("courses");
     var metric = (Map<?, ?>) rows.getFirst();
     assertEquals(2L, metric.get("quizTestResultCount"));
     assertEquals(2L, ((Map<?, ?>) metric.get("attemptCounts")).get("QUIZ"));
@@ -602,10 +600,9 @@ class AssessmentServiceTest {
     var sum = new java.math.BigDecimal(metric.get("quizTestScoreSum").toString());
     assertTrue(sum.subtract(new java.math.BigDecimal("16.66666666666666666666666666666667")).abs()
         .compareTo(new java.math.BigDecimal("0.00000000000000000001")) < 0);
-    assertEquals(400, assertThrows(ApiError.class, () -> service.statistics(null, LEVEL)).status);
-    assertEquals(400, assertThrows(ApiError.class, () -> service.statistics(COURSE, trace())).status);
+    assertFalse(((Map<?, ?>) rows.getFirst()).containsKey("levelId"));
     content.unavailable = true;
-    assertEquals(503, assertThrows(ApiError.class, () -> service.statistics(COURSE, null)).status);
+    assertEquals(503, assertThrows(ApiError.class, () -> service.statistics(COURSE)).status);
   }
 
   @Test
@@ -647,7 +644,7 @@ class AssessmentServiceTest {
     scoredQuiz("1", "2");
     scoredQuiz("1", "2");
     scoredQuiz("20003", "39997");
-    var row = (Map<?, ?>) ((List<?>) service.statistics(null, null).get("courses")).getFirst();
+    var row = (Map<?, ?>) ((List<?>) service.statistics(null).get("courses")).getFirst();
     var sum = new java.math.BigDecimal(row.get("quizTestScoreSum").toString());
     assertEquals(0, sum.compareTo(new java.math.BigDecimal("100.005")));
     assertEquals(new java.math.BigDecimal("33.34"), sum.divide(java.math.BigDecimal.valueOf(3), 2,
@@ -658,7 +655,7 @@ class AssessmentServiceTest {
   void metricReadsStoredDecimalPointsWithoutDoubleConversion() {
     var result = scoredQuiz("1.0049999999999998", "0.00000000000000019", "98.995");
     assertEquals(new java.math.BigDecimal("1.00"), result.get("scorePercent"));
-    var row = (Map<?, ?>) ((List<?>) service.statistics(null, null).get("courses")).getFirst();
+    var row = (Map<?, ?>) ((List<?>) service.statistics(null).get("courses")).getFirst();
     var sum = new java.math.BigDecimal(row.get("quizTestScoreSum").toString());
     assertEquals(new java.math.BigDecimal("1.00"), sum.setScale(2, java.math.RoundingMode.HALF_UP));
   }

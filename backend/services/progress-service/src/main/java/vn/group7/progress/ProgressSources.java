@@ -37,18 +37,15 @@ public class ProgressSources {
   public Map<String, Object> setup(UUID learner) {
     var value = client.get(user, "/internal/v1/users/" + learner + "/learning-setup", "user");
     try {
-      if (!value.keySet().containsAll(Set.of("courseId", "levelId", "updatedAt")))
+      if (!value.keySet().containsAll(Set.of("courseId", "updatedAt")))
         throw ApiError.dependency();
       Object course = value.get("courseId"),
-          level = value.get("levelId"),
           updated = value.get("updatedAt");
-      if ((course == null) != (level == null)) throw ApiError.dependency();
       if (course != null) {
         course = Input.id(course.toString()).toString();
-        level = Input.id(level.toString()).toString();
       }
       if (updated != null) updated = Instant.parse(updated.toString()).toString();
-      return Json.nullable("courseId", course, "levelId", level, "updatedAt", updated);
+      return Json.nullable("courseId", course, "updatedAt", updated);
     } catch (Exception e) {
       throw ApiError.dependency();
     }

@@ -2,8 +2,8 @@ import type { Schema } from '../../shared/api/client';
 
 export function enrollmentsOf(setup?: Schema<'Setup'>): Schema<'SetupWrite'>[] {
   if (setup?.enrollments) return setup.enrollments;
-  if (!setup?.courseId || !setup.levelId) return [];
-  return [{ courseId: setup.courseId, levelId: setup.levelId }];
+  if (!setup?.courseId) return [];
+  return [{ courseId: setup.courseId }];
 }
 
 export function tabCourseId(userId: string) {

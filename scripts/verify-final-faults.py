@@ -84,21 +84,21 @@ def failed_dlt_publication(position):
     marker=PROBES/'dlt-send-failed.hit'
     marker.unlink(missing_ok=True)
     docker('stop','kafka');disarm('before-dlt')
-    expected='assessment.completed.v1:0:'+str(position)
+    expected='assessment.completed.v2:0:'+str(position)
     live.wait('Observed failed DLT send for exact source record',
         lambda:marker.read_text() if marker.exists() else '',expected,60)
 
 
 def send(event,key,raw=None):
     docker('exec','-T','kafka','/opt/kafka/bin/kafka-console-producer.sh','--bootstrap-server','kafka:29092',
-           '--topic','assessment.completed.v1','--sync','--property','parse.key=true','--property','key.separator=\t',
+           '--topic','assessment.completed.v2','--sync','--property','parse.key=true','--property','key.separator=\t',
            data=key+'\t'+(raw if raw is not None else json.dumps(event,separators=(',',':')))+'\n')
 
 
 def offset():
     value=docker('exec','-T','kafka','/opt/kafka/bin/kafka-get-offsets.sh','--bootstrap-server','kafka:29092',
-                 '--topic','assessment.completed.v1')
-    return partition_end(value,'assessment.completed.v1')
+                 '--topic','assessment.completed.v2')
+    return partition_end(value,'assessment.completed.v2')
 
 
 def partition_end(output,topic):
@@ -111,7 +111,7 @@ def partition_end(output,topic):
 def group_offset():
     value=docker('exec','-T','kafka','/opt/kafka/bin/kafka-consumer-groups.sh','--bootstrap-server','kafka:29092',
                  '--group','progress-assessment-v1','--describe')
-    rows=[line.split() for line in value.splitlines() if 'assessment.completed.v1 ' in line]
+    rows=[line.split() for line in value.splitlines() if 'assessment.completed.v2 ' in line]
     if len(rows)!=1 or rows[0][2]!='0' or not rows[0][3].isdigit():
         raise AssertionError('Missing or invalid TEST consumer partition offset')
     return int(rows[0][3])
@@ -119,12 +119,12 @@ def group_offset():
 
 def dead_letters(raw=False):
     end=docker('exec','-T','kafka','/opt/kafka/bin/kafka-get-offsets.sh',
-        '--bootstrap-server','kafka:29092','--topic','assessment.completed.v1.DLT')
-    total=partition_end(end,'assessment.completed.v1.DLT')
+        '--bootstrap-server','kafka:29092','--topic','assessment.completed.v2.DLT')
+    total=partition_end(end,'assessment.completed.v2.DLT')
     if total==0:return []
     result=subprocess.run(['docker','compose','exec','-T','kafka',
         '/opt/kafka/bin/kafka-console-consumer.sh','--bootstrap-server','kafka:29092',
-        '--topic','assessment.completed.v1.DLT','--partition','0','--from-beginning',
+        '--topic','assessment.completed.v2.DLT','--partition','0','--from-beginning',
         '--max-messages',str(total),'--timeout-ms','10000',
         '--property','print.key=true','--property','key.separator=FINALKEYSEP'],cwd=ROOT,capture_output=True,text=True)
     if result.returncode:raise AssertionError('DLT consumer failed before complete evidence')
@@ -140,7 +140,7 @@ def dead_letters(raw=False):
 
 def run(state):
     owner=live.admin();learner,account=live.register();user=account['userId']
-    learner.call('PUT','/me/learning-setup',dict(courseId=live.COURSE,levelId=live.LEVEL))
+    learner.call('PUT','/me/learning-setup',dict(courseId=live.COURSE))
     quiz=state['quiz']
     # Broker outage preserves a committed Result and its pending event.
     try:
@@ -222,7 +222,7 @@ def run(state):
     duplicate_accepted(valid,user)
     live.check('Manual replay no duplicate History',count_history(user),4)
     dlt=docker('exec','-T','kafka','/opt/kafka/bin/kafka-get-offsets.sh','--bootstrap-server','kafka:29092',
-               '--topic','assessment.completed.v1.DLT')
+               '--topic','assessment.completed.v2.DLT')
     live.check('Conflict and malformed records stored in DLT',
                sum(int(line.rsplit(':',1)[1]) for line in dlt.splitlines() if '.DLT:' in line)>=2)
     # A valid event exhausted DB retries into DLT can be replayed unchanged after DB recovery.
@@ -315,7 +315,7 @@ def dlt_retry_backcheck():
         before_history=count_history(replay_key);position=offset()
         duplicate_accepted(value,replay_key,raw=raw)
         output=docker('exec','-T','kafka','/opt/kafka/bin/kafka-console-consumer.sh',
-            '--bootstrap-server','kafka:29092','--topic','assessment.completed.v1','--partition','0',
+            '--bootstrap-server','kafka:29092','--topic','assessment.completed.v2','--partition','0',
             '--offset',str(position),'--max-messages','1','--timeout-ms','10000',
             '--property','print.key=true','--property','key.separator=FINALKEYSEP')
         live.check('Raw replay preserves exact key and payload bytes',output,replay_key+'FINALKEYSEP'+raw)

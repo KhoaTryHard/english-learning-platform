@@ -112,14 +112,6 @@
     ]
   },
   {
-    "path": "/api/v1/courses/{courseId}/levels",
-    "method": "GET",
-    "owner": "Learning Content Service",
-    "roles": [
-      "LEARNER"
-    ]
-  },
-  {
     "path": "/api/v1/courses/{courseId}/modules",
     "method": "GET",
     "owner": "Learning Content Service",
@@ -505,14 +497,6 @@
   },
   {
     "path": "/api/v1/admin/import-templates/lessons",
-    "method": "GET",
-    "owner": "Learning Content Service",
-    "roles": [
-      "ADMIN"
-    ]
-  },
-  {
-    "path": "/api/v1/admin/courses/{courseId}/levels",
     "method": "GET",
     "owner": "Learning Content Service",
     "roles": [

@@ -7,7 +7,7 @@ const errors = new Map<string, string>([
   ['INVALID_CREDENTIALS', 'Email hoặc mật khẩu không chính xác.'],
   ['REGISTRATION_CONFLICT', 'Không thể tạo tài khoản. Kiểm tra email hoặc thử đăng nhập.'],
   ['CSRF_INVALID', 'Vui lòng tải lại trang rồi thử lại.'],
-  ['LEARNING_SETUP_MISMATCH', 'Chọn lại khóa học và trình độ phù hợp.'],
+  ['LEARNING_SETUP_MISMATCH', 'Hãy đăng ký khóa học này trước khi làm bài.'],
   ['DUPLICATE_SUBMISSION', 'Bài này đã được nộp. Hãy xem lại kết quả.'],
   ['READINESS_FAILED', 'Bài tập chưa sẵn sàng. Hãy kiểm tra lại câu hỏi và đáp án.'],
   ['NOT_READY', 'Cần ít nhất một câu hỏi hợp lệ.'],
@@ -48,7 +48,6 @@ const labels = new Map<string, string>(
     password: 'Mật khẩu',
     courseId: 'Khóa học',
     moduleId: 'Chủ đề',
-    levelId: 'Trình độ',
     lessonId: 'Bài học',
     audioIds: 'Tệp nghe',
     orderNo: 'Thứ tự',
@@ -87,7 +86,6 @@ export function fieldIssueText({ field, message }: Schema<'FieldError'>) {
   const name = fieldLabel(field);
   if (field === 'password') return 'Dùng mật khẩu từ 8 ký tự. Nếu quá dài, hãy rút ngắn mật khẩu.';
   if (field === 'timeLimitSeconds') return 'Nhập thời gian làm bài bằng số giây lớn hơn 0.';
-  if (field === 'levelId') return 'Chọn trình độ thuộc khóa học này.';
   if (field === 'audioIds') return 'Không tìm thấy tệp nghe. Hãy chọn lại tệp.';
   if (/Thiếu|rỗng|null/.test(message)) return name + ' không được để trống.';
   if (/độ dài|quá dài/i.test(message)) return 'Kiểm tra độ dài của mục “' + name + '”.';

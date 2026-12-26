@@ -258,8 +258,8 @@ export function AssessmentsPage() {
       <>
         <PageHeading title="Bài tập và kiểm tra" />
         <Empty title="Hãy chọn khóa học trước khi luyện tập.">
-          <Link className="button" to="/setup">
-            Chọn khóa học và trình độ →
+          <Link className="button" to="/courses">
+            Chọn khóa học →
           </Link>
         </Empty>
       </>
@@ -424,9 +424,9 @@ export function AssessmentPage() {
         <div className="inline-actions">
           <Link
             className="button"
-            to={`/setup?courseId=${encodeURIComponent(assessment.courseId)}`}
+            to={`/courses/${encodeURIComponent(assessment.courseId)}`}
           >
-            Tham gia khóa học
+            Xem khóa học
           </Link>
           <Link className="button secondary" to="/courses">
             Về danh sách khóa học

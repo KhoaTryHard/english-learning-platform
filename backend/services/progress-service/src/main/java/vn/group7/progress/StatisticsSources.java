@@ -26,8 +26,8 @@ public class StatisticsSources {
     this.assessment = assessment;
   }
 
-  public record Course(UUID id, long totalLessons, Set<UUID> levels) {}
-  public record Learner(UUID id, UUID course, UUID level) {}
+  public record Course(UUID id, long totalLessons) {}
+  public record Learner(UUID id, UUID course) {}
   public record Cohort(long totalLearners, List<Learner> learners) {}
   public record Metrics(Map<String, Long> attempts, BigDecimal scoreSum, long resultCount) {
     public static Metrics empty() {
@@ -46,26 +46,24 @@ public class StatisticsSources {
         StatisticsSources::course, Course::id).items();
   }
 
-  public Cohort cohort(UUID course, UUID level) {
+  public Cohort cohort(UUID course) {
     var additional = new ArrayList<Learner>();
-    var rows = pages(user, "/internal/v1/learners/cohort" + filters(course, level), "user", true,
+    var rows = pages(user, "/internal/v1/learners/cohort" + filters(course), "user", true,
         value -> {
           UUID userId = id(value.get("userId"));
           UUID c = nullableId(value.get("currentCourseId"));
-          UUID l = nullableId(value.get("currentLevelId"));
           if (value.containsKey("otherCourses")) {
-            fields(value, "userId", "currentCourseId", "currentLevelId", "otherCourses");
-            require(course == null && level == null && c != null);
-            object(value.get("otherCourses")).forEach((key, entry) -> {
-              UUID other = id(key);
-              require(!other.equals(c));
-              additional.add(new Learner(userId, other, id(entry)));
-            });
-          } else fields(value, "userId", "currentCourseId", "currentLevelId");
-          require((c == null) == (l == null));
+            fields(value, "userId", "currentCourseId", "otherCourses");
+            require(course == null && c != null);
+            var seen = new HashSet<UUID>();
+            for (var entry : list(value.get("otherCourses"))) {
+              UUID other = id(entry);
+              require(!other.equals(c) && seen.add(other));
+              additional.add(new Learner(userId, other));
+            }
+          } else fields(value, "userId", "currentCourseId");
           require(course == null || course.equals(c));
-          require(level == null || level.equals(l));
-          return new Learner(userId, c, l);
+          return new Learner(userId, c);
         }, Learner::id);
     require(rows.global() >= rows.total());
     if (course == null) require(rows.global() == rows.total());
@@ -73,18 +71,17 @@ public class StatisticsSources {
     return new Cohort(rows.global(), List.copyOf(additional));
   }
 
-  public Map<UUID, Metrics> metrics(UUID course, UUID level) {
-    var value = read(assessment, "/internal/v1/statistics/assessment-results" + filters(course, level),
+  public Map<UUID, Metrics> metrics(UUID course) {
+    var value = read(assessment, "/internal/v1/statistics/assessment-results" + filters(course),
         "assessment", false);
     fields(value, "courses", "generatedAt");
     timestamp(value.get("generatedAt"));
     var result = new LinkedHashMap<UUID, Metrics>();
     for (var item : list(value.get("courses"))) {
       var row = object(item);
-      fields(row, "courseId", "levelId", "attemptCounts", "quizTestScoreSum", "quizTestResultCount");
-      UUID c = id(row.get("courseId")), l = nullableId(row.get("levelId"));
+      fields(row, "courseId", "attemptCounts", "quizTestScoreSum", "quizTestResultCount");
+      UUID c = id(row.get("courseId"));
       require(course == null || course.equals(c));
-      require(Objects.equals(level, l));
       var counts = object(row.get("attemptCounts"));
       fields(counts, "EXERCISE", "QUIZ", "TEST");
       var attempts = new LinkedHashMap<String, Long>();
@@ -145,23 +142,15 @@ public class StatisticsSources {
   }
 
   private static Course course(Map<String, Object> value) {
-    fields(value, "courseId", "published", "totalLessons", "levels", "generatedAt");
+    fields(value, "courseId", "published", "totalLessons", "generatedAt");
     UUID course = id(value.get("courseId"));
     require(value.get("published") instanceof Boolean);
     timestamp(value.get("generatedAt"));
-    var levels = new HashSet<UUID>();
-    for (var item : list(value.get("levels"))) {
-      var level = object(item);
-      fields(level, "courseId", "levelId", "name");
-      require(course.equals(id(level.get("courseId"))));
-      require(level.get("name") instanceof String name && !name.isEmpty() && name.codePointCount(0, name.length()) <= 200);
-      require(levels.add(id(level.get("levelId"))));
-    }
-    return new Course(course, count(value.get("totalLessons")), Set.copyOf(levels));
+    return new Course(course, count(value.get("totalLessons")));
   }
 
-  private static String filters(UUID course, UUID level) {
-    return course == null ? "" : "?courseId=" + course + (level == null ? "" : "&levelId=" + level);
+  private static String filters(UUID course) {
+    return course == null ? "" : "?courseId=" + course;
   }
 
   private static void fields(Map<String, Object> value, String... names) {

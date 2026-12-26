@@ -68,16 +68,12 @@ class StatisticsHttpTest {
 
   @Test void invalidFiltersReturn400MissingCourse404AndSourceFailure503() throws Exception {
     mvc.perform(signed("ADMIN", PATH).param("courseId", "invalid")).andExpect(status().isBadRequest());
-    mvc.perform(signed("ADMIN", PATH).param("levelId", StatisticsSourcesTest.LEVEL.toString()))
-        .andExpect(status().isBadRequest());
     String course = StatisticsSourcesTest.COURSE.toString();
     String context = "/internal/v1/courses/" + course + "/context";
     client.failures.put(context, ApiError.missing());
     mvc.perform(signed("ADMIN", PATH).param("courseId", course)).andExpect(status().isNotFound());
     client.failures.remove(context);
     client.responses.put(context, StatisticsSourcesTest.course(StatisticsSourcesTest.COURSE));
-    mvc.perform(signed("ADMIN", PATH).param("courseId", course).param("levelId", UUID.randomUUID().toString()))
-        .andExpect(status().isBadRequest());
     client.failures.put(StatisticsSourcesTest.METRICS, ApiError.dependency());
     mvc.perform(signed("ADMIN", PATH)).andExpect(status().isServiceUnavailable())
         .andExpect(jsonPath("$.code").value("DEPENDENCY_UNAVAILABLE"));

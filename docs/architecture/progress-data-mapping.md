@@ -9,8 +9,8 @@ review hoặc approval của Huy.
 | Logical W3-03 | Physical V1 |
 |---|---|
 | ProcessedEvent | `processed_event`: event_id PK, submission_id, payload_hash, processed_at |
-| LearningHistory | `learning_history`: history UUID, owner, assessment/type, submission/result, Course/Level snapshot, lesson nullable, points/time |
-| LessonCompletion | `lesson_completion`: PK(user_id,lesson_id), immutable course, level/first submission/time |
+| LearningHistory | `learning_history`: history UUID, owner, assessment/type, submission/result, Course snapshot, lesson nullable, points/time |
+| LessonCompletion | `lesson_completion`: PK(user_id,lesson_id), immutable course, first submission/time |
 | CourseProgress | `course_progress`: PK(user_id,course_id), completed_lessons, updated_at |
 | Consumer lock | `learner_lock`: per-user lock trong Progress DB |
 
@@ -18,14 +18,14 @@ History có UNIQUE submission_id và result_id; Completion unique user+lesson.
 NUMERIC giữ điểm thập phân; CHECK bảo vệ earned>=0, max>0, earned<=max.
 Các ID nguồn đều external refs; không FK/join/transaction xuyên service.
 
-Consumer kiểm schema v1, UUID/time/UTC, Kafka key=userId và điểm. Event trùng cùng
+Consumer kiểm schema v1 và v2, UUID/time/UTC, Kafka key=userId và điểm. Event trùng cùng
 payload là no-op; eventId mới/cùng submission cùng payload không nhân History.
 Payload conflict không ghi đè; rollback và chuyển retry/DLT theo phân loại lỗi.
 ProcessedEvent + History + Completion + count projection commit trước Kafka ACK.
 
 Retake tạo History mới, không nhân Completion. Quiz/Test không tạo Completion.
 Event đến lệch thứ tự giữ snapshot của lần hoàn thành sớm nhất theo completedAt,
-tie-break bằng submissionId. Thay current setup không gán lại Course/Level lịch sử.
+tie-break bằng submissionId. Thay current setup không gán lại Course lịch sử.
 
 CourseProgress trong DB chỉ giữ count projection, không nhân bản denominator
 sống của Content. API lấy tổng tất cả persisted Lessons qua Content owner API,
@@ -42,4 +42,4 @@ triển khai, không ký duyệt hoặc đổi approved baseline thay thành vi�
 
 ## Tích hợp final 10/12/2026
 
-Statistics đã có implementation: global Learner count, current cohort, first-completion snapshots, Result start snapshots và các average đúng null/zero. Owner APIs đọc đủ trang; nguồn bắt buộc lỗi trả 503. Kafka recoverer dùng topic assessment.completed.v1.DLT, giữ key/payload và chỉ recover offset sau khi gửi thành công. Kết quả nghiệm thu hiện hành theo [verification](../verification.md); các giới hạn foundation phía trên là lịch sử.
+Statistics đã có implementation: global Learner count, current cohort, first-completion snapshots, Result start snapshots và các average đúng null/zero. Owner APIs đọc đủ trang; nguồn bắt buộc lỗi trả 503. Kafka recoverer dùng topic assessment.completed.v2.DLT, giữ key/payload và chỉ recover offset sau khi gửi thành công. Kết quả nghiệm thu hiện hành theo [verification](../verification.md); các giới hạn foundation phía trên là lịch sử.

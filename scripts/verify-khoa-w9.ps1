@@ -93,7 +93,7 @@ try {
  @{
   environment='TEST'; runtimeMode='DOCKER'; backendSha=$w9BackendSha
   gatewayUrl=$env:GATEWAY_URL; assessmentUrl='http://127.0.0.1:8090'; assessmentUrlFromContent='http://assessment-live:8090'
-  courseId=$w9Fixture.courseId; levelId=$w9Fixture.levelId
+  courseId=$w9Fixture.courseId
   assessment=@{kind='LIVE';sourceSha=$w9OwnerSha;image=$w9AssessmentImage;dbEngine="PostgreSQL $w9DbVersion";migration=$w9Migration;seedCommand='verify-assessment-live.py --phase seed (Admin API)';runtimeEvidence='audit.json + manifest.json'}
  } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $w9Manifest -Encoding utf8
  Invoke-W9Readiness 'prepare' $w9Manifest

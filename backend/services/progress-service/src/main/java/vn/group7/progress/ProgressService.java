@@ -54,8 +54,8 @@ public class ProgressService {
     }
     db.update(
         "INSERT INTO"
-            + " learning_history(history_id,user_id,assessment_id,assessment_type,submission_id,result_id,course_id,level_id_at_start,lesson_id,earned_points,max_points,completed_at,payload_hash)"
-            + " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            + " learning_history(history_id,user_id,assessment_id,assessment_type,submission_id,result_id,course_id,lesson_id,earned_points,max_points,completed_at,payload_hash)"
+            + " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
         UUID.randomUUID(),
         e.userId(),
         e.assessmentId(),
@@ -63,7 +63,6 @@ public class ProgressService {
         e.submissionId(),
         e.resultId(),
         e.courseId(),
-        e.levelId(),
         e.lessonId(),
         e.earned(),
         e.max(),
@@ -78,12 +77,11 @@ public class ProgressService {
       if (completions.isEmpty())
         db.update(
             "INSERT INTO"
-                + " lesson_completion(user_id,lesson_id,course_id,level_id_at_first_completion,first_submission_id,completed_at)"
-                + " VALUES(?,?,?,?,?,?)",
+                + " lesson_completion(user_id,lesson_id,course_id,first_submission_id,completed_at)"
+                + " VALUES(?,?,?,?,?)",
             e.userId(),
             e.lessonId(),
             e.courseId(),
-            e.levelId(),
             e.submissionId(),
             Timestamp.from(e.completedAt()));
       else {
@@ -97,9 +95,8 @@ public class ProgressService {
                     < 0)
           db.update(
               "UPDATE lesson_completion SET"
-                  + " level_id_at_first_completion=?,first_submission_id=?,completed_at=? WHERE"
+                  + " first_submission_id=?,completed_at=? WHERE"
                   + " user_id=? AND lesson_id=?",
-              e.levelId(),
               e.submissionId(),
               Timestamp.from(e.completedAt()),
               e.userId(),
@@ -194,8 +191,6 @@ public class ProgressService {
         row.get("result_id").toString(),
         "courseId",
         row.get("course_id").toString(),
-        "levelIdAtStart",
-        row.get("level_id_at_start").toString(),
         "lessonId",
         row.get("lesson_id") == null ? null : row.get("lesson_id").toString(),
         "earnedPoints",

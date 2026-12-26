@@ -99,9 +99,8 @@ public class AssessmentController {
 
   @GetMapping("/internal/v1/statistics/assessment-results")
   public Map<String, Object> statistics(
-      @RequestParam(required = false) String courseId,
-      @RequestParam(required = false) String levelId) {
-    return service.statistics(optionalId(courseId), optionalId(levelId));
+      @RequestParam(required = false) String courseId) {
+    return service.statistics(optionalId(courseId));
   }
 
   @PostMapping("/api/v1/assessments/{assessmentId}/attempts")

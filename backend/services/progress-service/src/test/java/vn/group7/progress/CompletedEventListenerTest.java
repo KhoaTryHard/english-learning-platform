@@ -36,7 +36,7 @@ class CompletedEventListenerTest {
     var event = ProgressServiceTest.event("EXERCISE", ProgressServiceTest.LESSON);
     var record =
         new ConsumerRecord<String, String>(
-            "assessment.completed.v1", 0, 0, ProgressServiceTest.USER.toString(), Json.text(event));
+            "assessment.completed.v2", 0, 0, ProgressServiceTest.USER.toString(), Json.text(event));
     var acknowledged = new AtomicBoolean();
     listener.receive(
         record,
@@ -56,7 +56,7 @@ class CompletedEventListenerTest {
         IllegalArgumentException.class,
         () ->
             listener.receive(
-                new ConsumerRecord<String, String>("assessment.completed.v1", 0, 0, "wrong", "{}"),
+                new ConsumerRecord<String, String>("assessment.completed.v2", 0, 0, "wrong", "{}"),
                 () -> ack.set(true)));
     assertFalse(ack.get());
   }
@@ -74,7 +74,7 @@ class CompletedEventListenerTest {
           () ->
               listener.receive(
                   new ConsumerRecord<String, String>(
-                      "assessment.completed.v1",
+                      "assessment.completed.v2",
                       0,
                       0,
                       ProgressServiceTest.USER.toString(),

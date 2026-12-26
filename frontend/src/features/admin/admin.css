@@ -628,6 +628,7 @@
 /* ==================== Statistics Specifics ==================== */
 .ad-statfilter .statistics-filter-grid {
   margin: 0;
+  grid-template-columns: 1fr;
 }
 
 .ad-sync-bar {

@@ -9,30 +9,16 @@ import { StatsTotals } from './Overview';
 
 export function StatisticsPage() {
   const [courseId, setCourseId] = useState('');
-  const [levelId, setLevelId] = useState('');
-  const [filter, setFilter] = useState({ courseId: '', levelId: '', levelName: '' });
+  const [filter, setFilter] = useState('');
 
   const courses = useResource(
     useCallback((signal: AbortSignal) => allPages<Schema<'Course'>>('/admin/courses', signal), []),
-  );
-  const levels = useResource(
-    useCallback(
-      (signal: AbortSignal) =>
-        courseId
-          ? allPages<Schema<'Level'>>(
-              '/admin/courses/' + encodeURIComponent(courseId) + '/levels',
-              signal,
-            )
-          : Promise.resolve([]),
-      [courseId],
-    ),
   );
   const resource = useResource(
     useCallback(
       (signal: AbortSignal) => {
         const query = new URLSearchParams();
-        if (filter.courseId) query.set('courseId', filter.courseId);
-        if (filter.levelId) query.set('levelId', filter.levelId);
+        if (filter) query.set('courseId', filter);
         return request<Schema<'Statistics'>>(`/admin/statistics${query.size ? `?${query}` : ''}`, {
           signal,
         });
@@ -67,11 +53,7 @@ export function StatisticsPage() {
         className="panel stack ad-statfilter"
         onSubmit={(event) => {
           event.preventDefault();
-          setFilter({
-            courseId,
-            levelId,
-            levelName: levels.data?.find((l) => l.levelId === levelId)?.name ?? '',
-          });
+          setFilter(courseId);
         }}
       >
         <div className="admin-form-grid statistics-filter-grid">
@@ -82,7 +64,6 @@ export function StatisticsPage() {
               value={courseId}
               onChange={(event) => {
                 setCourseId(event.target.value);
-                setLevelId('');
               }}
             >
               <option value="">Tất cả khóa học</option>
@@ -93,35 +74,7 @@ export function StatisticsPage() {
               ))}
             </select>
           </label>
-          <label>
-            Trình độ
-            <select
-              value={levelId}
-              onChange={(event) => setLevelId(event.target.value)}
-              disabled={!courseId || !levels.data?.length}
-            >
-              <option value="">
-                {courseId && levels.loading ? 'Đang tải trình độ…' : 'Tất cả trình độ'}
-              </option>
-              {levels.data?.map((level) => (
-                <option key={level.levelId} value={level.levelId}>
-                  {level.name}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
-        {courseId && levels.error ? (
-          <div role="alert" className="notice error">
-            Không tải được trình độ.{' '}
-            <button type="button" className="text-button" onClick={levels.retry}>
-              Thử lại
-            </button>
-          </div>
-        ) : null}
-        {courseId && levels.data?.length === 0 && (
-          <small className="muted">Khóa học này chưa có trình độ.</small>
-        )}
         <div className="inline-actions">
           <button className="button" type="submit">
             <Filter size={15} aria-hidden="true" />
@@ -188,12 +141,8 @@ export function StatisticsPage() {
                 <div className="ad-statlist">
                   {resource.data.courses.map((row, index) => {
                     const courseName = courseNameOf(row.courseId);
-                    const levelLabel = row.levelId
-                      ? (row.levelId === filter.levelId && filter.levelName) ||
-                        'Chưa có tên trình độ'
-                      : 'Tất cả';
                     return (
-                      <StaggerItem key={`${row.courseId}-${row.levelId}`} index={index + 1}>
+                      <StaggerItem key={row.courseId} index={index + 1}>
                         <section className="panel stack ad-stat-card">
                           <div className="between">
                             <div className="admin-row-identity">
@@ -202,7 +151,6 @@ export function StatisticsPage() {
                               </span>
                               <div>
                                 <h2>{courseName}</h2>
-                                <small className="muted">Trình độ: {levelLabel}</small>
                               </div>
                             </div>
                             <Badge tone={row.currentLearnerCount > 0 ? 'primary' : 'neutral'}>
@@ -249,7 +197,7 @@ export function StatisticsPage() {
         <ul>
           <li>Tổng số học viên luôn tính trên toàn hệ thống.</li>
           <li>Tiến độ tính trên tất cả bài học, kể cả học viên chưa bắt đầu.</li>
-          <li>Mỗi bài học chỉ tính lần hoàn thành đầu tiên, theo khóa và trình độ lúc đó.</li>
+          <li>Mỗi bài học chỉ tính lần hoàn thành đầu tiên trong khóa học.</li>
           <li>Lượt làm gồm cả lượt làm lại và hết giờ. Điểm trung bình chỉ tính Quiz và Test.</li>
         </ul>
       </details>

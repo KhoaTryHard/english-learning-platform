@@ -160,7 +160,7 @@ def sync_questions(admin, assessment, source):
 
 def catalog(admin, data, state):
     courses = {c["courseId"]: c for c in admin.rows("/admin/courses")}
-    require(set(courses) == {c["courseId"] for c in data["courses"]}, "Check the isolated Course/Level seed")
+    require(set(courses) == {c["courseId"] for c in data["courses"]}, "Check the isolated Course seed")
     for source in data["courses"]:
         course = courses[source["courseId"]]
         require(course["name"] == source["name"], "Course name mismatch")
@@ -248,9 +248,8 @@ def take(admin, student, state, source, user, mode, correct):
         require(result["earnedPoints"] == len(answers), f"Unexpected score: {key}")
 
 
-def setup(student, course, index):
-    student.call("PUT", "/me/learning-setup", dict(
-        courseId=course["courseId"], levelId=course["levels"][index]["levelId"]))
+def setup(student, course):
+    student.call("PUT", "/me/learning-setup", {"courseId": course["courseId"]})
 
 
 def activity(admin, student, data, state, number):
@@ -258,8 +257,7 @@ def activity(admin, student, data, state, number):
     key = course["key"]
     if number <= 5:
         return
-    level = ((number - 1) // 3) % 3
-    setup(student, course, level)
+    setup(student, course)
     if number <= 10:
         return
     for word in state["words"][key + "/lesson-01"][:3]:
@@ -276,7 +274,6 @@ def activity(admin, student, data, state, number):
             take(admin, student, state, assessments[key + "/review-2"], number, "quiz", number % 9)
             take(admin, student, state, assessments[key + "/review-3"], number, "test", number)
     else:
-        setup(student, course, (level + 1) % 3)
         take(admin, student, state, assessments[key + "/lesson-01/exercise"], number, "retry", 6)
         take(admin, student, state, assessments[key + "/review-2"], number, "timeout", 0)
         take(admin, student, state, assessments[key + "/lesson-04/exercise"], number, "open", 2)
@@ -380,8 +377,7 @@ def verify(admin, data, state):
         course_id = course["courseId"]
         require(setup_data["courseId"] == (course_id if number > 5 else None), user + " setup")
         if 6 <= number <= 8:
-            levels = student.rows(f"/courses/{course_id}/levels")
-            require({v["levelId"] for v in levels} == {v["levelId"] for v in course["levels"]}, "Levels")
+            require({"courseId": course_id} in setup_data["enrollments"], "Enrollment")
             for lesson in data["lessons"]:
                 if lesson["courseKey"] != course["key"]:
                     continue
@@ -418,7 +414,7 @@ def verify(admin, data, state):
         if number > 10:
             require(len(student.rows("/me/vocabulary")) == 3, user + " saved vocabulary")
         if number > 20:
-            require(len({row["levelIdAtStart"] for row in history}) == 2, user + " level change")
+            require(all(row["courseId"] == course_id for row in history), user + " course history")
         student.call("POST", "/auth/logout", expected=204)
         print("Verified", user, flush=True)
     require(counts == Counter(EXERCISE=115, QUIZ=20, TEST=5, timeouts=5, open=5, blocked=5), str(counts))

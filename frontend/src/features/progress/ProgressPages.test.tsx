@@ -41,10 +41,9 @@ it('keeps a null denominator distinct from zero and refreshes server progress', 
   );
 });
 
-it('loads every history page, retains retakes and old course/level snapshots', async () => {
+it('loads every history page, retains retakes and old course snapshots', async () => {
   const currentCourse = courses[0].courseId;
-  const oldCourse = demoId(888),
-    oldLevel = demoId(889);
+  const oldCourse = demoId(888);
   const requests: number[] = [];
   server.use(
     http.get('*/api/v1/me/history', ({ request }) => {
@@ -59,7 +58,6 @@ it('loads every history page, retains retakes and old course/level snapshots', a
             assessmentId: demoId(830),
             assessmentType: 'EXERCISE',
             courseId: page ? oldCourse : currentCourse,
-            levelIdAtStart: page ? oldLevel : demoId(12),
             lessonId: demoId(840),
             earnedPoints: 0,
             maxPoints: 1,
@@ -75,15 +73,13 @@ it('loads every history page, retains retakes and old course/level snapshots', a
     }),
   );
   show(<HistoryPage />);
-  // Today's enrollment is B1, but the first attempt was taken at B2.
-  expect(await screen.findByText('B2')).toBeInTheDocument();
-  expect(screen.getByText('Chưa rõ trình độ')).toBeInTheDocument();
-  expect(screen.queryByText(oldLevel)).not.toBeInTheDocument();
+  await screen.findAllByRole('link', { name: '0/1 · 0% →' });
+  expect(screen.queryByText('Trình độ lúc làm bài')).not.toBeInTheDocument();
   expect(screen.queryByText(oldCourse)).not.toBeInTheDocument();
   expect(requests).toEqual([0, 1]);
   expect(screen.getAllByRole('link', { name: '0/1 · 0% →' })).toHaveLength(2);
   const search = screen.getByRole('textbox', { name: 'Tìm lịch sử' });
-  await userEvent.type(search, 'b2');
+  await userEvent.type(search, courses[0].name);
   expect(screen.getAllByRole('link', { name: '0/1 · 0% →' })).toHaveLength(1);
   await userEvent.clear(search);
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Lọc khóa học' }), oldCourse);

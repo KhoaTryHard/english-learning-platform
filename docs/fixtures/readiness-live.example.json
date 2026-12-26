@@ -5,7 +5,6 @@
   "assessmentUrl": "http://127.0.0.1:8090",
   "assessmentUrlFromContent": "http://assessment-live:8090",
   "courseId": "10000000-0000-4000-8000-000000000001",
-  "levelId": "10000000-0000-4000-8000-000000000002",
   "assessment": {
     "kind": "LIVE",
     "sourceSha": "REPLACE_WITH_HUY_FULL_IMPLEMENTATION_SHA",

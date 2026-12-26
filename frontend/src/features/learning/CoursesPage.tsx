@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -15,12 +15,41 @@ import type { Schema } from '../../shared/api/client';
 import { useCourseEnrollment, useLearning } from '../learning-setup/LearningProvider';
 import { api } from '../../shared/api/platform';
 import { useResource } from '../../shared/hooks/useResource';
-import { Empty, ErrorState, Loading, PageHeading } from '../../shared/ui/States';
+import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
 import { Badge } from '../../shared/ui/Primitives';
 import { CourseCoverArt } from '../../shared/ui/Illustrations';
 import { EASE_OUT_QUINT, MotionProgress, ProgressRing } from '../../shared/ui/Motion';
 import { loadCourseTree } from './courseTree';
 import { lessonDisplay, moduleTitle } from '../../shared/ui/learningTitles';
+
+function EnrollButton({ courseId }: { courseId: string }) {
+  const { saveEnrollment } = useLearning();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>();
+
+  async function enroll() {
+    if (busy) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      await saveEnrollment({ courseId });
+      navigate(`/courses/${courseId}`);
+    } catch (cause) {
+      setError(cause);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <button type="button" className="button" disabled={busy} onClick={enroll}>
+        {busy ? 'Đang đăng ký…' : 'Đăng ký học'} <ArrowRight size={16} aria-hidden="true" />
+      </button>
+      <FormError error={error} />
+    </>
+  );
+}
 
 function CourseCard({ course, index }: { course: Schema<'Course'>; index: number }) {
   const { enrollments, setup } = useLearning();
@@ -34,14 +63,6 @@ function CourseCard({ course, index }: { course: Schema<'Course'>; index: number
       [courseId, joined],
     ),
   );
-  const levels = useResource(
-    useCallback(
-      (signal: AbortSignal) => (joined ? api.levels(courseId, signal) : Promise.resolve([])),
-      [courseId, joined],
-    ),
-  );
-  const level = levels.data?.find((item) => item.levelId === enrollment?.levelId);
-  const setupUrl = `/setup?courseId=${encodeURIComponent(courseId)}`;
   return (
     <motion.article
       className={`panel course-card${current ? ' current' : ''}`}
@@ -54,7 +75,6 @@ function CourseCard({ course, index }: { course: Schema<'Course'>; index: number
       <div className="course-card-body">
         <div className="course-card-heading">
           <h3>{name}</h3>
-          {level && <Badge tone="primary">{level.name}</Badge>}
         </div>
         {joined && (
           <div className="course-card-progress">
@@ -85,18 +105,11 @@ function CourseCard({ course, index }: { course: Schema<'Course'>; index: number
         )}
         <div className="course-card-footer inline-actions">
           {joined ? (
-            <>
-              <Link className="button" to={`/courses/${courseId}`}>
-                Vào khóa học <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link className="text-link-action" to={setupUrl}>
-                Đổi trình độ
-              </Link>
-            </>
-          ) : (
-            <Link className="button secondary" to={setupUrl}>
-              Tham gia khóa học <ArrowRight size={16} aria-hidden="true" />
+            <Link className="button" to={`/courses/${courseId}`}>
+              Tiếp tục học <ArrowRight size={16} aria-hidden="true" />
             </Link>
+          ) : (
+            <EnrollButton courseId={courseId} />
           )}
         </div>
       </div>
@@ -173,9 +186,7 @@ export function CoursePage() {
     return (
       <Empty title="Bạn chưa tham gia khóa học này.">
         <div className="inline-actions">
-          <Link className="button" to={`/setup?courseId=${encodeURIComponent(courseId)}`}>
-            Tham gia khóa học
-          </Link>
+          <EnrollButton courseId={courseId} />
           <Link className="button secondary" to="/courses">
             Về danh sách khóa học
           </Link>

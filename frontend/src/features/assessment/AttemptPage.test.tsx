@@ -26,17 +26,17 @@ function renderAttempt(id: string) {
   );
 }
 
-it('uses the level of the assessment course and keeps the snapshot after a level change', async () => {
-  await api.updateSetup({ courseId: demoId(2), levelId: demoId(21) });
+it('keeps each assessment linked to its original course after switching', async () => {
+  await api.updateSetup({ courseId: demoId(2) });
   const attempt = await api.startAttempt(demoId(501), crypto.randomUUID());
   expect(attempt.courseId).toBe(demoId(1));
-  expect(attempt.levelIdAtStart).toBe(demoId(11));
-  const setup = await api.updateSetup({ courseId: demoId(1), levelId: demoId(12) });
+  expect(attempt).not.toHaveProperty('levelIdAtStart');
+  const setup = await api.updateSetup({ courseId: demoId(1) });
   expect(setup.enrollments).toHaveLength(2);
-  expect(setup.enrollments).toContainEqual({ courseId: demoId(2), levelId: demoId(21) });
-  expect((await api.attempt(attempt.attemptId)).levelIdAtStart).toBe(demoId(11));
+  expect(setup.enrollments).toContainEqual({ courseId: demoId(2) });
+  expect((await api.attempt(attempt.attemptId)).courseId).toBe(demoId(1));
   const retake = await api.startAttempt(demoId(501), crypto.randomUUID());
-  expect(retake.levelIdAtStart).toBe(demoId(12));
+  expect(retake.courseId).toBe(demoId(1));
 });
 
 it('saves a FALSE answer and waits for ACK before submitting', async () => {

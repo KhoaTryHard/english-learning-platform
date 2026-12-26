@@ -2016,76 +2016,6 @@ html:has(.mock-banner) {
   gap: 5px;
 }
 
-/* ==================== Setup & Onboarding ==================== */
-.setup-step-heading {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.setup-step-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.9375rem;
-  flex: none;
-}
-
-.choice-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.course-choice {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 0;
-  border: 2px solid var(--border);
-  border-radius: var(--radius-panel);
-  background: var(--surface);
-  overflow: hidden;
-  cursor: pointer;
-  box-shadow: var(--shadow-card);
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
-}
-
-.course-choice input[type='radio'],
-.level-choice input[type='radio'] {
-  position: absolute;
-  opacity: 0;
-  width: 20px;
-  height: 20px;
-  top: 16px;
-  right: 16px;
-}
-
-.course-choice:has(input:focus-visible),
-.level-choice:has(input:focus-visible) {
-  outline: 2.5px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.course-choice:hover:not(.selected) {
-  border-color: var(--primary-border);
-  box-shadow: var(--shadow-md);
-}
-
-.course-choice.selected {
-  border-color: var(--primary);
-  background: var(--primary-subtle);
-}
-
 .course-cover-art {
   width: 100%;
   height: 112px;
@@ -2096,117 +2026,6 @@ html:has(.mock-banner) {
   width: 100%;
   height: 100%;
   display: block;
-}
-
-.course-choice-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px 20px 20px;
-  flex: 1;
-}
-
-.course-choice-body h3 {
-  font-size: 1.125rem;
-}
-
-.choice-check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface);
-  color: #ffffff;
-  flex: none;
-}
-
-.choice-check.checked {
-  border-color: var(--primary);
-  background: var(--primary);
-}
-
-.choice-cta {
-  margin-top: auto;
-  display: inline-flex;
-  align-items: center;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--primary);
-}
-
-.level-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 14px;
-}
-
-.level-choice {
-  position: relative;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 18px;
-  border-radius: var(--radius-md);
-  border: 2px solid var(--border);
-  background: var(--surface);
-  cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out);
-}
-
-.level-choice strong {
-  flex: 1;
-  font-size: 1rem;
-}
-
-.level-choice:hover:not(.selected) {
-  border-color: var(--primary-border);
-  background: var(--primary-subtle);
-}
-
-.level-choice.selected {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-}
-
-.level-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  flex: none;
-}
-
-.level-choice.selected .level-icon {
-  background: var(--primary);
-  color: #ffffff;
-}
-
-.setup-confirm-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-}
-
-.setup-reassurance {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
 }
 
 /* ==================== Courses & Course Detail ==================== */
@@ -4844,7 +4663,6 @@ html:has(.resume-test[open]) {
     border-bottom: 1px solid var(--border);
   }
 
-  .history-table td:nth-child(3),
   .history-table td:last-child {
     text-align: right;
   }

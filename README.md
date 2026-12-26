@@ -1,5 +1,12 @@
 # English Learning Platform
 
+## Đăng ký nhiều khóa học
+
+Học viên chọn **Đăng ký học** trên thẻ khóa học. Khi đã đăng ký, chọn **Tiếp tục học** để quay lại. Mỗi khóa có tiến độ riêng. Thống kê toàn hệ thống đếm mỗi học viên một lần.
+
+Xem [API công khai v0.3](contracts/http/public-v0.3.yaml), [API nội bộ v0.3](docs/contracts/internal-v0.3.yaml) và [hướng dẫn nâng cấp](docs/contracts/course-enrollment-v0.3.md).
+
+
 MVP học tiếng Anh dùng React/TypeScript, Java25/Spring Boot4.0.8, bốn PostgreSQL17 và Kafka. Docker final chạy frontend Nginx, Gateway, User, Content, Assessment và Progress/Statistics thật. Hướng dẫn hiện hành: [demo local](docs/runbooks/khoa-local-demo.md), [kiểm thử](docs/verification.md), [traceability](docs/traceability.md).
 
 Bàn giao đồ án hiện hành: [gói hồ sơ và phiếu nghiệm thu](docs/delivery/handoff-2026-12-18.md), [thứ tự việc Khoa/Huy/Hưng](docs/planning/closeout-2026-12-18.md). Xác nhận thành viên và release main còn PENDING; production HOLD. [Evidence MVP ngày 10/12](docs/evidence/final-2026-12-10/manifest.json) được giữ riêng theo đúng source đã kiểm thử.

@@ -68,9 +68,9 @@ export function LessonPage() {
             <div className="inline-actions">
               <Link
                 className="button"
-                to={`/setup?courseId=${encodeURIComponent(data.lesson.courseId)}`}
+                to={`/courses/${encodeURIComponent(data.lesson.courseId)}`}
               >
-                Tham gia khóa học
+                Xem khóa học
               </Link>
               <Link className="button secondary" to="/courses">
                 Về danh sách khóa học

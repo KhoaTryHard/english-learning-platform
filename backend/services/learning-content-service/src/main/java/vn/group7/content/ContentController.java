@@ -102,42 +102,6 @@ public class ContentController {
     return store.get("courses", Input.id(id), true);
   }
 
-  @GetMapping("/api/v1/courses/{id}/levels")
-  Map<String, Object> levels(
-      @PathVariable String id,
-      @RequestParam(required = false) Integer page,
-      @RequestParam(required = false) Integer size) {
-    return courseLevels(id, page, size, true);
-  }
-
-  @GetMapping("/api/v1/admin/courses/{id}/levels")
-  Map<String, Object> adminLevels(
-      @PathVariable String id,
-      @RequestParam(required = false) Integer page,
-      @RequestParam(required = false) Integer size) {
-    return courseLevels(id, page, size, false);
-  }
-
-  private Map<String, Object> courseLevels(
-      String id, Integer page, Integer size, boolean publishedOnly) {
-    UUID uid = Input.id(id);
-    store.get("courses", uid, publishedOnly);
-    int p = Input.page(page), s = Input.size(size);
-    var levels = store.levels(uid);
-    int start = (int) Math.min((long) p * s, levels.size());
-    return Map.of(
-        "items",
-        levels.subList(start, Math.min(start + s, levels.size())),
-        "page",
-        p,
-        "size",
-        s,
-        "totalElements",
-        levels.size(),
-        "totalPages",
-        (levels.size() + s - 1) / s);
-  }
-
   @GetMapping("/api/v1/courses/{id}/modules")
   Map<String, Object> modules(
       @PathVariable String id,

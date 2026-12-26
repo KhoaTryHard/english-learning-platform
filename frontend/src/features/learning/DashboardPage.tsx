@@ -61,8 +61,8 @@ export function DashboardPage() {
       <>
         <PageHeading title={`Chào ${user?.fullName || 'bạn'}`} />
         <Empty title="Bạn chưa tham gia khóa học nào.">
-          <Link className="button" to="/setup">
-            Chọn khóa học và trình độ →
+          <Link className="button" to="/courses">
+            Chọn khóa học →
           </Link>
         </Empty>
       </>

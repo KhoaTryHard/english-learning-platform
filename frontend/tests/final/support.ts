@@ -6,9 +6,7 @@ import type { Page as ApiPage, Schema } from '../../src/shared/api/client';
 
 export const origin = 'http://127.0.0.1:5173';
 export const courseId = '10000000-0000-4000-8000-000000000001';
-export const levelId = '10000000-0000-4000-8000-000000000002';
 export const otherCourseId = '20000000-0000-4000-8000-000000000001';
-export const otherLevelId = '20000000-0000-4000-8000-000000000002';
 export const password = 'FinalBrowserLearning2026!';
 export const unique = () => crypto.randomUUID().slice(0, 12);
 
@@ -111,11 +109,16 @@ export async function register(page: Page, label: string) {
   return { email, profile };
 }
 
-export async function chooseSetup(page: Page, course = courseId, level = levelId) {
+export async function chooseSetup(page: Page, course = courseId) {
   await page.goto(`/setup?courseId=${course}`);
-  await page.locator(`input[name="course"][value="${course}"]`).check();
-  await page.locator(`input[name="level"][value="${level}"]`).check();
-  await page.getByRole('button', { name: /Bắt đầu học/ }).click();
+  const button = page.getByRole('button', { name: 'Đăng ký học' });
+  await expect(button.or(page.locator('.course-hero').first()).first()).toBeVisible();
+  if (await button.isVisible()) {
+    await Promise.all([
+      page.waitForResponse((r) => r.url().endsWith('/me/learning-setup') && r.request().method() === 'PUT' && r.ok()),
+      button.click(),
+    ]);
+  }
   await expect(page).toHaveURL(new RegExp(`/courses/${course}$`));
 }
 

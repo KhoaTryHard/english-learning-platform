@@ -9,7 +9,6 @@ import {
   demoId,
   hashPassword,
   lessons,
-  levels,
   modules,
   questions,
   vocabulary,
@@ -58,7 +57,6 @@ export function createHandlers(store: DemoStore, persist: () => void = () => und
       assessmentId: assessment.assessmentId,
       assessmentType: assessment.type,
       courseId: attempt.courseId,
-      levelIdAtStart: attempt.levelIdAtStart,
       lessonId: assessment.lessonId,
       status: timeout ? 'TIMEOUT' : 'SUBMITTED',
       earnedPoints,
@@ -77,7 +75,6 @@ export function createHandlers(store: DemoStore, persist: () => void = () => und
       submissionId: result.submissionId,
       resultId: result.resultId,
       courseId: result.courseId,
-      levelIdAtStart: result.levelIdAtStart,
       lessonId: result.lessonId,
       earnedPoints: result.earnedPoints,
       maxPoints: result.maxPoints,
@@ -188,8 +185,8 @@ export function createHandlers(store: DemoStore, persist: () => void = () => und
       if (path === '/me/learning-setup') {
         if (method === 'PUT') {
           const data = (await request.json()) as Schema<'SetupWrite'>;
-          if (!levels.some((l) => l.levelId === data.levelId && l.courseId === data.courseId))
-            return error(400, 'INVALID_LEVEL', 'Trình độ không thuộc khóa học này.');
+          if (!courses.some((c) => c.courseId === data.courseId && c.published))
+            return error(409, 'LEARNING_SETUP_MISMATCH', 'Khóa học không khả dụng.');
           const others = enrollmentsOf(store.setups[uid]).filter(
             (item) => item.courseId !== data.courseId,
           );
@@ -199,18 +196,13 @@ export function createHandlers(store: DemoStore, persist: () => void = () => und
             updatedAt: new Date().toISOString(),
           };
         }
-        return json(store.setups[uid] || { courseId: null, levelId: null, updatedAt: null });
+        return json(store.setups[uid] || { courseId: null, enrollments: [], updatedAt: null });
       }
       if (path === '/courses') return page(courses, url);
-      const courseMatch = path.match(/^\/courses\/([^/]+)(?:\/(levels|modules))?$/);
+      const courseMatch = path.match(/^\/courses\/([^/]+)(?:\/(modules))?$/);
       if (courseMatch) {
         const c = courses.find((c) => c.courseId === courseMatch[1]);
         if (!c) return error(404, 'CONTENT_UNAVAILABLE', 'Khóa học không khả dụng.');
-        if (courseMatch[2] === 'levels')
-          return page(
-            levels.filter((l) => l.courseId === c.courseId),
-            url,
-          );
         if (courseMatch[2] === 'modules')
           return page(
             modules.filter((m) => m.courseId === c.courseId),
@@ -284,18 +276,17 @@ export function createHandlers(store: DemoStore, persist: () => void = () => und
         const setup = enrollmentsOf(store.setups[uid]).find(
           (item) => item.courseId === assessment.courseId,
         );
-        if (!setup?.levelId)
+        if (!setup)
           return error(
             409,
             'LEARNING_SETUP_MISMATCH',
-            'Hãy chọn Course/Level phù hợp trước khi bắt đầu.',
+            'Bạn chưa đăng ký khóa học này.',
           );
         const now = new Date().toISOString();
         const attempt: Schema<'Attempt'> = {
           attemptId: crypto.randomUUID(),
           assessmentId: assessment.assessmentId,
           courseId: assessment.courseId,
-          levelIdAtStart: setup.levelId,
           status: 'IN_PROGRESS',
           startedAt: now,
           deadlineAt:
@@ -349,7 +340,7 @@ export function createHandlers(store: DemoStore, persist: () => void = () => und
           progress(uid, url.searchParams.get('courseId') || store.setups[uid]?.courseId || ''),
         );
       if (path === '/me/dashboard') {
-        const setup = store.setups[uid] || { courseId: null, levelId: null, updatedAt: null };
+        const setup = store.setups[uid] || { courseId: null, enrollments: [], updatedAt: null };
         return json({
           setup,
           progress: setup.courseId ? progress(uid, setup.courseId) : null,

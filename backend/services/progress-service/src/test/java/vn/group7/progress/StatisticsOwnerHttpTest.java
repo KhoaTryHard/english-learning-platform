@@ -47,7 +47,6 @@ class StatisticsOwnerHttpTest {
           response = cohort;
         } else {
           var row = StatisticsSourcesTest.metrics();
-          row.put("levelId", StatisticsSourcesTest.LEVEL.toString());
           row.put("quizTestScoreSum", new BigDecimal("100.0149999999999999999999999"));
           response = Map.of("courses", List.of(row), "generatedAt", StatisticsSourcesTest.NOW);
         }
@@ -61,11 +60,11 @@ class StatisticsOwnerHttpTest {
     String base = "http://127.0.0.1:" + server.getAddress().getPort();
     var sources = new StatisticsSources(new OwnerClient(new TokenCodec(keys.toString(), "progress")), base, base, base);
     assertEquals(3, sources.courses(StatisticsSourcesTest.COURSE).getFirst().totalLessons());
-    assertEquals(7, sources.cohort(StatisticsSourcesTest.COURSE, StatisticsSourcesTest.LEVEL).totalLearners());
+    assertEquals(7, sources.cohort(StatisticsSourcesTest.COURSE).totalLearners());
     assertEquals(new BigDecimal("100.0149999999999999999999999"),
-        sources.metrics(StatisticsSourcesTest.COURSE, StatisticsSourcesTest.LEVEL).get(StatisticsSourcesTest.COURSE).scoreSum());
+        sources.metrics(StatisticsSourcesTest.COURSE).get(StatisticsSourcesTest.COURSE).scoreSum());
     assertEquals(List.of("/internal/v1/courses/" + StatisticsSourcesTest.COURSE + "/context",
-        "/internal/v1/learners/cohort?courseId=" + StatisticsSourcesTest.COURSE + "&levelId=" + StatisticsSourcesTest.LEVEL + "&page=0&size=100",
-        "/internal/v1/statistics/assessment-results?courseId=" + StatisticsSourcesTest.COURSE + "&levelId=" + StatisticsSourcesTest.LEVEL), calls);
+        "/internal/v1/learners/cohort?courseId=" + StatisticsSourcesTest.COURSE + "&page=0&size=100",
+        "/internal/v1/statistics/assessment-results?courseId=" + StatisticsSourcesTest.COURSE), calls);
   }
 }

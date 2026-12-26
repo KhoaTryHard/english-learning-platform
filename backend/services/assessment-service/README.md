@@ -78,7 +78,7 @@ giữ dữ liệu khi stop. Trên Docker Desktop, User/Content ở host được
 
 ## Seed qua Gateway
 
-Seed User/Course/Level/Module/Lesson tại owner trước. Lesson có thể còn draft;
+Seed User/Course/Module/Lesson tại owner trước. Lesson có thể còn draft;
 Admin cấu hình Exercise xong mới publish Lesson qua Content.
 
 Qua Gateway với phiên ADMIN và CSRF hợp lệ:
@@ -88,7 +88,7 @@ Qua Gateway với phiên ADMIN và CSRF hợp lệ:
    với JSON Question dưới đây. Lưu `questionId` từ response.
 3. `PATCH /api/v1/admin/assessments/{assessmentId}` với `{"ready":true}`.
 4. Khoa gọi readiness bằng service identity `content`, rồi publish Lesson.
-5. Learner có setup đúng Course/Level, start với `Idempotency-Key` UUID mới,
+5. Learner có setup đúng Course, start với `Idempotency-Key` UUID mới,
    save answers, chờ ACK rồi submit không body.
 
 AssessmentCreate:
@@ -120,7 +120,7 @@ seed lại để tránh tạo trùng Exercise. Mapping V1 có một Exercise cho
 - Get Result, list own Attempts/Results với paging/filter theo approved API.
 - Internal readiness: `GET /internal/v1/lessons/{lessonId}/exercise-readiness`, caller `content`.
 - Internal Statistics: `GET /internal/v1/statistics/assessment-results`, caller `progress`;
-  mọi Result theo Course/Level snapshot, gồm retake/TIMEOUT. Tỷ lệ điểm dùng
+  mọi Result theo Course snapshot, gồm retake/TIMEOUT. Tỷ lệ điểm dùng
   phân số chính xác, rồi chuyển tổng thành decimal đủ precision để Progress làm tròn DTO
   hai chữ số đúng ngưỡng; không cộng scorePercent đã làm tròn.
 
@@ -138,7 +138,7 @@ giữ nguyên. Xem `docs/contracts/internal-auth-decision-2026-11-01.md`.
 
 - Start key giữ theo user/operation/request cùng vòng đời attempt; retry giữ
   attempt, retake dùng key mới.
-- Snapshot giữ question/key/points/time/Course/Level; Learner không nhận answer
+- Snapshot giữ question/key/points/time/Course; Learner không nhận answer
   key. Sửa Question không đổi attempt cũ.
 - Exercise không timer; Quiz/Test dùng server deadline. Finalizer chạy định kỳ,
   GET/save/submit cũng kiểm tra hết hạn; resume không reset deadline.
@@ -146,7 +146,7 @@ giữ nguyên. Xem `docs/contracts/internal-auth-decision-2026-11-01.md`.
   có revision để chống stale writes giữa nhiều tab.
 - Submit/finalizer khóa cùng submission; Result unique submission. Result,
   Outbox và trạng thái submission commit trong cùng transaction.
-- Outbox topic `assessment.completed.v1`, key=userId. V2 thêm claim_token/claim_until.
+- Outbox topic `assessment.completed.v2`, key=userId. V2 thêm claim_token/claim_until.
   Relay claim từng event trong transaction ngắn với SKIP LOCKED, lease 60 giây;
   publish ngoài transaction, chờ ACK tối đa 10 giây, rồi mark SENT với đúng token.
   Lỗi gửi/mark giữ PENDING và tăng retry count; crash để lease hết hạn rồi replay

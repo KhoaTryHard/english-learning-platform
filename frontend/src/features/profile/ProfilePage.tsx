@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -7,27 +7,16 @@ import { useAuth } from '../auth/AuthProvider';
 import { useLearning } from '../learning-setup/LearningProvider';
 import { UserFacingError } from '../../shared/ui/messages';
 import { api } from '../../shared/api/platform';
-import { useResource } from '../../shared/hooks/useResource';
 import { FormError, PageHeading } from '../../shared/ui/States';
 import { Avatar, Badge, useToast } from '../../shared/ui/Primitives';
 import { EASE_OUT_QUINT } from '../../shared/ui/Motion';
 
 export function ProfilePage() {
   const { user, setUser } = useAuth();
-  const { setup, course, enrolledCourses } = useLearning();
+  const { course, enrolledCourses } = useLearning();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
-
-  const courseId = setup?.courseId;
-  const levels = useResource(
-    useCallback(
-      (signal: AbortSignal) =>
-        courseId ? api.levels(courseId, signal).catch(() => []) : Promise.resolve([]),
-      [courseId],
-    ),
-  );
-  const currentLevel = levels.data?.find((l) => l.levelId === setup?.levelId);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -128,7 +117,6 @@ export function ProfilePage() {
               <strong className="profile-course-name">
                 {course?.name || 'Chưa chọn khóa học'}
               </strong>
-              {currentLevel && <Badge tone="accent">Trình độ {currentLevel.name}</Badge>}
             </div>
           </div>
           <Link className="button secondary" to="/courses">

@@ -11,7 +11,7 @@ live=importlib.import_module('verify-final-live')
 
 def run():
     owner=live.admin();learner,account=live.register()
-    learner.call('PUT','/me/learning-setup',dict(courseId=live.OTHER,levelId=live.OTHER_LEVEL))
+    learner.call('PUT','/me/learning-setup',dict(courseId=live.OTHER))
     baseline=owner.call('GET','/admin/statistics?courseId='+live.OTHER)['courses'][0]
     live.check('Precision fixture uses Course with no prior Results',baseline['attemptCounts']['QUIZ'],0)
     def scored(points,correct_count):

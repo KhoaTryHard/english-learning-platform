@@ -237,7 +237,7 @@ def run(state, observed, probe):
     check('Owner global equals baseline plus registrations', cohort['globalCount'], expected_global)
     check('Owner cohort includes BLOCKED fixture Learner', blocked in cohort['ids'])
     new_ids = set(observed['createdLearnerIds'])
-    check('New cohort members have null setup', all(row['currentCourseId'] is None and row['currentLevelId'] is None
+    check('New cohort members have null setup', all(row['currentCourseId'] is None
         for row in cohort['items'] if row['userId'] in new_ids))
 
     courses = pages(admin_get, '/admin/courses', 'courseId', 'Final Admin Courses')
@@ -261,7 +261,7 @@ def run(state, observed, probe):
     row_ids = [identity(row['courseId']) for row in rows]
     check('Statistics has no duplicate Course rows', len(row_ids), len(set(row_ids)))
     check('Statistics row set equals independent all-page Admin Course set', sorted(row_ids), sorted(courses['ids']))
-    check('Unfiltered Statistics does not invent Level filters', all(row.get('levelId') is None for row in rows))
+    check('Unfiltered Statistics does not invent Level filters', all('levelId' not in row for row in rows))
     check('Statistics syncState', statistics.get('syncState'), 'EVENTUAL')
     for course in observed['createdCourseIds']:
         filtered = owner.call('GET', '/admin/statistics?courseId=' + course)

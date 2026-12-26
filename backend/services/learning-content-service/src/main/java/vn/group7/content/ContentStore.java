@@ -400,24 +400,8 @@ public class ContentStore {
             "SELECT count(*) FROM lesson l JOIN course_module m USING(module_id) WHERE"
                 + " m.course_id=?",
             id),
-        "levels",
-        levels(id),
         "generatedAt",
         Instant.now().toString());
-  }
-
-  public List<Map<String, Object>> levels(UUID course) {
-    return db.rows("SELECT * FROM level WHERE course_id=? ORDER BY level_id", course).stream()
-        .map(
-            x ->
-                Json.nullable(
-                    "levelId",
-                    x.get("level_id"),
-                    "courseId",
-                    x.get("course_id"),
-                    "name",
-                    x.get("name")))
-        .toList();
   }
 
   public Map<String, Object> lessonContext(UUID id) {

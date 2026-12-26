@@ -136,13 +136,13 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Đọc Course/Level hiện tại
-         * @description Returns the preferred course and all enrolled course and level pairs. A new learner has null preferred IDs and timestamp and an empty list.
+         * Đọc Course hiện tại
+         * @description Returns the preferred course and all enrolled courses. A new learner has null preferred course ID and timestamp and an empty list.
          */
         get: operations["getLearningSetup"];
         /**
-         * Lưu hoặc đổi Course/Level
-         * @description Enroll or update the level in one published course and make it the preferred course. Other enrollments, saved vocabulary and prior results are retained. Validates the course and level with the content service.
+         * Lưu hoặc đổi Course
+         * @description Enroll in a published course and make it the preferred course. Other enrollments, saved vocabulary and prior results are retained. Validates the course with the content service.
          */
         put: operations["putLearningSetup"];
         post?: never;
@@ -205,7 +205,7 @@ export interface paths {
         };
         /**
          * Course khả dụng
-         * @description Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. Level belongs Course; no assumed Level-to-Lesson filter until Huy confirms model. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read.
+         * @description Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read.
          */
         get: operations["listCourses"];
         put?: never;
@@ -225,29 +225,9 @@ export interface paths {
         };
         /**
          * Xem Course
-         * @description Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. Level belongs Course; no assumed Level-to-Lesson filter until Huy confirms model. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read.
+         * @description Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read.
          */
         get: operations["getCourse"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/courses/{courseId}/levels": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Level thuộc Course
-         * @description Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. Level belongs Course; no assumed Level-to-Lesson filter until Huy confirms model. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read.
-         */
-        get: operations["listLevels"];
         put?: never;
         post?: never;
         delete?: never;
@@ -265,7 +245,7 @@ export interface paths {
         };
         /**
          * Module thuộc Course
-         * @description Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. Level belongs Course; no assumed Level-to-Lesson filter until Huy confirms model. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read.
+         * @description Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read.
          */
         get: operations["listModules"];
         put?: never;
@@ -285,7 +265,7 @@ export interface paths {
         };
         /**
          * Lesson thuộc Module
-         * @description Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. Level belongs Course; no assumed Level-to-Lesson filter until Huy confirms model. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read.
+         * @description Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read.
          */
         get: operations["listLessons"];
         put?: never;
@@ -305,7 +285,7 @@ export interface paths {
         };
         /**
          * Học Lesson và học liệu
-         * @description Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. Level belongs Course; no assumed Level-to-Lesson filter until Huy confirms model. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read.
+         * @description Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read.
          */
         get: operations["getLessonLearning"];
         put?: never;
@@ -667,7 +647,7 @@ export interface paths {
         put?: never;
         /**
          * Bắt đầu attempt/retake mới
-         * @description No request body; principal provides userId. Snapshot questions/answer key/points/time and courseId/levelIdAtStart from the enrollment for the assessment course. Missing enrollment returns 409 LEARNING_SETUP_MISMATCH. Same Idempotency-Key returns original attempt201 even after unpublish; new retake new key, unlimited attempts. No one-active-attempt restriction. Snapshot create atomic in Assessment DB; dependency failure before creation503.
+         * @description No request body; principal provides userId. Snapshot questions/answer key/points/time and courseId from the enrollment for the assessment course. Missing enrollment returns 409 LEARNING_SETUP_MISMATCH. Same Idempotency-Key returns original attempt201 even after unpublish; new retake new key, unlimited attempts. No one-active-attempt restriction. Snapshot create atomic in Assessment DB; dependency failure before creation503.
          */
         post: operations["startAttempt"];
         delete?: never;
@@ -953,7 +933,7 @@ export interface paths {
         };
         /**
          * Sáu nhóm thống kê cơ bản
-         * @description Progress orchestrates source APIs User/Content/Assessment. levelId requires courseId and belongs Course else400. Global totalLearners includes all LEARNER statuses once per user. Each course counts its enrolled learners at their current level in that course. Average progress uses that cohort incl0 and all Course Lessons, no learners/no Lessons=>null. Completed count unique first completion Course/Level snapshot; attempt counts all valid Results incl retakes/TIMEOUT; score average all Quiz/Test Results (not best/latest), no results=>null. No time range. Any mandatory source unavailable503; no fake zeros. Eventual History/Progress, per-source timestamps must be reviewed for inconsistent snapshots.
+         * @description Progress orchestrates source APIs User/Content/Assessment. Global totalLearners includes all LEARNER statuses once per user. Each course counts its enrolled learners. Average progress uses that cohort incl0 and all Course Lessons, no learners/no Lessons=>null. Completed count unique first completion Course snapshot; attempt counts all valid Results incl retakes/TIMEOUT; score average all Quiz/Test Results (not best/latest), no results=>null. No time range. Any mandatory source unavailable503; no fake zeros. Eventual History/Progress, per-source timestamps must be reviewed for inconsistent snapshots.
          */
         get: operations["getStatistics"];
         put?: never;
@@ -978,23 +958,6 @@ export interface paths {
          * @description Synchronous atomic file import. Auth/CSRF then target/container/whole file validation before one Content transaction. No skip/update/partial success. Duplicate DB or commit race409 rollback. Validation422, malformed container400, limits413, wrong format415. No business rows on failure; ImportError holds location/counts. Two files are separate transactions. Do not automatically retry after response loss; inspect created records before resending, duplicate returns409.
          */
         post: operations["importVocabulary"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/courses/{courseId}/levels": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List levels for a draft or published course */
-        get: operations["listAdminLevels"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1178,15 +1141,11 @@ export interface components {
         SetupWrite: {
             /** Format: uuid */
             courseId: string;
-            /** Format: uuid */
-            levelId: string;
         };
         Setup: {
             enrollments?: components["schemas"]["SetupWrite"][];
             /** Format: uuid */
             courseId: string | null;
-            /** Format: uuid */
-            levelId: string | null;
             /**
              * Format: date-time
              * @description RFC3339 UTC; server uses Z suffix.
@@ -1219,13 +1178,6 @@ export interface components {
             courseId: string;
             name: string;
             published: boolean;
-        };
-        Level: {
-            /** Format: uuid */
-            levelId: string;
-            /** Format: uuid */
-            courseId: string;
-            name: string;
         };
         ModuleCreate: {
             /** Format: uuid */
@@ -1354,13 +1306,6 @@ export interface components {
         };
         CoursePage: {
             items: components["schemas"]["Course"][];
-            page: number;
-            size: number;
-            totalElements: number;
-            totalPages: number;
-        };
-        LevelPage: {
-            items: components["schemas"]["Level"][];
             page: number;
             size: number;
             totalElements: number;
@@ -1549,8 +1494,6 @@ export interface components {
             /** Format: uuid */
             courseId: string;
             /** Format: uuid */
-            levelIdAtStart: string;
-            /** Format: uuid */
             lessonId: string | null;
             /** @enum {string} */
             status: "SUBMITTED" | "TIMEOUT";
@@ -1573,8 +1516,6 @@ export interface components {
             assessmentId: string;
             /** Format: uuid */
             courseId: string;
-            /** Format: uuid */
-            levelIdAtStart: string;
             /** @enum {string} */
             status: "IN_PROGRESS" | "SUBMITTED" | "TIMEOUT";
             /**
@@ -1606,8 +1547,6 @@ export interface components {
                 assessmentType: "EXERCISE" | "QUIZ" | "TEST";
                 /** Format: uuid */
                 courseId: string;
-                /** Format: uuid */
-                levelIdAtStart: string;
                 /** Format: uuid */
                 lessonId: string | null;
                 /** @enum {string} */
@@ -1667,8 +1606,6 @@ export interface components {
             /** Format: uuid */
             courseId: string;
             /** Format: uuid */
-            levelIdAtStart: string;
-            /** Format: uuid */
             lessonId: string | null;
             earnedPoints: number;
             maxPoints: number;
@@ -1716,8 +1653,6 @@ export interface components {
         CourseStatistics: {
             /** Format: uuid */
             courseId: string;
-            /** Format: uuid */
-            levelId: string | null;
             currentLearnerCount: number;
             averageProgressPercent: number | null;
             completedLessonCount: number;
@@ -1728,7 +1663,7 @@ export interface components {
             };
             averageQuizTestScorePercent: number | null;
         };
-        /** @description Six metric families DD-11. totalLearners counts each learner once. Cohorts use each course enrollment and level. Completions use first-completion snapshot. All Result attempts use start snapshot. No time filter. Average without denominator null. */
+        /** @description Six metric families DD-11. totalLearners counts each learner once. Cohorts use each course enrollment. Completions use first-completion snapshot. All Result attempts use start snapshot. No time filter. Average without denominator null. */
         Statistics: {
             totalLearners: number;
             courses: components["schemas"]["CourseStatistics"][];
@@ -2105,7 +2040,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Đọc Course/Level hiện tại — success */
+            /** @description Đọc Course hiện tại — success */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2136,7 +2071,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Lưu hoặc đổi Course/Level — success */
+            /** @description Lưu hoặc đổi Course — success */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2291,37 +2226,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Course"];
-                };
-            };
-            400: components["responses"]["400"];
-            401: components["responses"]["401"];
-            403: components["responses"]["403"];
-            404: components["responses"]["404"];
-            500: components["responses"]["500"];
-            503: components["responses"]["503"];
-        };
-    };
-    listLevels: {
-        parameters: {
-            query?: {
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path: {
-                courseId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Level thuộc Course — success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LevelPage"];
                 };
             };
             400: components["responses"]["400"];
@@ -3649,7 +3553,6 @@ export interface operations {
         parameters: {
             query?: {
                 courseId?: string;
-                levelId?: string;
             };
             header?: never;
             path?: never;
@@ -3770,33 +3673,6 @@ export interface operations {
                     "application/json": components["schemas"]["ImportError"];
                 };
             };
-        };
-    };
-    listAdminLevels: {
-        parameters: {
-            query?: {
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path: {
-                courseId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Levels in the requested course */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LevelPage"];
-                };
-            };
-            403: components["responses"]["403"];
-            404: components["responses"]["404"];
         };
     };
     uploadAudio: {

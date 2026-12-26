@@ -306,9 +306,8 @@ class UserIntegrationTest {
     }
     var id = (UUID) db.one("SELECT user_id FROM app_user").get("user_id");
     db.run(
-        "INSERT INTO learning_setup(user_id,current_course_id,current_level_id) VALUES(?,?,?)",
+        "INSERT INTO learning_setup(user_id,current_course_id) VALUES(?,?)",
         id,
-        UUID.randomUUID(),
         UUID.randomUUID());
     assertEquals(1, db.count("SELECT count(*) FROM learning_setup"));
     assertThrows(
@@ -317,15 +316,15 @@ class UserIntegrationTest {
   }
 
   @Test
-  void keepsPriorCourseWhenSelectingAnotherAndUpdatesOnlyItsOwnLevel() throws Exception {
+  void keepsPriorCourseWhenSelectingAnotherAndRejoiningIsIdempotent() throws Exception {
     csrf();
     UUID uid = Input.id(registration("parallel@example.com").get("userId").toString());
-    UUID first = UUID.randomUUID(), second = UUID.randomUUID(), level = UUID.randomUUID();
-    db.run("INSERT INTO learning_setup(user_id,current_course_id,current_level_id) VALUES(?,?,?)",
-        uid, first, level);
-    db.run("UPDATE learning_setup SET current_course_id=?,current_level_id=? WHERE user_id=?",
-        second, UUID.randomUUID(), uid);
-    db.run("UPDATE learning_setup SET current_level_id=? WHERE user_id=?", UUID.randomUUID(), uid);
+    UUID first = UUID.randomUUID(), second = UUID.randomUUID();
+    db.run("INSERT INTO learning_setup(user_id,current_course_id) VALUES(?,?)",
+        uid, first);
+    db.run("UPDATE learning_setup SET current_course_id=? WHERE user_id=?",
+        second, uid);
+    db.run("UPDATE learning_setup SET current_course_id=? WHERE user_id=?", second, uid);
     assertEquals(2, db.count("SELECT count(*) FROM course_enrollment WHERE user_id=?", uid));
     var path = "http://localhost:" + port + "/internal/v1/users/" + uid + "/learning-setup?courseId=";
     var request = HttpRequest.newBuilder(URI.create(path + first))
@@ -333,25 +332,25 @@ class UserIntegrationTest {
         .GET().build();
     var setup = Json.map(http.send(request, HttpResponse.BodyHandlers.ofString()).body());
     assertEquals(first.toString(), setup.get("courseId"));
-    assertEquals(level.toString(), setup.get("levelId"));
-    var cohort = Json.map(cohortRequest("?courseId=" + first + "&levelId=" + level).body());
+    assertFalse(setup.containsKey("levelId"));
+    var cohort = Json.map(cohortRequest("?courseId=" + first).body());
     assertEquals(1, ((Number) cohort.get("totalElements")).intValue());
   }
 
   @Test
   void cohortPagingFiltersKeepGlobalCountAndBlockedLearners() throws Exception {
-    UUID course = UUID.randomUUID(), level = UUID.randomUUID();
+    UUID course = UUID.randomUUID();
     for (int i = 0; i < 3; i++) {
       UUID id = UUID.randomUUID();
       db.run("INSERT INTO app_user(user_id,email_normalized,password_hash,role,status)"
           + " VALUES(?,?,?,'LEARNER',?)", id, "cohort" + i + "@example.com", "test-hash",
           i == 0 ? "BLOCKED" : "ACTIVE");
-      if (i < 2) db.run("INSERT INTO learning_setup(user_id,current_course_id,current_level_id)"
-          + " VALUES(?,?,?)", id, course, level);
+      if (i < 2) db.run("INSERT INTO learning_setup(user_id,current_course_id)"
+          + " VALUES(?,?)", id, course);
     }
     var seen = new HashSet<String>();
     for (int page = 0; page < 2; page++) {
-      var response = cohortRequest("?courseId=" + course + "&levelId=" + level + "&size=1&page=" + page);
+      var response = cohortRequest("?courseId=" + course + "&size=1&page=" + page);
       assertEquals(200, response.statusCode(), response.body());
       var body = Json.map(response.body());
       assertEquals(3, ((Number) body.get("totalLearnersGlobal")).intValue());
@@ -377,12 +376,11 @@ class UserIntegrationTest {
   void internalSetupAndCohortRequireOwnerCallers() throws Exception {
     csrf();
     UUID uid = Input.id(registration("internal@example.com").get("userId").toString());
-    UUID course = UUID.randomUUID(), level = UUID.randomUUID();
+    UUID course = UUID.randomUUID();
     db.run(
-        "INSERT INTO learning_setup(user_id,current_course_id,current_level_id) VALUES(?,?,?)",
+        "INSERT INTO learning_setup(user_id,current_course_id) VALUES(?,?)",
         uid,
-        course,
-        level);
+        course);
     db.run("UPDATE app_user SET status='BLOCKED' WHERE user_id=?", uid);
     var request =
         HttpRequest.newBuilder(
@@ -400,9 +398,7 @@ class UserIntegrationTest {
                     "http://localhost:"
                         + port
                         + "/internal/v1/learners/cohort?courseId="
-                        + course
-                        + "&levelId="
-                        + level))
+                        + course))
             .header("Authorization", "Bearer " + TestSupport.caller("progress").service("user"))
             .GET()
             .build();

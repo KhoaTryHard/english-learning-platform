@@ -15,7 +15,6 @@ it('shows weighted points, timeout and a link to retake the same Quiz', async ()
         assessmentId: demoId(510),
         assessmentType: 'QUIZ',
         courseId: courses[0].courseId,
-        levelIdAtStart: demoId(101),
         lessonId: null,
         status: 'TIMEOUT',
         earnedPoints: 1.5,

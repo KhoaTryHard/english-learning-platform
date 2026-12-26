@@ -23,7 +23,6 @@ import vn.group7.core.*;
 class ProgressServiceTest {
   static final UUID USER = UUID.randomUUID(),
       COURSE = UUID.randomUUID(),
-      LEVEL = UUID.randomUUID(),
       LESSON = UUID.randomUUID();
 
   @Configuration
@@ -80,7 +79,7 @@ class ProgressServiceTest {
     boolean down = false;
     Map<String, Object> setup =
         Json.nullable(
-            "courseId", COURSE.toString(), "levelId", LEVEL.toString(), "updatedAt", null);
+            "courseId", COURSE.toString(), "updatedAt", null);
 
     FakeSources() {
       super(null, "", "");
@@ -116,7 +115,7 @@ class ProgressServiceTest {
     sources.down = false;
     sources.setup =
         Json.nullable(
-            "courseId", COURSE.toString(), "levelId", LEVEL.toString(), "updatedAt", null);
+            "courseId", COURSE.toString(), "updatedAt", null);
   }
 
   static Map<String, Object> event(String type, UUID lesson) {
@@ -126,7 +125,7 @@ class ProgressServiceTest {
         "eventType",
         "AssessmentCompleted",
         "schemaVersion",
-        1,
+        2,
         "occurredAt",
         "2026-10-31T08:00:00Z",
         "correlationId",
@@ -147,8 +146,6 @@ class ProgressServiceTest {
             lesson == null ? null : lesson.toString(),
             "courseId",
             COURSE.toString(),
-            "levelIdAtStart",
-            LEVEL.toString(),
             "earnedPoints",
             0,
             "maxPoints",
@@ -239,7 +236,7 @@ class ProgressServiceTest {
     payload(e).put("userId", "not-uuid");
     cases.add(e);
     e = event("QUIZ", null);
-    e.put("schemaVersion", 2);
+    e.put("schemaVersion", 3);
     cases.add(e);
     for (var x : cases) assertThrows(IllegalArgumentException.class, () -> consume(x));
     assertThrows(
@@ -263,22 +260,30 @@ class ProgressServiceTest {
   }
 
   @Test
-  void courseLevelSnapshotsSurviveSetupChangeAndLateArrival() {
+  void replaysLegacyEventWithoutDuplicatingHistory() {
+    var old = event("EXERCISE", LESSON);
+    old.put("schemaVersion", 1);
+    payload(old).put("levelIdAtStart", UUID.randomUUID().toString());
+    consume(old);
+    consume(old);
+    assertEquals(1, db.queryForObject("SELECT count(*) FROM learning_history", Integer.class));
+    assertEquals(1, db.queryForObject("SELECT count(*) FROM lesson_completion", Integer.class));
+  }
+
+  @Test
+  void courseSnapshotsSurviveSetupChangeAndLateArrival() {
     var later = event("EXERCISE", LESSON);
-    payload(later).put("levelIdAtStart", UUID.randomUUID().toString());
     payload(later).put("completedAt", "2026-10-31T09:00:00Z");
     consume(later);
     var earlier = event("EXERCISE", LESSON);
     consume(earlier);
     assertEquals(
-        LEVEL,
+        UUID.fromString(payload(earlier).get("submissionId").toString()),
         db.queryForObject(
-            "SELECT level_id_at_first_completion FROM lesson_completion", UUID.class));
+            "SELECT first_submission_id FROM lesson_completion", UUID.class));
     sources.setup =
         Json.nullable(
             "courseId",
-            UUID.randomUUID().toString(),
-            "levelId",
             UUID.randomUUID().toString(),
             "updatedAt",
             null);
@@ -315,7 +320,7 @@ class ProgressServiceTest {
   @Test
   void dashboardRetainsHistoryWithoutCurrentSetupAndLimitsToFive() {
     for (int i = 0; i < 7; i++) consume(event("QUIZ", null));
-    sources.setup = Json.nullable("courseId", null, "levelId", null, "updatedAt", null);
+    sources.setup = Json.nullable("courseId", null, "updatedAt", null);
     var dashboard = service.dashboard(USER);
     assertNull(dashboard.get("progress"));
     assertEquals(5, ((List<?>) dashboard.get("recentHistory")).size());

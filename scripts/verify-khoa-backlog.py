@@ -127,6 +127,7 @@ def ready_lesson(admin, course, lesson):
 
 def core(state, path):
     admin = admin_client()
+    smoke.check_session_and_audio(admin)
     learner, first = register()
     other, second = register()
     credentials = path.with_suffix('.credentials.json')
@@ -145,8 +146,8 @@ def core(state, path):
     course_record = admin.op('createCourse', {'name': 'Backlog ' + uuid.uuid4().hex})
     admin.op('patchCourse', {'name': 'Backlog renamed ' + uuid.uuid4().hex}, params={'courseId': course_record['courseId']})
     seed = json.loads((ROOT / 'docs/fixtures/khoa-backlog-course-levels.json').read_text())
-    course, level = seed['courses'][0]['courseId'], seed['levels'][0]['levelId']
-    state.update(courseId=course, levelId=level, emptyCourseId=course_record['courseId'])
+    course = seed['courses'][0]['courseId']
+    state.update(courseId=course, emptyCourseId=course_record['courseId'])
     admin.op('patchCourse', {'published': True}, params={'courseId': course})
     admin.op('adminListCourses')
     admin.op('adminGetCourse', params={'courseId': course})
@@ -220,12 +221,11 @@ def core(state, path):
         'title': 'Unavailable audio', 'resourceUrl': 'https://example.com/khoa-test-unavailable.mp3'})
     admin.op('patchLearningContent', {'published': True}, params={'contentId': listening['contentId']})
     admin.op('adminListLearningContent')
-    learner.op('putLearningSetup', {'courseId': course, 'levelId': level})
-    other.op('putLearningSetup', {'courseId': course, 'levelId': level})
-    learner.request('PUT', '/api/v1/me/learning-setup', {'courseId': course, 'levelId': str(uuid.uuid4())}, 409)
+    learner.op('putLearningSetup', {'courseId': course})
+    other.op('putLearningSetup', {'courseId': course})
+    learner.request('PUT', '/api/v1/me/learning-setup', {'courseId': course_record['courseId']}, 409)
     learner.op('listCourses')
     learner.op('getCourse', params={'courseId': course})
-    learner.op('listLevels', params={'courseId': course})
     learner.op('listModules', params={'courseId': course})
     learner.op('listLessons', params={'moduleId': mid})
     view = learner.op('getLessonLearning', params={'lessonId': lid})
@@ -254,12 +254,11 @@ def core(state, path):
     admin.op('patchVocabulary', {'meaning': 'Updated source LIVE'}, params={'vocabularyId': vids[0]})
     saved = learner.op('listSavedVocabulary')
     check('collection reads updated source', any(x['content']['meaning'] == 'Updated source LIVE' for x in saved['items']))
-    second_course, second_level = seed['courses'][1]['courseId'], seed['levels'][-1]['levelId']
-    second_level = next(x['levelId'] for x in seed['levels'] if x['courseId'] == second_course)
+    second_course = seed['courses'][1]['courseId']
     admin.op('patchCourse', {'published': True}, params={'courseId': second_course})
-    learner.op('putLearningSetup', {'courseId': second_course, 'levelId': second_level})
+    learner.op('putLearningSetup', {'courseId': second_course})
     check('Course change preserves saved collection', learner.op('listSavedVocabulary')['totalElements'] == 2)
-    learner.op('putLearningSetup', {'courseId': course, 'levelId': level})
+    learner.op('putLearningSetup', {'courseId': course})
     learner.op('removeVocabulary', params={'vocabularyId': vids[1]})
     learner.op('removeVocabulary', params={'vocabularyId': vids[1]})
     check('remove never deletes source', admin.op('adminGetVocabulary', params={'vocabularyId': vids[1]})['vocabularyId'] == vids[1])
@@ -309,7 +308,7 @@ def owners(state, path):
     learner = learner_client(accounts['learner'])
     course, lid, user = state['courseId'], state['lessonId'], state['userId']
     setup = probe('progress', 'user', '/internal/v1/users/' + user + '/learning-setup')
-    check('Progress reads real User setup', setup['courseId'] == course and setup['levelId'] == state['levelId'])
+    check('Progress reads real User setup', setup['courseId'] == course)
     ctx = probe('progress', 'content', '/internal/v1/courses/' + course + '/context')
     check('denominator includes published and draft Lessons', ctx['totalLessons'] >= 2)
     pages = [probe('progress', 'content', '/internal/v1/courses/contexts?page=' + str(p) + '&size=1') for p in range(2)]
@@ -409,8 +408,8 @@ def post_restart(state, path):
     check('Profile persists across DB/application restart',
           profile['userId'] == state['userId'] and profile['fullName'] == 'Khoa verified')
     setup = learner.op('getLearningSetup')
-    check('Course/Level setup persists across restart',
-          setup['courseId'] == state['courseId'] and setup['levelId'] == state['levelId'])
+    check('Course setup persists across restart',
+          setup['courseId'] == state['courseId'])
     saved = learner.op('listSavedVocabulary')
     check('saved source relation and latest content persist across restart',
           saved['totalElements'] == 1 and saved['items'][0]['vocabularyId'] == state['vocabularyIds'][0]

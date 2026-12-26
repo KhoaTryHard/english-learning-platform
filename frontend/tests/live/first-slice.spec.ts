@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // This suite requires real User/Content/Gateway + databases and published test content.
 // Assessment readiness may be simulated; that is reported separately from the scope exercised here.
-test('LIVE: Register → Login → Profile → Course/Level → Lesson → save/remove word → Logout', async ({
+test('LIVE: Register → Login → Profile → Course → Lesson → save/remove word → Logout', async ({
   page,
 }, testInfo) => {
   test.skip(
@@ -41,9 +41,8 @@ test('LIVE: Register → Login → Profile → Course/Level → Lesson → save/
   await page.reload();
   await expect(page.getByLabel('Họ tên', { exact: true })).toHaveValue('Lê Tiến Hưng — W6');
   await page.goto('/setup');
-  await page.getByRole('radio', { name: new RegExp(courseName) }).check();
-  await page.getByRole('radio', { name: 'A1', exact: true }).check();
-  await page.getByRole('button', { name: /Bắt đầu học/ }).click();
+  await page.getByRole('article').filter({ hasText: courseName }).getByRole('button', { name: 'Đăng ký học' }).click();
+  await expect(page).toHaveURL(/\/courses\/[^/]+$/);
   await page.getByRole('link', { name: new RegExp(lessonTitle) }).click();
   await expect(page.getByRole('heading', { name: lessonTitle, exact: true }).last()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'hello', exact: true })).toBeVisible();

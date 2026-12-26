@@ -40,20 +40,11 @@ public class ContentContext {
     }
   }
 
-  public String level(String user, String course) {
+  public void requireEnrollment(String user, String course) {
     var setup = client.get(userUrl, "/internal/v1/users/" + user + "/learning-setup?courseId=" + course, "user");
     try {
-      if (!course.equals(Validation.nullableId(setup.get("courseId")))
-          || setup.get("levelId") == null)
-        throw new ApiError(409, "LEARNING_SETUP_MISMATCH", "Choose matching Course/Level first");
-      String level = Validation.uuid(setup.get("levelId"));
-      var c = client.get(contentUrl, "/internal/v1/courses/" + course + "/context", "content");
-      if (!course.equals(Validation.uuid(c.get("courseId")))) throw ApiError.dependency();
-      boolean valid =
-          Validation.list(c.get("levels")).stream()
-              .anyMatch(x -> level.equals(Validation.uuid(Validation.object(x).get("levelId"))));
-      if (!valid) throw new ApiError(409, "LEARNING_SETUP_MISMATCH", "Level outside Course");
-      return level;
+      if (!course.equals(Validation.nullableId(setup.get("courseId"))))
+        throw new ApiError(409, "LEARNING_SETUP_MISMATCH", "Enroll in this course first");
     } catch (ApiError e) {
       if (e.status == 400) throw ApiError.dependency();
       throw e;

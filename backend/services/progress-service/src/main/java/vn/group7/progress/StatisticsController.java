@@ -14,9 +14,7 @@ public class StatisticsController {
 
   @GetMapping("/api/v1/admin/statistics")
   public Map<String, Object> statistics(
-      @RequestParam(required = false) String courseId,
-      @RequestParam(required = false) String levelId) {
-    return service.statistics(courseId == null ? null : Input.id(courseId),
-        levelId == null ? null : Input.id(levelId));
+      @RequestParam(required = false) String courseId) {
+    return service.statistics(courseId == null ? null : Input.id(courseId));
   }
 }

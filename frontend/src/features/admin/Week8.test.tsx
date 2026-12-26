@@ -26,7 +26,6 @@ it('shows missing statistics separately from zero and retries a failed source', 
         courses: [
           {
             courseId: 'course',
-            levelId: null,
             currentLearnerCount: 0,
             averageProgressPercent: null,
             completedLessonCount: 0,

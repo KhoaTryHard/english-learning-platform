@@ -21,13 +21,10 @@ public class StatisticsService {
   }
 
   @Transactional(readOnly = true)
-  public Map<String, Object> statistics(UUID course, UUID level) {
-    if (level != null && course == null) throw ApiError.bad("levelId", "courseId is required");
+  public Map<String, Object> statistics(UUID course) {
     var courses = sources.courses(course);
-    if (level != null && !courses.getFirst().levels().contains(level))
-      throw ApiError.bad("levelId", "Level must belong to Course");
-    var cohort = sources.cohort(course, level);
-    var metrics = sources.metrics(course, level);
+    var cohort = sources.cohort(course);
+    var metrics = sources.metrics(course);
     var byCourse = new HashMap<UUID, StatisticsSources.Course>();
     courses.forEach(c -> byCourse.put(c.id(), c));
     if (!byCourse.keySet().containsAll(metrics.keySet())) throw ApiError.dependency();
@@ -35,7 +32,7 @@ public class StatisticsService {
     for (var learner : cohort.learners()) {
       if (learner.course() == null) continue;
       var context = byCourse.get(learner.course());
-      if (context == null || !context.levels().contains(learner.level())) throw ApiError.dependency();
+      if (context == null) throw ApiError.dependency();
       learners.computeIfAbsent(learner.course(), ignored -> new HashSet<>()).add(learner.id());
     }
     var rows = new ArrayList<Map<String, Object>>();
@@ -44,13 +41,12 @@ public class StatisticsService {
       var completedByUser = new HashMap<UUID, Long>();
       long completed = 0;
       for (var row : db.queryForList(
-          "SELECT user_id,level_id_at_first_completion,count(*) AS completion_count FROM lesson_completion"
-              + " WHERE course_id=? GROUP BY user_id,level_id_at_first_completion", context.id())) {
+          "SELECT user_id,count(*) AS completion_count FROM lesson_completion"
+              + " WHERE course_id=? GROUP BY user_id", context.id())) {
         long count = ((Number) row.get("completion_count")).longValue();
         UUID user = (UUID) row.get("user_id");
         completedByUser.merge(user, count, Math::addExact);
-        if (level == null || level.equals(row.get("level_id_at_first_completion")))
-          completed = Math.addExact(completed, count);
+        completed = Math.addExact(completed, count);
       }
       if (completedByUser.values().stream().anyMatch(n -> n > context.totalLessons()))
         throw ApiError.dependency();
@@ -66,7 +62,7 @@ public class StatisticsService {
       var result = metrics.getOrDefault(context.id(), StatisticsSources.Metrics.empty());
       BigDecimal score = result.resultCount() == 0 ? null : result.scoreSum()
           .divide(BigDecimal.valueOf(result.resultCount()), 2, RoundingMode.HALF_UP);
-      rows.add(Json.nullable("courseId", context.id().toString(), "levelId", level == null ? null : level.toString(),
+      rows.add(Json.nullable("courseId", context.id().toString(),
           "currentLearnerCount", current.size(), "averageProgressPercent", progress,
           "completedLessonCount", completed, "attemptCounts", result.attempts(),
           "averageQuizTestScorePercent", score));

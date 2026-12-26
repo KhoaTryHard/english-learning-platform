@@ -22,7 +22,7 @@ function show() {
 }
 
 it('groups enrolled courses, combines filters and keeps a way out of empty results', async () => {
-  await api.updateSetup({ courseId: demoId(2), levelId: demoId(21) });
+  await api.updateSetup({ courseId: demoId(2) });
   const user = userEvent.setup();
   show();
   const first = await screen.findByRole('region', { name: courses[0].name });

@@ -5,9 +5,7 @@ import {
   all,
   unique,
   courseId,
-  levelId,
   otherCourseId,
-  otherLevelId,
   adminPassword,
   login,
   register,
@@ -190,7 +188,7 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   await screenReceipt(page, info, 'admin-import');
 });
 
-test('LIVE Statistics: actual metrics, Course/Level filter, global total and empty-denominator null', async ({
+test('LIVE Statistics: actual metrics, Course filter, global total and empty-denominator null', async ({
   page,
   admin,
 }, info) => {
@@ -198,7 +196,7 @@ test('LIVE Statistics: actual metrics, Course/Level filter, global total and emp
   const fixture = await createLesson(admin, `Final statistics ${suffix}`);
   const learner = await register(page, `Stats ${suffix}`);
   await login(page, learner.email);
-  await api(page.request, 'PUT', '/me/learning-setup', { courseId, levelId });
+  await api(page.request, 'PUT', '/me/learning-setup', { courseId });
   const result = await finishAttempt(
     page.request,
     fixture.assessment.assessmentId,
@@ -226,16 +224,14 @@ test('LIVE Statistics: actual metrics, Course/Level filter, global total and emp
   await page.goto('/admin/statistics');
   await expect(page.getByRole('heading', { name: 'Thống kê', exact: true })).toBeVisible();
   const course = page.getByRole('combobox', { name: 'Khóa học', exact: true });
-  const level = page.getByRole('combobox', { name: 'Trình độ', exact: true });
-  expect(await level.isDisabled()).toBe(true);
+  await expect(page.getByRole('combobox', { name: 'Trình độ' })).toHaveCount(0);
   await course.selectOption(courseId);
-  await level.selectOption(levelId);
   const filteredResponse = page.waitForResponse((r) => {
     const url = new URL(r.url());
     return (
       url.pathname === '/api/v1/admin/statistics' &&
       url.searchParams.get('courseId') === courseId &&
-      url.searchParams.get('levelId') === levelId
+      !url.searchParams.has('levelId')
     );
   });
   await page.getByRole('button', { name: 'Áp dụng bộ lọc', exact: true }).focus();
@@ -247,7 +243,7 @@ test('LIVE Statistics: actual metrics, Course/Level filter, global total and emp
   expect(filtered.courses.length).toBeGreaterThan(0);
   for (const row of filtered.courses) {
     expect(row.courseId).toBe(courseId);
-    expect(row.levelId).toBe(levelId);
+    expect(row).not.toHaveProperty('levelId');
   }
   const row = filtered.courses[0];
   expect(row.currentLearnerCount).toBeGreaterThan(0);
@@ -269,10 +265,7 @@ test('LIVE Statistics: actual metrics, Course/Level filter, global total and emp
   ).toBeVisible();
   await screenReceipt(page, info, 'statistics-live-filtered');
   await course.selectOption(otherCourseId);
-  await expect(level).toHaveValue('');
-  await level.selectOption(otherLevelId);
   await course.selectOption(empty.courseId);
-  await expect(level).toHaveValue('');
   const emptyResponse = page.waitForResponse((r) => {
     const url = new URL(r.url());
     return (
@@ -289,7 +282,6 @@ test('LIVE Statistics: actual metrics, Course/Level filter, global total and emp
   expect(emptyStats.courses).toEqual([
     {
       courseId: empty.courseId,
-      levelId: null,
       currentLearnerCount: 0,
       averageProgressPercent: null,
       completedLessonCount: 0,

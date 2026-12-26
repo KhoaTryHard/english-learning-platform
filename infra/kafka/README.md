@@ -10,7 +10,7 @@ docker compose up -d
 
 Chạy hai service bằng Java trên host với `KAFKA_ENABLED=true` và
 `KAFKA_BOOTSTRAP_SERVERS=localhost:9092`. Progress tạo topic
-`assessment.completed.v1` và `assessment.completed.v1.DLT`, một partition mỗi
+`assessment.completed.v2` và `assessment.completed.v2.DLT`, một partition mỗi
 topic cho demo; Kafka key là userId. Start Progress trước relay Assessment.
 
 Nếu client chạy trong service Compose riêng trên Docker Desktop, đặt
@@ -38,3 +38,5 @@ nhóm. Replica/partition production và repair/reconciliation tiếp tục #30/#
 
 Docker/broker E2E chưa chạy trong môi trường hiện tại. Unit/DB tests sử dụng
 publisher/record/ack test doubles, không thay cho evidence Kafka thật.
+
+Progress vẫn đọc topic v1 và giữ cách nhận diện bản ghi trùng của v1 khi phát lại sự kiện cũ. Mọi kết quả mới được gửi qua v2.

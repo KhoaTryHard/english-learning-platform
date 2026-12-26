@@ -10,7 +10,6 @@ test.skip(
 );
 const origin = 'http://127.0.0.1:5173';
 const courseId = '10000000-0000-4000-8000-000000000001';
-const levelId = '10000000-0000-4000-8000-000000000002';
 const otherCourseId = '20000000-0000-4000-8000-000000000001';
 const password = 'HungW7Learning2026!';
 const adminEmail = 'admin.hung.w7@example.com';
@@ -324,9 +323,8 @@ for (const assessmentType of ['QUIZ', 'TEST'] as const) {
     await expect(page.getByRole('heading', { name: 'Bạn chưa có quyền quản trị.' })).toBeVisible();
     await api(page.request, 'GET', '/admin/users', undefined, 403);
     await page.goto('/setup');
-    await page.getByRole('radio', { name: /Demo English/ }).check();
-    await page.getByRole('radio', { name: 'A1', exact: true }).check();
-    await page.getByRole('button', { name: /Bắt đầu học/ }).click();
+  await page.getByRole('article').filter({ hasText: 'Demo English' }).getByRole('button', { name: 'Đăng ký học' }).click();
+  await expect(page).toHaveURL(/\/courses\/[^/]+$/);
     await page.goto(`/lessons/${lesson.lessonId}`);
     await page.getByRole('button', { name: 'Lưu từ', exact: true }).first().click();
     await expect(page.getByRole('button', { name: 'Bỏ lưu từ', exact: true })).toBeVisible();
@@ -349,9 +347,8 @@ for (const assessmentType of ['QUIZ', 'TEST'] as const) {
       page.getByRole('heading', { name: `source-${suffix}`, exact: true }),
     ).toBeVisible();
     await page.goto('/setup');
-    await page.getByRole('radio', { name: /Backlog Course change TEST/ }).check();
-    await page.getByRole('radio', { name: 'A2', exact: true }).check();
-    await page.getByRole('button', { name: /Bắt đầu học/ }).click();
+  await page.getByRole('article').filter({ hasText: 'Backlog Course change TEST' }).getByRole('button', { name: 'Đăng ký học' }).click();
+  await expect(page).toHaveURL(/\/courses\/[^/]+$/);
     await page.goto('/vocabulary');
     await expect(
       page.getByRole('heading', { name: `source-${suffix}`, exact: true }),
@@ -365,7 +362,7 @@ for (const assessmentType of ['QUIZ', 'TEST'] as const) {
     ).toBeVisible();
     await page.getByRole('button', { name: 'Bỏ lưu', exact: true }).click();
     await expect(page.getByText('Bạn chưa lưu từ nào.')).toBeVisible();
-    await api(page.request, 'PUT', '/me/learning-setup', { courseId, levelId });
+    await api(page.request, 'PUT', '/me/learning-setup', { courseId });
     await api(admin.request, 'PATCH', `/admin/lessons/${lesson.lessonId}`, { published: true });
     await page.goto(`/assessments/${ex.id}`);
     const starts: { key: string | undefined; attemptId: string }[] = [];

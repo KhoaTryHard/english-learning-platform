@@ -44,19 +44,6 @@ public class ContentSeed implements CommandLineRunner {
                 name,
                 Input.norm(name));
           }
-          for (Object item : (List<?>) data.getOrDefault("levels", List.of())) {
-            var b = Json.obj(item);
-            UUID id = Input.id((String) b.get("levelId")),
-                parent = Input.id((String) b.get("courseId"));
-            String name = Input.text(b.get("name"), 200, false);
-            db.run(
-                "INSERT INTO level(level_id,course_id,name,name_normalized) VALUES(?,?,?,?) ON"
-                    + " CONFLICT(level_id) DO NOTHING",
-                id,
-                parent,
-                name,
-                Input.norm(name));
-          }
           return null;
         });
     org.springframework.boot.SpringApplication.exit(ctx);

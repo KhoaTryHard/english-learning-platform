@@ -25,7 +25,7 @@ class ReadinessAcceptanceTest {
     String base = "http://127.0.0.1:" + server.getAddress().getPort();
     manifest = new LinkedHashMap<>(Map.of("environment", "TEST", "gatewayUrl", base,
         "assessmentUrl", base, "assessmentUrlFromContent", base,
-        "backendSha", "a".repeat(40), "courseId", UUID.randomUUID().toString(), "levelId", UUID.randomUUID().toString()));
+        "backendSha", "a".repeat(40), "courseId", UUID.randomUUID().toString()));
     manifest.put("assessment", Map.of("kind", "LIVE", "sourceSha", "b".repeat(40), "image", "owner-test-image",
         "dbEngine", "owner-test-db", "migration", "test", "seedCommand", "test", "runtimeEvidence", "stub for driver unit tests only"));
     var fixtures = new LinkedHashMap<String, Object>();

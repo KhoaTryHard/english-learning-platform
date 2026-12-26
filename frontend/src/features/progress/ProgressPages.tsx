@@ -81,8 +81,8 @@ export function ProgressPage() {
 
       {!resource.data ? (
         <Empty title="Chưa có khóa học hiện tại.">
-          <Link className="button" to="/setup">
-            Chọn khóa học và trình độ →
+          <Link className="button" to="/courses">
+            Chọn khóa học →
           </Link>
         </Empty>
       ) : (
@@ -172,14 +172,10 @@ export function HistoryPage() {
           (courses ?? [])
             .filter((course) => ids.has(course.courseId))
             .map(async ({ courseId }) => {
-              const [levels, assessments] = await Promise.all([
-                api.levels(courseId, signal).catch(() => []),
-                api.assessments(courseId, signal).catch(() => []),
-              ]);
+              const assessments = await api.assessments(courseId, signal).catch(() => []);
               return [
                 courseId,
                 {
-                  levels: new Map(levels.map((level) => [level.levelId, level.name])),
                   titles: new Map(
                     assessments.map((item) => [item.assessmentId, assessmentTitle(item.title)]),
                   ),
@@ -204,7 +200,6 @@ export function HistoryPage() {
       return {
         ...item,
         courseName: courseName(item.courseId),
-        levelName: details?.levels.get(item.levelIdAtStart),
         activity: details?.titles.get(item.assessmentId),
         meta: historyTypeBadge(item.assessmentType),
       };
@@ -212,7 +207,7 @@ export function HistoryPage() {
     .filter(
       (item) =>
         (!courseId || item.courseId === courseId) &&
-        [item.courseName, item.meta.label, item.assessmentType, item.activity, item.levelName]
+        [item.courseName, item.meta.label, item.assessmentType, item.activity]
           .join(' ')
           .toLowerCase()
           .includes(search.trim().toLowerCase()),
@@ -246,7 +241,7 @@ export function HistoryPage() {
             <Search size={17} className="input-icon" aria-hidden="true" />
             <input
               id="history-search"
-              placeholder="Tìm khóa, bài, trình độ…"
+              placeholder="Tìm khóa học hoặc bài làm…"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -330,7 +325,6 @@ export function HistoryPage() {
                 <tr>
                   <th scope="col">Khóa học</th>
                   <th scope="col">Hoạt động</th>
-                  <th scope="col">Trình độ lúc làm bài</th>
                   <th scope="col">Ngày</th>
                   <th scope="col">Kết quả</th>
                 </tr>
@@ -350,15 +344,6 @@ export function HistoryPage() {
                           {meta.label}
                         </Badge>
                         {item.activity && <div className="history-activity">{item.activity}</div>}
-                      </td>
-                      <td>
-                        {item.levelName ? (
-                          <Badge tone="primary">{item.levelName}</Badge>
-                        ) : (
-                          <span className="muted">
-                            {catalog.loading ? 'Đang tải…' : 'Chưa rõ trình độ'}
-                          </span>
-                        )}
                       </td>
                       <td className="tabular-cell">
                         <time dateTime={item.completedAt}>

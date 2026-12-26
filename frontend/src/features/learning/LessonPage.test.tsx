@@ -193,21 +193,19 @@ it('keeps the saved relation visible when Remove fails', async () => {
 it('blocks lessons from unselected courses and omits Chưa nhớ / Đã nhớ controls inside lessons', async () => {
   demoStore.setups[demoId(900)] = {
     courseId: demoId(2),
-    levelId: demoId(21),
     updatedAt: new Date().toISOString(),
   };
   const blocked = renderLesson();
   await screen.findByRole('heading', { name: 'Bạn chưa tham gia khóa học này.' });
-  expect(screen.getByRole('link', { name: /Tham gia khóa học/ })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: /Xem khóa học/ })).toHaveAttribute(
     'href',
-    `/setup?courseId=${demoId(1)}`,
+    `/courses/${demoId(1)}`,
   );
   expect(screen.queryByRole('heading', { name: lessons[0].title })).not.toBeInTheDocument();
   blocked.unmount();
 
   demoStore.setups[demoId(900)] = {
     courseId: demoId(1),
-    levelId: demoId(11),
     updatedAt: new Date().toISOString(),
   };
   renderLesson();

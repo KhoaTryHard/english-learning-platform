@@ -6,9 +6,7 @@ import {
   origin,
   password,
   courseId,
-  levelId,
   otherCourseId,
-  otherLevelId,
   register,
   login,
   createLesson,
@@ -38,13 +36,12 @@ test('LIVE_WITH_DELAY_INJECTION: an A import cannot save into B after SPA logout
     await api(independent, 'POST', '/auth/login', { email: accountB.email, password });
     await api(independent, 'PUT', '/me/learning-setup', {
       courseId: otherCourseId,
-      levelId: otherLevelId,
     });
   } finally {
     await independent.dispose();
   }
   await login(page, accountA.email);
-  await chooseSetup(page, courseId, levelId);
+  await chooseSetup(page, courseId);
   await page.goto('/vocabulary');
   await expect(page.getByText('Bạn chưa lưu từ nào.', { exact: true })).toBeVisible();
   const documentBefore = await page.evaluateHandle(() => document);

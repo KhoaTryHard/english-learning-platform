@@ -17,17 +17,17 @@ public record CompletedEvent(
     UUID resultId,
     UUID lessonId,
     UUID courseId,
-    UUID levelId,
     BigDecimal earned,
     BigDecimal max,
     Instant completedAt,
     String payloadHash) {
-  private static final JsonSchema SCHEMA;
+  private static final JsonSchema V1 = load(1);
+  private static final JsonSchema V2 = load(2);
 
-  static {
-    try (var stream =
-        CompletedEvent.class.getResourceAsStream("/contracts/AssessmentCompleted_v1.schema.json")) {
-      SCHEMA =
+  private static JsonSchema load(int version) {
+    try (var stream = CompletedEvent.class.getResourceAsStream(
+        "/contracts/AssessmentCompleted_v" + version + ".schema.json")) {
+      return
           JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012)
               .getSchema(Json.M.readTree(stream));
     } catch (Exception e) {
@@ -38,7 +38,8 @@ public record CompletedEvent(
   public static CompletedEvent parse(String raw, String kafkaKey) {
     try {
       var tree = Json.M.readTree(raw);
-      if (!SCHEMA.validate(tree).isEmpty())
+      boolean legacy = tree.path("schemaVersion").asInt() == 1;
+      if (!(legacy ? V1 : V2).validate(tree).isEmpty())
         throw new IllegalArgumentException("Event schema invalid");
       var event = Json.map(raw);
       var p = Json.obj(event.get("payload"));
@@ -58,8 +59,10 @@ public record CompletedEvent(
       normalized.put("completedAt", completed.toString());
       for (String field :
           List.of(
-              "userId", "assessmentId", "submissionId", "resultId", "courseId", "levelIdAtStart"))
+              "userId", "assessmentId", "submissionId", "resultId", "courseId"))
         normalized.put(field, id(p.get(field)).toString());
+      // Preserve the original fingerprint when replaying v1 records.
+      if (legacy) normalized.put("levelIdAtStart", id(p.get("levelIdAtStart")).toString());
       UUID lesson = p.get("lessonId") == null ? null : id(p.get("lessonId"));
       normalized.put("lessonId", lesson == null ? null : lesson.toString());
       String hash =
@@ -77,7 +80,6 @@ public record CompletedEvent(
           id(p.get("resultId")),
           lesson,
           id(p.get("courseId")),
-          id(p.get("levelIdAtStart")),
           earned,
           max,
           completed,

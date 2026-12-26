@@ -59,7 +59,6 @@ function accounts() {
     demoStore.saved[id] = [];
     demoStore.setups[id] = {
       courseId: demoId(1),
-      levelId: demoId(11),
       updatedAt: new Date().toISOString(),
     };
   }
