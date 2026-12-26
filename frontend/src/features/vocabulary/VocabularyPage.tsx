@@ -31,6 +31,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { useAnkiStore } from './ankiStore';
 import type { AnkiBucket, AnkiMap } from './ankiStore';
 import { removeWord, saveWord } from './collectionWrites';
+import { normalizeText, savedWordKey, uniqueSavedWords, wordKey } from './wordIdentity';
 
 type SavedWord = Schema<'SavedVocabulary'>;
 type DeckScope = 'all' | AnkiBucket;
@@ -315,11 +316,14 @@ function VocabularyCollection({ userId }: { userId: string }) {
 
   async function remove(id: string) {
     const signal = lifetime.current?.signal;
-    if (!signal || signal.aborted) return;
+    if (!signal || signal.aborted || !list.data) return;
+    const target = list.data.find((w) => w.vocabularyId === id);
+    if (!target) return;
+    const copies = list.data.filter((w) => savedWordKey(w) === savedWordKey(target));
     setBusy(id);
     setError(undefined);
     try {
-      await removeWord(id, signal);
+      await Promise.all(copies.map((w) => removeWord(w.vocabularyId, signal)));
       signal.throwIfAborted();
       list.retry();
     } catch (e) {
@@ -342,23 +346,26 @@ function VocabularyCollection({ userId }: { userId: string }) {
         setImportNotice('Chọn khóa học để thêm từ vựng.');
         return;
       }
-      const existing = new Set(list.data.map((w) => w.vocabularyId));
+      const existing = new Set(list.data.map(savedWordKey));
+      const existingIds = new Set(list.data.map((w) => w.vocabularyId));
       const tree = await loadCourseTree(courseId, signal);
       signal.throwIfAborted();
       const lessonIds = tree.modules.flatMap((m) => m.lessons.map((l) => l.lessonId));
       const lessons = await Promise.all(lessonIds.map((id) => api.lesson(id, signal)));
       signal.throwIfAborted();
-      const toSave = new Set<string>();
+      const toSave = new Map<string, string>();
       for (const lesson of lessons) {
         for (const word of lesson.vocabulary) {
-          if (!existing.has(word.vocabularyId)) toSave.add(word.vocabularyId);
+          const key = wordKey(word);
+          if (existingIds.has(word.vocabularyId) || existing.has(key) || toSave.has(key)) continue;
+          toSave.set(key, word.vocabularyId);
         }
       }
       if (!toSave.size) {
         setImportNotice(`Sổ từ đã có đủ từ vựng của khóa ${learning.course?.name}.`);
         return;
       }
-      await Promise.all([...toSave].map((id) => saveWord(id, signal)));
+      await Promise.all([...toSave.values()].map((id) => saveWord(id, signal)));
       signal.throwIfAborted();
       setRoundIds(null);
       setCursor(0);
@@ -376,7 +383,7 @@ function VocabularyCollection({ userId }: { userId: string }) {
   if (list.loading) return <Loading />;
   if (list.error) return <ErrorState error={list.error} retry={list.retry} />;
 
-  const allSaved = list.data!;
+  const allSaved = uniqueSavedWords(list.data!, records);
   const playableAll = allSaved.filter(isPlayable);
   const playableLearning = playableAll.filter(
     (v) => records[v.vocabularyId]?.bucket !== 'remembered',
@@ -485,13 +492,13 @@ function VocabularyCollection({ userId }: { userId: string }) {
     }
   }
 
-  const normalizedSearch = search.toLocaleLowerCase('vi');
+  const normalizedSearch = normalizeText(search);
   const filteredWords = allSaved.filter((word) => {
     const bucket = records[word.vocabularyId]?.bucket ?? 'learning';
     if (filter !== 'all' && bucket !== filter) return false;
-    return `${word.content?.word || ''} ${word.content?.meaning || ''}`
-      .toLocaleLowerCase('vi')
-      .includes(normalizedSearch);
+    return normalizeText(`${word.content?.word || ''} ${word.content?.meaning || ''}`).includes(
+      normalizedSearch,
+    );
   });
   const pages = Math.ceil(filteredWords.length / WORDS_PER_PAGE);
   const page = Math.max(1, Math.min(wordPage, pages));

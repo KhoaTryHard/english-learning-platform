@@ -246,3 +246,20 @@ it('renders an audio element for an available uploaded Listening item', async ()
   expect(audio).not.toBeNull();
   expect(audio).toHaveAttribute('src', uploadedUrl);
 });
+
+it('recognizes a word saved from another lesson and unsaves every copy of it', async () => {
+  const { word, meaning, phonetic, example } = vocabulary[0];
+  demoStore.saved[demoId(900)] = [1998, 1999].map((id) => ({
+    vocabularyId: demoId(id),
+    addedAt: new Date().toISOString(),
+    availability: 'AVAILABLE',
+    content: { word, meaning, phonetic, example },
+  }));
+  const user = userEvent.setup();
+  renderLesson();
+  const remove = await screen.findByRole('button', { name: 'Bỏ lưu từ' });
+  await waitFor(() => expect(remove).toBeEnabled());
+  await user.click(remove);
+  await screen.findByRole('button', { name: 'Lưu từ' });
+  expect(demoStore.saved[demoId(900)]).toEqual([]);
+});

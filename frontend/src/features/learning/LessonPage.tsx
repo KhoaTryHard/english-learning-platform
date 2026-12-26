@@ -22,6 +22,7 @@ import { Empty, ErrorState, FormError, Loading, BrandMark } from '../../shared/u
 import { Badge } from '../../shared/ui/Primitives';
 import { SPRING_CARD } from '../../shared/ui/Motion';
 import { lessonDisplay } from '../../shared/ui/learningTitles';
+import { savedWordKey, wordKey } from '../vocabulary/wordIdentity';
 import { useCourseEnrollment, useLearning } from '../learning-setup/LearningProvider';
 
 const contentSections = [
@@ -86,7 +87,12 @@ export function LessonPage() {
   const wordCount = data.vocabulary.length;
   const currentWordIndex = wordIndex % Math.max(wordCount, 1);
   const word = data.vocabulary[currentWordIndex];
-  const isSaved = saved.data?.some((v) => v.vocabularyId === word?.vocabularyId);
+  const savedCopies = word
+    ? (saved.data ?? []).filter(
+        (v) => v.vocabularyId === word.vocabularyId || savedWordKey(v) === wordKey(word),
+      )
+    : [];
+  const isSaved = savedCopies.length > 0;
   const sections = contentSections
     .map((section) => ({
       ...section,
@@ -106,7 +112,7 @@ export function LessonPage() {
     setBusy(true);
     setError(undefined);
     try {
-      if (isSaved) await api.removeWord(word.vocabularyId);
+      if (isSaved) await Promise.all(savedCopies.map((v) => api.removeWord(v.vocabularyId)));
       else await api.saveWord(word.vocabularyId);
       saved.retry();
     } catch (e) {

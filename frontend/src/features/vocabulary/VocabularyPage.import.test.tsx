@@ -205,3 +205,36 @@ it('imports the current account course normally and skips its existing saved wor
   await user.click(screen.getByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
   await screen.findByText('Sổ từ đã có đủ từ vựng của khóa Tiếng Anh B1.');
 });
+
+it('imports a word repeated across lessons once and skips one already saved from another lesson', async () => {
+  const { a } = accounts();
+  const [known, repeated] = vocabulary;
+  const { word, meaning, phonetic, example } = known;
+  // Saved earlier under a different lesson's vocabulary ID.
+  demoStore.saved[a] = [
+    {
+      vocabularyId: demoId(1999),
+      addedAt: new Date().toISOString(),
+      availability: 'AVAILABLE',
+      content: { word: word.toUpperCase(), meaning, phonetic, example },
+    },
+  ];
+  const originalLesson = api.lesson;
+  let lessons = 0;
+  vi.spyOn(api, 'lesson').mockImplementation(async (id, signal) => {
+    const result = await originalLesson(id, signal);
+    const copyId = demoId(1900 + ++lessons);
+    return { ...result, vocabulary: [...result.vocabulary, { ...repeated, vocabularyId: copyId }] };
+  });
+  const user = userEvent.setup();
+  show();
+  await user.click(await screen.findByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
+  await screen.findByText('Đã thêm 6 từ của khóa Tiếng Anh B1.');
+  expect(lessons).toBeGreaterThan(1);
+  const words = demoStore.saved[a].map((entry) => entry.content!.word.toLowerCase());
+  expect(words).toHaveLength(7);
+  expect(new Set(words).size).toBe(7);
+  await user.click(screen.getByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
+  await screen.findByText('Sổ từ đã có đủ từ vựng của khóa Tiếng Anh B1.');
+  expect(demoStore.saved[a]).toHaveLength(7);
+});

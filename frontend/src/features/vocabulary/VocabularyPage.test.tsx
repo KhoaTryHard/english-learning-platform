@@ -8,6 +8,7 @@ import { VocabularyPage } from './VocabularyPage';
 import type { Schema } from '../../shared/api/client';
 import { LearningProvider } from '../learning-setup/LearningProvider';
 import { AuthProvider } from '../auth/AuthProvider';
+import { ankiStorageKey } from './ankiStore';
 
 const saved: Schema<'SavedVocabulary'> = {
   vocabularyId: demoId(301),
@@ -179,4 +180,58 @@ it('flips flashcards, sorts words into Chưa nhớ / Đã nhớ columns, and re-
   stage = screen.getByRole('region', { name: 'Học và ôn Flashcard' });
   expect(within(stage).getByText('Thẻ 1 / 1')).toBeVisible();
   expect(within(stage).getByText('restaurant')).toBeVisible();
+});
+
+const copy = (id: number, word: string, meaning: string): Schema<'SavedVocabulary'> => ({
+  vocabularyId: demoId(id),
+  addedAt: new Date().toISOString(),
+  availability: 'AVAILABLE',
+  content: { word, meaning, phonetic: null, example: null },
+});
+
+it('shows a word saved from several lessons once, searches it in either language and removes every copy', async () => {
+  demoStore.saved[demoId(900)] = [
+    copy(1301, 'meeting', 'cuộc họp'),
+    copy(1302, 'bank', 'ngân hàng'),
+    copy(1303, ' Meeting ', 'Cuộc  họp'),
+    copy(1304, 'bank', 'bờ sông'),
+    copy(1305, 'meeting', 'cuộc họp'),
+  ];
+  // The most recently reviewed copy carries the learner's state for the whole word.
+  sessionStorage.setItem(
+    ankiStorageKey(demoId(900)),
+    JSON.stringify({
+      [demoId(1303)]: { bucket: 'remembered', reviews: 2, updatedAt: '2026-12-20T00:00:00.000Z' },
+      [demoId(1305)]: { bucket: 'learning', reviews: 1, updatedAt: '2026-12-19T00:00:00.000Z' },
+    }),
+  );
+  const user = userEvent.setup();
+  show();
+  await screen.findByRole('button', { name: 'Tất cả (3)' });
+  expect(screen.getByRole('button', { name: 'Chưa nhớ (2)' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Đã nhớ (1)' })).toBeVisible();
+
+  const search = screen.getByLabelText('Tìm từ đã lưu');
+  for (const query of ['MEETING', 'CUỘC HỌP', '  meeting ', 'cuộc họp'.normalize('NFD')]) {
+    await user.clear(search);
+    await user.type(search, query);
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: /meeting/i, level: 3 })).toBeVisible();
+  }
+  await user.clear(search);
+  await user.type(search, 'bank');
+  expect(screen.getAllByRole('article')).toHaveLength(2);
+  await user.clear(search);
+  await user.type(search, 'absent');
+  await screen.findByText('Không tìm thấy từ phù hợp.');
+  await user.click(screen.getByRole('button', { name: 'Xóa tìm kiếm' }));
+  expect(screen.getAllByRole('article')).toHaveLength(3);
+
+  await user.type(search, 'meeting');
+  await user.click(screen.getByRole('button', { name: 'Bỏ lưu' }));
+  await screen.findByRole('button', { name: 'Tất cả (2)' });
+  expect(demoStore.saved[demoId(900)].map((entry) => entry.vocabularyId)).toEqual([
+    demoId(1302),
+    demoId(1304),
+  ]);
 });
