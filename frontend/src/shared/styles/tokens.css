@@ -9,12 +9,12 @@
 
   --secondary: #0ea5e9;
   --secondary-soft: #e0f2fe;
-  --secondary-ink: #0369a1;
+  --secondary-ink: #075985;
   --secondary-border: #bae6fd;
 
   --accent: #14b8a6;
   --accent-soft: #ccfbf1;
-  --accent-ink: #0f766e;
+  --accent-ink: #115e59;
   --accent-border: #99f6e4;
 
   /* === Surfaces & Neutrals === */
@@ -33,7 +33,7 @@
   /* === Semantic Status Colors === */
   --success: #16a34a;
   --success-soft: #dcfce7;
-  --success-ink: #15803d;
+  --success-ink: #166534;
   --success-border: #bbf7d0;
 
   --warning: #f59e0b;
