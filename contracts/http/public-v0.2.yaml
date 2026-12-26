@@ -208,6 +208,35 @@ paths:
       - DD-03
       x-contract-status: PROPOSED_FOR_REVIEW
       x-ui-screens: []
+  /auth/me:
+    get:
+      operationId: getCurrentSessionProfile
+      summary: Thông tin tài khoản đang đăng nhập
+      description: Return the active Admin or Learner profile from the authenticated principal only.
+      tags:
+      - User Service
+      security:
+      - accessCookie: []
+      responses:
+        '200':
+          description: Thông tin tài khoản đang đăng nhập — success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
+        '500':
+          $ref: '#/components/responses/500'
+        '503':
+          $ref: '#/components/responses/503'
+      x-owner-service: User Service
+      x-roles:
+      - AUTHENTICATED
   /me/profile:
     get:
       operationId: getMyProfile

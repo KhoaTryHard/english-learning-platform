@@ -34,7 +34,8 @@ assert all(inventory.get(key)==value for key,value in expected.items())
 assert '200' in candidate['paths']['/admin/imports/lessons']['post']['responses']
 assert {'preview','audioIds'} <= candidate['components']['schemas']['LessonImport']['properties'].keys()
 expected=inventory
-assert len(routes)==len(expected)==66
+assert expected[('/api/v1/auth/me','GET')]==('User Service',['AUTHENTICATED'])
+assert len(routes)==len(expected)==67
 assert {(r['path'],r['method']):(r['owner'],r['roles']) for r in routes}==expected
 proposal=yaml.safe_load((root/'docs/contracts/internal-v0.1.1-proposal.yaml').read_text(encoding='utf-8'))
 request=proposal['components']['schemas']['SessionCheckRequest']
@@ -53,4 +54,4 @@ requests=[item for folder in collection['item'] for item in folder['item']]
 assert len(requests)==43
 assert all(item['request']['url'].startswith('{{baseUrl}}/api/v1') for item in requests)
 print('Frozen SHA-256 and 43 public owner operations: PASS; approved internal 0.1.1 matches reviewed proposal shape')
-print('Gateway routes: 63 baseline operations and 3 proposed extensions have matching owner and roles')
+print('Gateway routes: 63 baseline operations and 4 proposed extensions have matching owner and roles')

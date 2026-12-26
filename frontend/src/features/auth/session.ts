@@ -1,34 +1,58 @@
-import { ApiFailure, request } from '../../shared/api/client';
-import type { Schema } from '../../shared/api/client';
 import { api } from '../../shared/api/platform';
 
-const key = 'linguatrack:admin-hint:v1';
-// Only a navigation hint, never a credential or authorization decision. Admin has
-// no /me endpoint in public v0.1, so validate the cookie at an Admin-only endpoint.
-export function rememberSession(user: Schema<'Profile'> | null) {
+const channelName = 'linguatrack:session-change';
+
+export function restoreSession(signal: AbortSignal) {
+  return api.currentUser(signal);
+}
+
+function openChannel() {
   try {
-    if (user?.role === 'ADMIN') sessionStorage.setItem(key, user.userId);
-    else sessionStorage.removeItem(key);
+    return new BroadcastChannel(channelName);
   } catch {
-    /* Storage may be unavailable; login still works for this render. */
+    return null;
   }
 }
-export async function restoreSession(signal: AbortSignal) {
-  try {
-    return await api.profile(signal);
-  } catch (error) {
-    if (!(error instanceof ApiFailure) || error.status !== 403) throw error;
-    let id: string | null = null;
-    try {
-      id = sessionStorage.getItem(key);
-    } catch {
-      /* Require login again. */
-    }
-    if (!id || !/^[0-9a-f-]{36}$/i.test(id)) throw error;
-    const user = await request<Schema<'Profile'>>(`/admin/users/${encodeURIComponent(id)}`, {
-      signal,
-    });
-    if (user.role !== 'ADMIN' || user.status !== 'ACTIVE') throw error;
-    return user;
+
+// Only signal a change. The server determines the new identity in every tab.
+export function notifySessionChange() {
+  // MSW's demo database is scoped to one tab and has no shared session cookie.
+  if (import.meta.env.DEV && import.meta.env.MODE === 'demo') return;
+  const channel = openChannel();
+  if (channel) {
+    channel.postMessage('changed');
+    channel.close();
+    return;
   }
+  try {
+    localStorage.setItem(channelName, crypto.randomUUID());
+  } catch {
+    // Storage may be blocked. The receiver also rechecks on focus in this case.
+  }
+}
+
+export function watchSession(onChange: () => void) {
+  const channel = openChannel();
+  const storage = (event: StorageEvent) => {
+    if (event.key === channelName) onChange();
+  };
+  const restore = (event: PageTransitionEvent) => {
+    if (event.persisted) onChange();
+  };
+  if (channel) channel.onmessage = onChange;
+  else {
+    try {
+      localStorage.getItem(channelName);
+    } catch {
+      window.addEventListener('focus', onChange);
+    }
+  }
+  window.addEventListener('storage', storage);
+  window.addEventListener('pageshow', restore);
+  return () => {
+    channel?.close();
+    window.removeEventListener('storage', storage);
+    window.removeEventListener('pageshow', restore);
+    window.removeEventListener('focus', onChange);
+  };
 }

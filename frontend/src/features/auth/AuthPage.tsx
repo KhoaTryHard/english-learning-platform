@@ -8,6 +8,7 @@ import { api } from '../../shared/api/platform';
 import { FormError } from '../../shared/ui/States';
 import { AuthHeroIllustration, LinguaTrackLogo } from '../../shared/ui/Illustrations';
 import { EASE_OUT_QUINT } from '../../shared/ui/Motion';
+import { notifySessionChange } from './session';
 import { useAuth } from './AuthProvider';
 import {
   validateRegistration,
@@ -70,6 +71,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       } else {
         const result = await api.login({ email, password });
         setUser(result.user);
+        notifySessionChange();
         navigate(
           result.user.role === 'ADMIN' && !returnTo.startsWith('/admin') ? '/admin' : returnTo,
           { replace: true },

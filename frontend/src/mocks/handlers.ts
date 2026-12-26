@@ -177,6 +177,7 @@ export function createHandlers(store: DemoStore, persist: () => void = () => und
         persist();
         return new HttpResponse(null, { status: 204 });
       }
+      if (path === '/auth/me' && method === 'GET') return json(user);
       if (path === '/me/profile') {
         if (method === 'PATCH') {
           const data = (await request.json()) as Schema<'ProfilePatch'>;
