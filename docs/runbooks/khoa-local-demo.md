@@ -25,7 +25,7 @@ Mở http://127.0.0.1:5173. Admin admin@example.com; password tại .secrets/adm
 
 Project/subnet trên là stack đã nghiệm thu trên máy Khoa. Trên máy khác, kiểm tra network/routes rồi chọn project và subnet riêng. Các mạng dùng .0.0/24 đến .4.0/24 của prefix; không đổi subnet của project có dữ liệu. DB/Kafka không publish port; probe backend chỉ bind loopback. Không chạy fault suite đồng thời với demo/browser khác.
 
-Seed Course/Level dùng owner seed mode; Learner/Module/Lesson/Exercise/Vocabulary được tạo qua API, seed lặp giữ IDs. Exercise0 điểm vẫn complete; retake có Result/History mới nhưng không tăng completion. Thử Admin User/Content/Assessment/Question, XLSX/DOCX và Statistics. Admin Level filter nhập UUID theo publicv0.1; backend kiểm thuộc Course. Flashcard là trạng thái ôn session theo tài khoản, không đồng bộ đa thiết bị.
+Seed Course dùng owner seed mode; Learner/Module/Lesson/Exercise/Vocabulary được tạo qua API, seed lặp giữ IDs. Exercise0 điểm vẫn complete; retake có Result/History mới nhưng không tăng completion. Thử Admin User/Content/Assessment/Question, XLSX/DOCX và Statistics. Admin chọn một khóa hoặc tất cả khóa học để xem thống kê. Flashcard là trạng thái ôn session theo tài khoản, không đồng bộ đa thiết bị.
 
 ## Manual E2E
 
@@ -43,20 +43,18 @@ Kịch bản dành cho Khoa và thành viên trình bày dự án, đi qua User/
 4. Chọn mã buổi demo dạng `YYYYMMDD-HHMMSS`, ví dụ `20261210-230000`. Dùng hậu tố đó cho tên bài và email để tránh trùng dữ liệu cũ.
 5. Chuẩn bị email A `demo-a-<ma-buoi>@example.com`, email B `demo-b-<ma-buoi>@example.com` và mật khẩu tự chọn: ít nhất 8 ký tự Unicode, tối đa 72 byte UTF-8. Tạo A tại E2E-01, B tại EXT-06.
 6. Có Internet, bật âm lượng và thử thiết bị phát âm thanh. Listening dùng file WAV thật qua HTTPS.
-7. Giữ nguyên nội dung, trạng thái xuất bản và khóa/trình độ của Learner từ E2E-02 đến hết E2E-08. Chạy một người thao tác, không chạy suite hoặc lượt làm khác đồng thời để so sánh số liệu chính xác.
+7. Giữ nguyên nội dung, trạng thái xuất bản và khóa học của Learner từ E2E-02 đến hết E2E-08. Chạy một người thao tác, không chạy suite hoặc lượt làm khác đồng thời để so sánh số liệu chính xác.
 
 | Dữ liệu mẫu | Giá trị |
 |---|---|
 | Khóa học | Demo English |
 | Course UUID | `10000000-0000-4000-8000-000000000001` |
-| Trình độ | A1 |
-| Level UUID để lọc Statistics | `10000000-0000-4000-8000-000000000002` |
 | Bài học | Khoa Final Demo - Greetings |
 | Câu hỏi Exercise | Hello means xin chào. |
 | Đáp án đúng / điểm | Đúng / 1 |
 | Listening | Greetings listening |
 
-Lesson/Assessment ID được tạo riêng theo stack. Mở `.tools/<project>-fixture.json` trong checkout chạy demo để lấy `lessonId`, `assessmentId`, `courseId`, `levelId`; không sao chép toàn file vào evidence. Với stack bàn giao, project là `khoa-backlog-demo-final5-20261210`. Mở bài bằng menu khóa học hoặc ghép `http://127.0.0.1:5173/lessons/<lessonId>`. Nếu thiếu fixture/nội dung, chuẩn bị lại theo runbook trước khi chạy; ghi BLOCKED nếu chưa đủ điều kiện.
+Lesson/Assessment ID được tạo riêng theo stack. Mở `.tools/<project>-fixture.json` trong checkout chạy demo để lấy `lessonId`, `assessmentId`, `courseId`; không sao chép toàn file vào evidence. Với stack bàn giao, project là `khoa-backlog-demo-final5-20261210`. Mở bài bằng menu khóa học hoặc ghép `http://127.0.0.1:5173/lessons/<lessonId>`. Nếu thiếu fixture/nội dung, chuẩn bị lại theo runbook trước khi chạy; ghi BLOCKED nếu chưa đủ điều kiện.
 
 **Quy ước đánh giá:** chỉ ghi PASS khi đủ kết quả mong đợi. Với Progress, History và Statistics, bấm nút làm mới mỗi vài giây, tối đa 45 giây sau khi nộp. Đây là ngưỡng chờ của kịch bản. Nếu dịch vụ chạy nhưng số liệu vẫn sai hoặc thiếu, ghi FAIL; nếu môi trường chưa sẵn sàng, ghi BLOCKED cùng nguyên nhân. Ghi số liệu thực tế, không đặt lại database để làm khớp kỳ vọng.
 
@@ -99,13 +97,13 @@ Mở **Bài luyện tập và kiểm tra** tại `/admin/assessments`, tạo hai
 
 ### E2E-02 — Chọn khóa học và ghi số liệu ban đầu
 
-1. Trong Learner, mở `/setup`, chọn **Demo English → A1 → Bắt đầu học**.
+1. Trong Learner, mở `/courses`, chọn **Đăng ký học** trên thẻ **Demo English**.
 2. Mở `/progress`, ghi tổng số bài học là `T`. Mở `/history`.
 3. Xác nhận tài khoản mới có **0/T bài học hoàn thành**, chưa có lượt làm được ghi nhận.
-4. Trong Admin, mở `/admin/statistics`, chọn **Demo English**, nhập Level UUID A1 vào **Mã trình độ (tùy chọn)**, bấm **Áp dụng bộ lọc**.
+4. Trong Admin, mở `/admin/statistics`, chọn **Demo English**, bấm **Áp dụng bộ lọc**.
 5. Chụp các bộ đếm ban đầu: Exercise, Quiz, Test và **Lượt hoàn thành bài học lần đầu**. Ghi vào bảng đối chiếu ở E2E-08.
 
-**PASS:** khóa/trình độ đã lưu; `T > 0`; Progress/History của A chưa có hoạt động; Statistics tải được đúng bộ lọc. Mốc Statistics được lấy sau khi đã đăng ký và thiết lập A.
+**PASS:** khóa học đã lưu; `T > 0`; Progress/History của A chưa có hoạt động; Statistics tải được đúng bộ lọc. Mốc Statistics được lấy sau khi đã đăng ký và thiết lập A.
 
 ### E2E-03 — Mở bài học và phát Listening thật
 
@@ -174,7 +172,7 @@ Với Test:
 
 ### E2E-08 — Đối chiếu thống kê xuyên hệ thống
 
-1. Trở lại Admin `/admin/statistics`, giữ bộ lọc **Demo English + Level UUID A1**.
+1. Trở lại Admin `/admin/statistics`, giữ bộ lọc **Demo English**.
 2. Bấm **Làm mới thống kê**, so sánh ảnh/số liệu với E2E-02.
 
 | Chỉ số | Trước E2E-03 | Sau E2E-07 | Chênh lệch mong đợi |
@@ -185,9 +183,9 @@ Với Test:
 | Lượt hoàn thành bài học lần đầu | | | +1 |
 
 3. Ghi **Tổng người học toàn hệ thống**, đổi sang **Tất cả khóa học**, bấm **Áp dụng bộ lọc** và đối chiếu tổng.
-4. Chọn lại Demo English, nhập Level UUID A1, sau đó đổi khóa học hoặc chọn Tất cả khóa học.
+4. Chọn lại Demo English, sau đó đổi khóa học hoặc chọn Tất cả khóa học.
 
-**PASS:** chênh lệch khớp bảng nếu chỉ có bốn lượt chính; tổng người học không thay đổi chỉ vì bộ lọc; đổi khóa học xóa Level UUID cũ, ô Level bị vô hiệu hóa khi chọn Tất cả khóa học. Các chỉ số trung bình dựa trên toàn bộ dữ liệu, nên không mặc định bằng 100%.
+**PASS:** chênh lệch khớp bảng nếu chỉ có bốn lượt chính; tổng người học không thay đổi chỉ vì bộ lọc; chọn Tất cả khóa học sẽ gửi yêu cầu không có courseId. Các chỉ số trung bình dựa trên toàn bộ dữ liệu, nên không mặc định bằng 100%.
 
 **Lời dẫn:** “Result được ghi tại Assessment, sau đó đồng bộ sang History, Progress và Statistics.”
 
@@ -219,12 +217,12 @@ Chạy sau E2E-08. Các ca tạo thêm lượt làm/tài khoản hoặc đổi k
 
 #### EXT-04 — Đổi khóa học giữ History và từ đã lưu
 
-1. Learner mở `/setup`, chọn khóa học khác có trình độ khả dụng, lưu lựa chọn.
+1. Learner mở `/courses` và đăng ký thêm một khóa đã xuất bản.
 2. Mở `/history` và `/vocabulary`.
 3. Mở lại URL Lesson Greetings.
-4. Chọn lại **Demo English → A1** để chạy các ca sau.
+4. Chọn lại **Demo English → Tiếp tục học** để chạy các ca sau.
 
-**PASS:** History giữ bốn kết quả cũ và **Trình độ lúc làm bài** là UUID A1 ban đầu; từ đã lưu còn nguyên; khi đang ở khóa khác, Lesson Greetings hiển thị **Hãy chọn khóa học này trước khi mở bài.** Nếu không có khóa khác khả dụng, ghi BLOCKED cho ca này.
+**PASS:** Lịch sử còn bốn kết quả của Demo English. Từ đã lưu vẫn còn. Học viên có thể mở Greetings vì đã đăng ký Demo English dù đang xem khóa khác. Nếu không có khóa khác khả dụng, ghi BLOCKED cho ca này.
 
 #### EXT-05 — Lần lưu được máy chủ chấp nhận cuối cùng ở hai tab
 
@@ -239,7 +237,7 @@ Chạy sau E2E-08. Các ca tạo thêm lượt làm/tài khoản hoặc đổi k
 
 1. Đóng tab phụ của EXT-05, trở về đúng tab Learner đã đánh dấu **Đã nhớ (1)** tại E2E-04; ghi URL `R1` nếu chưa ghi.
 2. Đăng xuất A; đăng ký B với email mới rồi đăng nhập B trong cùng tab.
-3. Kiểm tra `/vocabulary` trống. Chọn **Demo English → A1**, mở Greetings và lưu cùng từ A đã ôn.
+3. Kiểm tra `/vocabulary` trống. Đăng ký **Demo English** nếu chưa tham gia, mở Greetings và lưu cùng từ A đã ôn.
 4. Mở `/vocabulary`, kiểm tra **Đã nhớ (0)**.
 5. B mở URL `R1` của A.
 6. Đăng xuất B, đăng nhập lại A trong cùng tab, kiểm tra `/vocabulary`.
@@ -283,7 +281,7 @@ Chạy sau E2E-08. Các ca tạo thêm lượt làm/tài khoản hoặc đổi k
 #### EXT-10 — Statistics khi chưa có dữ liệu
 
 1. Admin `/admin/courses` tạo khóa học `Manual Empty <ma-buoi>`, chưa thêm bài hoặc người học.
-2. Tại `/admin/statistics`, chọn khóa này, để trống Level UUID, áp dụng bộ lọc.
+2. Tại `/admin/statistics`, chọn khóa này, áp dụng bộ lọc.
 
 **PASS:** số người học hiện tại, lượt hoàn thành và các lượt làm bằng **0**; tiến độ trung bình và điểm Quiz/Test trung bình là **Chưa đủ dữ liệu**. Tổng người học toàn hệ thống vẫn là tổng toàn hệ thống.
 

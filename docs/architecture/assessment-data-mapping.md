@@ -1,5 +1,11 @@
 # Assessment: database và mapping triển khai
 
+## Phiên bản v0.3
+
+Flyway V3 cập nhật JSON trong `submission.snapshot` và `result.payload`, giữ khóa học gốc, câu hỏi, đáp án và hạn nộp. Outbox giữ nguyên sự kiện cũ và cho phép phiên bản 1 và 2. Kết quả mới phát lên `assessment.completed.v2`. Xem [ERD](../erd.md).
+
+## Mốc triển khai trước v0.3
+
 Owner: Huy. Nguồn: W5-02/#4, #20, #25; DD v0.2, approved API v0.1.
 Huy chọn PostgreSQL 17 trong phiên triển khai. Peer review schema/ERD và quyết
 định tương thích chung vẫn được theo dõi ở #20. Khoa chấp nhận physical V1/JSON

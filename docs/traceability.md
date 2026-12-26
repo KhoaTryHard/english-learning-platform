@@ -1,4 +1,8 @@
-# Traceability MVP final — 10/12/2026
+# Truy vết v0.3
+
+[65 thao tác](traceability-v0.3.json) đối chiếu với Gateway. PB-03 / UC-02 / AC-05 kiểm tra đăng ký trực tiếp, chuyển khóa và đăng ký lại. PB-08 lưu tiến độ theo khóa và lịch sử từng lượt. PB-12 lọc thống kê theo đăng ký. [Kết quả hiện hành](delivery/course-only-v0.3.md).
+
+## Hồ sơ kiểm thử lịch sử ngày 10/12/2026
 
 Owner Khoa. Ma trận operation/PB/UC/AC máy đọc: [63 operations](traceability-final.json). Nguồn là public v0.1; route coverage không tự chứng minh từng operation đã chạy E2E. Kết quả hành vi và phạm vi từng lượt theo [verification](verification.md).
 

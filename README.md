@@ -2,6 +2,8 @@
 
 ## Đăng ký nhiều khóa học
 
+[Hồ sơ v0.3 và kết quả kiểm tra](docs/delivery/course-only-v0.3.md) · [Báo cáo Word](docs/delivery/BaoCaoQLDA-v0.3.docx) · [PDF](docs/delivery/BaoCaoQLDA-v0.3.pdf)
+
 Học viên chọn **Đăng ký học** trên thẻ khóa học. Khi đã đăng ký, chọn **Tiếp tục học** để quay lại. Mỗi khóa có tiến độ riêng. Thống kê toàn hệ thống đếm mỗi học viên một lần.
 
 Xem [API công khai v0.3](contracts/http/public-v0.3.yaml), [API nội bộ v0.3](docs/contracts/internal-v0.3.yaml) và [hướng dẫn nâng cấp](docs/contracts/course-enrollment-v0.3.md).
@@ -42,7 +44,7 @@ docker compose --profile demo up -d --no-build
 ./scripts/seed-content.ps1
 ```
 
-Gateway: http://localhost:8080. Frontend Origin default: http://localhost:5173. Admin password is in the ignored local `.secrets/admin_password` file; do not copy it into Git or API reports. CLI provisioning exits after completion; seeded Course is a draft, Levels belong only to Course.
+Gateway: http://localhost:8080. Frontend Origin default: http://localhost:5173. Admin password is in the ignored local `.secrets/admin_password` file; do not copy it into Git or API reports. CLI provisioning exits after completion; seeded courses start as drafts. Learners can enroll directly after publication.
 
 ```powershell
 $env:JAVA_HOME='C:/path/to/jdk-25'

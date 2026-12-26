@@ -1,5 +1,7 @@
 # Content physical ERD — artifact review #20
 
+> Bản lưu của lần review trước. Dùng [ERD v0.3](../../erd.md) để đối chiếu Content V4 và đăng ký nhiều khóa.
+
 Nguồn: migration Content tại Khoa `bf183461e5647ad83c7ec16dc6c7d1953379b10e`.
 Hình PNG cùng thư mục được tạo từ cùng quan hệ để bổ sung Word W3-03 local.
 Đây là đối chiếu source; chờ Khoa/Huy review, không phải xác nhận baseline mới.
