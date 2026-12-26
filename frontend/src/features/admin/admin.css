@@ -262,43 +262,62 @@
   gap: 12px;
 }
 
-.admin-toolbar-card .admin-toolbar,
-.admin-toolbar-card.admin-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+.admin-toolbar-card {
+  container: admin-filters / inline-size;
+  gap: 8px;
+  padding: 16px 20px;
+}
+
+.admin-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
   gap: 14px;
 }
 
-.admin-toolbar-card label,
-.assessment-toolbar label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.admin-toolbar-card .ad-search,
-.assessment-toolbar .ad-search {
-  flex: 1.6 1 280px;
-}
-
-.admin-toolbar-card .admin-filter {
-  flex: 1.5 1 220px;
-  min-width: 0;
-}
-
-.admin-toolbar-card .ad-state {
+.admin-toolbar > label,
+.admin-toolbar .ad-state {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
-  flex: 1 1 200px;
-  max-width: 280px;
   min-width: 0;
 }
 
-.admin-toolbar-card .button,
-.assessment-toolbar .button {
+.admin-toolbar :is(input, select, .button) {
+  min-height: 46px;
+}
+
+.admin-toolbar .button {
+  align-self: end;
+}
+
+.admin-toolbar-card > .text-button {
+  min-height: 44px;
   align-self: flex-end;
+}
+
+@container admin-filters (min-width: 600px) {
+  .admin-toolbar--courses {
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 30%, 340px);
+  }
+
+  .admin-toolbar--pair {
+    grid-template-columns: minmax(0, 1.5fr) minmax(200px, 1fr) auto;
+  }
+
+  .admin-toolbar--extended {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-toolbar--statistics {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@container admin-filters (min-width: 920px) {
+  .admin-toolbar--extended {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(200px, 0.8fr) auto;
+  }
 }
 
 .admin-row-title-wrap {
@@ -306,16 +325,6 @@
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-}
-
-.ad-clear-row {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: -10px;
-}
-
-.admin-toolbar-card .ad-clear-row {
-  margin-top: 12px;
 }
 
 .ad-stack {
@@ -626,11 +635,6 @@
 }
 
 /* ==================== Statistics Specifics ==================== */
-.ad-statfilter .statistics-filter-grid {
-  margin: 0;
-  grid-template-columns: 1fr;
-}
-
 .ad-sync-bar {
   display: flex;
   align-items: center;
@@ -834,20 +838,6 @@ html:has(.ad-dialog[open]),
   .ad-bar-track {
     grid-column: 1 / -1;
     order: 3;
-  }
-
-  .admin-toolbar-card .ad-search,
-  .admin-toolbar-card .admin-filter,
-  .admin-toolbar-card .ad-state,
-  .assessment-toolbar > label {
-    flex-basis: 100%;
-    max-width: none;
-    width: 100%;
-  }
-
-  .admin-toolbar-card .button,
-  .assessment-toolbar .button {
-    flex: 1 1 auto;
   }
 
   .ad-builder-item {

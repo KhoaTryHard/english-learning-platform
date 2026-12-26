@@ -30,6 +30,7 @@ import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared
 import { Avatar, Badge } from '../../shared/ui/Primitives';
 import { CourseCoverArt } from '../../shared/ui/Illustrations';
 import { EASE_OUT_QUINT, InlineReveal, SPRING_PILL } from '../../shared/ui/Motion';
+import { AdminFilterBar } from './AdminFilterBar';
 import { AdminDialog } from './AdminDialog';
 import { listAdmin, readAdmin, recordId, recordTitle, uploadAudio, writeAdmin } from './api';
 import type { AdminKind, AdminRecord, Draft } from './api';
@@ -224,121 +225,111 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
         </LayoutGroup>
       )}
 
-      <div className="panel admin-toolbar-card">
-        <form
-          className="admin-toolbar"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (writing || kind === 'courses') return;
-            setPage(1);
-            setApplied(filter);
-            setOpen(false);
-          }}
-        >
-          {kind !== 'users' && (
-            <label className="ad-search">
-              Tìm kiếm
-              <div className="input-shell">
-                <Search size={16} className="input-icon" aria-hidden="true" />
-                <input
-                  type="search"
-                  disabled={writing}
-                  placeholder={kind === 'vocabulary' ? 'Từ hoặc nghĩa tiếng Việt' : 'Tìm theo tên'}
-                  value={query}
-                  onChange={(e) => {
-                    setPage(1);
-                    setQuery(e.target.value);
-                  }}
-                />
-              </div>
-            </label>
-          )}
-          {kind !== 'courses' && (
-            <label className="admin-filter">
-              {kind === 'users'
-                ? 'Tìm người dùng'
-                : `Lọc theo ${kind === 'modules' ? 'khóa học' : kind === 'lessons' ? 'chủ đề' : 'bài học'}`}
-              {kind === 'users' ? (
-                <div className="input-shell">
-                  <Search size={16} className="input-icon" aria-hidden="true" />
-                  <input
-                    type="search"
-                    disabled={writing}
-                    value={filter}
-                    maxLength={200}
-                    onChange={(e) => setFilter(e.target.value)}
-                    placeholder="Tên hoặc email"
-                  />
-                </div>
-              ) : (
-                <select
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                  disabled={writing || parents.loading || !!parents.error}
-                >
-                  <option value="">Tất cả</option>
-                  {parents.data?.map((row) => (
-                    <option key={recordId(row)} value={recordId(row)}>
-                      {recordTitle(row)}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </label>
-          )}
-          <div className="ad-state">
-            <label htmlFor="record-state">Lọc trạng thái</label>
-            <select
-              id="record-state"
-              disabled={writing}
-              value={status}
-              onChange={(e) => {
-                setPage(1);
-                setStatus(e.target.value);
-              }}
-            >
-              <option value="">Tất cả trạng thái</option>
-              {kind === 'users' ? (
-                <>
-                  <option value="ACTIVE">Hoạt động</option>
-                  <option value="BLOCKED">Đã chặn</option>
-                </>
-              ) : (
-                <>
-                  <option value="published">Đã xuất bản</option>
-                  <option value="draft">Bản nháp</option>
-                </>
-              )}
-            </select>
-          </div>
-          {kind !== 'courses' && (
-            <button className="button secondary" type="submit" disabled={writing}>
-              <Filter size={15} aria-hidden="true" />
-              Áp dụng
-            </button>
-          )}
-        </form>
-        {(query || applied || status || category || filter) && (
-          <div className="ad-clear-row">
-            <button
-              type="button"
-              className="text-button"
-              disabled={writing}
-              onClick={() => {
+      <AdminFilterBar
+        layout={kind === 'courses' ? 'courses' : kind === 'users' ? 'pair' : 'extended'}
+        busy={writing}
+        onApply={() => {
+          if (kind === 'courses') return;
+          setPage(1);
+          setApplied(filter);
+          setOpen(false);
+        }}
+        onClear={
+          query || applied || status || category || filter
+            ? () => {
                 setQuery('');
                 setApplied('');
                 setFilter('');
                 setCategory('');
                 setStatus('');
                 setPage(1);
-              }}
-            >
-              <X size={14} aria-hidden="true" />
-              Xóa bộ lọc
-            </button>
-          </div>
+              }
+            : undefined
+        }
+      >
+        {kind !== 'users' && (
+          <label>
+            Tìm kiếm
+            <div className="input-shell">
+              <Search size={16} className="input-icon" aria-hidden="true" />
+              <input
+                type="search"
+                disabled={writing}
+                placeholder={kind === 'vocabulary' ? 'Từ hoặc nghĩa tiếng Việt' : 'Tìm theo tên'}
+                value={query}
+                onChange={(e) => {
+                  setPage(1);
+                  setQuery(e.target.value);
+                }}
+              />
+            </div>
+          </label>
         )}
-      </div>
+        {kind !== 'courses' && (
+          <label>
+            {kind === 'users'
+              ? 'Tìm người dùng'
+              : `Lọc theo ${kind === 'modules' ? 'khóa học' : kind === 'lessons' ? 'chủ đề' : 'bài học'}`}
+            {kind === 'users' ? (
+              <div className="input-shell">
+                <Search size={16} className="input-icon" aria-hidden="true" />
+                <input
+                  type="search"
+                  disabled={writing}
+                  value={filter}
+                  maxLength={200}
+                  onChange={(e) => setFilter(e.target.value)}
+                  placeholder="Tên hoặc email"
+                />
+              </div>
+            ) : (
+              <select
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                disabled={writing || parents.loading || !!parents.error}
+              >
+                <option value="">Tất cả</option>
+                {parents.data?.map((row) => (
+                  <option key={recordId(row)} value={recordId(row)}>
+                    {recordTitle(row)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </label>
+        )}
+        <div className="ad-state">
+          <label htmlFor="record-state">Lọc trạng thái</label>
+          <select
+            id="record-state"
+            disabled={writing}
+            value={status}
+            onChange={(e) => {
+              setPage(1);
+              setStatus(e.target.value);
+            }}
+          >
+            <option value="">Tất cả trạng thái</option>
+            {kind === 'users' ? (
+              <>
+                <option value="ACTIVE">Hoạt động</option>
+                <option value="BLOCKED">Đã chặn</option>
+              </>
+            ) : (
+              <>
+                <option value="published">Đã xuất bản</option>
+                <option value="draft">Bản nháp</option>
+              </>
+            )}
+          </select>
+        </div>
+        {kind !== 'courses' && (
+          <button className="button secondary" type="submit" disabled={writing}>
+            <Filter size={15} aria-hidden="true" />
+            Áp dụng
+          </button>
+        )}
+      </AdminFilterBar>
 
       {!!parents.error && <ErrorState error={parents.error} retry={parents.retry} />}
 

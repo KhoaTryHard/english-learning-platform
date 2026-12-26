@@ -4008,25 +4008,11 @@ html:has(.resume-test[open]) {
   font-size: 0.8125rem;
 }
 
-.admin-toolbar-card {
-  padding: 18px 20px;
-}
-
-.admin-toolbar,
 .admin-actions {
   display: flex;
   align-items: flex-end;
   gap: 12px;
   flex-wrap: wrap;
-}
-
-.assessment-toolbar {
-  flex-direction: row;
-  padding: 18px 20px;
-}
-
-.assessment-toolbar > label {
-  flex: 1 1 200px;
 }
 
 .admin-table-wrap {

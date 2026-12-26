@@ -21,6 +21,7 @@ import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
 import { Badge, type BadgeTone } from '../../shared/ui/Primitives';
 import { InlineReveal, SPRING_PILL } from '../../shared/ui/Motion';
+import { AdminFilterBar } from './AdminFilterBar';
 import { AdminDialog } from './AdminDialog';
 
 type Assessment = Schema<'Assessment'>;
@@ -174,11 +175,21 @@ export function AdminAssessmentsPage() {
         </div>
       </LayoutGroup>
 
-      <form
-        className="panel admin-toolbar-card admin-toolbar assessment-toolbar"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (busy) return;
+      <AdminFilterBar
+        layout="pair"
+        busy={busy}
+        onClear={
+          search || courseId || filter
+            ? () => {
+                setSearch('');
+                setCourseId('');
+                setType('');
+                setFilter('');
+                setPage(1);
+              }
+            : undefined
+        }
+        onApply={() => {
           const q = new URLSearchParams();
           if (courseId) q.set('courseId', courseId);
           if (type) q.set('type', type);
@@ -188,7 +199,7 @@ export function AdminAssessmentsPage() {
           setCreating(false);
         }}
       >
-        <label className="ad-search">
+        <label>
           Tìm kiếm
           <div className="input-shell">
             <Search size={16} className="input-icon" aria-hidden="true" />
@@ -223,27 +234,7 @@ export function AdminAssessmentsPage() {
         <button className="button secondary" disabled={busy}>
           Áp dụng
         </button>
-      </form>
-
-      {(search || courseId || filter) && (
-        <div className="ad-clear-row">
-          <button
-            className="text-button"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setSearch('');
-              setCourseId('');
-              setType('');
-              setFilter('');
-              setPage(1);
-            }}
-          >
-            <X size={14} aria-hidden="true" />
-            Xóa bộ lọc
-          </button>
-        </div>
-      )}
+      </AdminFilterBar>
 
       {courses.error ? <ErrorState error={courses.error} retry={courses.retry} /> : null}
 

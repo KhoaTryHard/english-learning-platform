@@ -5,6 +5,7 @@ import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, Loading, PageHeading } from '../../shared/ui/States';
 import { Badge, HorizontalBarChart } from '../../shared/ui/Primitives';
 import { MotionProgress, StaggerItem } from '../../shared/ui/Motion';
+import { AdminFilterBar } from './AdminFilterBar';
 import { StatsTotals } from './Overview';
 
 export function StatisticsPage() {
@@ -49,39 +50,29 @@ export function StatisticsPage() {
         }
       />
 
-      <form
-        className="panel stack ad-statfilter"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setFilter(courseId);
-        }}
-      >
-        <div className="admin-form-grid statistics-filter-grid">
-          <label>
-            Khóa học{' '}
-            <select
-              disabled={courses.loading || !!courses.error}
-              value={courseId}
-              onChange={(event) => {
-                setCourseId(event.target.value);
-              }}
-            >
-              <option value="">Tất cả khóa học</option>
-              {courses.data?.map((c) => (
-                <option key={c.courseId} value={c.courseId}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div className="inline-actions">
-          <button className="button" type="submit">
-            <Filter size={15} aria-hidden="true" />
-            Áp dụng bộ lọc
-          </button>
-        </div>
-      </form>
+      <AdminFilterBar layout="statistics" onApply={() => setFilter(courseId)}>
+        <label>
+          Khóa học{' '}
+          <select
+            disabled={courses.loading || !!courses.error}
+            value={courseId}
+            onChange={(event) => {
+              setCourseId(event.target.value);
+            }}
+          >
+            <option value="">Tất cả khóa học</option>
+            {courses.data?.map((c) => (
+              <option key={c.courseId} value={c.courseId}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button className="button" type="submit">
+          <Filter size={15} aria-hidden="true" />
+          Áp dụng bộ lọc
+        </button>
+      </AdminFilterBar>
 
       {courses.error ? <ErrorState error={courses.error} retry={courses.retry} /> : null}
 
