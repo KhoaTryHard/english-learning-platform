@@ -220,7 +220,7 @@ test('LIVE Statistics: actual metrics, Course/Level filter, global total and emp
   await page.goto('/admin/statistics');
   await expect(page.getByRole('heading', { name: 'Thống kê', exact: true })).toBeVisible();
   const course = page.getByRole('combobox', { name: 'Khóa học', exact: true });
-  const level = page.getByRole('textbox', { name: 'Mã trình độ (tùy chọn)', exact: true });
+  const level = page.getByRole('textbox', { name: 'Trình độ (tùy chọn)', exact: true });
   expect(await level.isDisabled()).toBe(true);
   await course.selectOption(courseId);
   await level.fill(levelId);
