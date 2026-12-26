@@ -33,6 +33,7 @@ All UUID references across services are external, without physical FK. Business 
 | user_id | uuid | PRIMARY KEY REFERENCES app_user(user_id) ON DELETE RESTRICT |
 | current_course_id | uuid | NOT NULL |
 | updated_at | timestamptz | NOT NULL DEFAULT now() |
+
 ### course_enrollment
 
 | Column | Type | Constraints |
@@ -159,4 +160,4 @@ Bootstrap owns privileged provisioning; migration owns schema; runtime has SELEC
 
 ## Assessment/Progress final
 
-Assessment và Progress dùng database riêng, PostgreSQL17. Physical V1 giữ nguyên; Assessment V2 thêm `outbox_event.claim_token UUID`, `claim_until timestamptz` và index phục vụ lease. Tham khảo [Assessment mapping](architecture/assessment-data-mapping.md) và [Progress mapping](architecture/progress-data-mapping.md). External refs không có FK hoặc SQL xuyên database.
+Assessment và Progress dùng database riêng, PostgreSQL17. Khi nâng cấp, giữ nguyên các migration cũ. Assessment V3 chuyển snapshot và kết quả sang dữ liệu theo khóa, giữ nguyên outbox cũ. Progress V2 giữ lịch sử và lần hoàn thành đầu theo khóa. Xem [quy trình nâng cấp](contracts/course-enrollment-v0.3.md). Physical V1 giữ nguyên; Assessment V2 thêm `outbox_event.claim_token UUID`, `claim_until timestamptz` và index phục vụ lease. Tham khảo [Assessment mapping](architecture/assessment-data-mapping.md) và [Progress mapping](architecture/progress-data-mapping.md). External refs không có FK hoặc SQL xuyên database.

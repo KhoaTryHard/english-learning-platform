@@ -1,5 +1,11 @@
 # Progress foundation: data mapping và kiến trúc W5-02
 
+## Phiên bản v0.3
+
+Progress V2 giữ lịch sử theo khóa tại thời điểm làm bài. Chuyển khóa ưu tiên không thay đổi dữ liệu này. Thống kê dùng danh sách người đã đăng ký từng khóa, kể cả người có tiến độ bằng 0. Khi đọc lại sự kiện v1, giữ định danh và kiểm tra trùng. Xem [ERD](../erd.md).
+
+## Mốc triển khai trước v0.3
+
 Owner: Huy; #4/#16/#17/#20, các lát đầy đủ #30/#34/#35. Triển khai PostgreSQL 17
 cho Progress, database/credentials/migration riêng, cùng hướng công nghệ Assessment.
 Khoa chấp nhận physical V1/count projection cho foundation ngày28/11/2026;

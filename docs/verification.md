@@ -1,4 +1,8 @@
-# Browser revalidation và tích hợp develop — 19/12/2026
+# Kiểm thử v0.3 · 26/12/2026
+
+Xem [kết quả và giới hạn kiểm thử](delivery/course-only-v0.3.md). Các lần kiểm thử bên dưới thuộc phiên bản trước.
+
+## Browser revalidation và tích hợp develop — 19/12/2026
 
 Chủ repository yêu cầu tạm dừng test và merge vào develop. Source mới `7fa988190b8d9cef1c27f9dfc5edbe5d38279173` bổ sung kiểm tra input/PATCH/ACK và dữ liệu đọc lại cho thao tác lưu Lesson trong E2E; ca Admin targeted WebKit mobile 3/3, lint/typecheck PASS.
 
