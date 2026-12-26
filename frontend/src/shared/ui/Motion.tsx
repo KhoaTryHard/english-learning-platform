@@ -119,14 +119,14 @@ export function ProgressRing({
   percent,
   size = 84,
   strokeWidth = 7,
-  hideTextFromSR = false,
+  ariaLabel,
   tone = 'primary',
   inverted = false,
 }: {
   percent: number;
   size?: number;
   strokeWidth?: number;
-  hideTextFromSR?: boolean;
+  ariaLabel?: string;
   tone?: 'primary' | 'success' | 'warning' | 'accent';
   inverted?: boolean;
 }) {
@@ -137,7 +137,9 @@ export function ProgressRing({
     <div
       className={`progress-ring progress-ring-${tone} ${inverted ? 'inverted' : ''}`}
       style={{ width: size, height: size }}
-      aria-hidden={hideTextFromSR || undefined}
+      role={ariaLabel ? 'progressbar' : undefined}
+      aria-label={ariaLabel}
+      aria-valuenow={ariaLabel ? clamped : undefined}
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle

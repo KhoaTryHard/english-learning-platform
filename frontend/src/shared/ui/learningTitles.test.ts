@@ -1,4 +1,4 @@
-import { assessmentTitle, lessonDisplay, moduleTitle } from './learningTitles';
+import { assessmentDuration, assessmentTitle, lessonDisplay, moduleTitle } from './learningTitles';
 
 it('keeps course-wide TOEIC lesson numbers when the local order restarts', () => {
   const lesson = { orderNo: 1, title: 'RD 1.13 - Branch closure' };
@@ -26,4 +26,11 @@ it('preserves titles outside the import format', () => {
   expect(assessmentTitle(title)).toBe(title);
   expect(lessonDisplay({ title, orderNo: 3 }).title).toBe(title);
   expect(moduleTitle({ title, lessons: [] })).toBe(title);
+});
+
+it('shows exact Quiz and Test durations without rounding up partial minutes', () => {
+  expect(assessmentDuration(null)).toBe('Không giới hạn');
+  expect(assessmentDuration(15)).toBe('15 giây');
+  expect(assessmentDuration(90)).toBe('1 phút 30 giây');
+  expect(assessmentDuration(1200)).toBe('20 phút');
 });

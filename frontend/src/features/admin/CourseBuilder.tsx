@@ -1,11 +1,14 @@
-import { isPlayableAudio } from '../../shared/api/media';
-import { AdminDialog } from './AdminDialog';
+import { useCallback, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { LayoutGroup, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   BookText,
+  CheckCircle2,
   ChevronRight,
+  ClipboardCheck,
   FileUp,
   Headphones,
   Layers,
@@ -13,13 +16,17 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Volume2,
+  X,
 } from 'lucide-react';
-import { Fragment, useCallback, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { UserFacingError } from '../../shared/ui/messages';
+import { isPlayableAudio } from '../../shared/api/media';
 import { allPages, type Schema } from '../../shared/api/client';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, Loading } from '../../shared/ui/States';
-import { InlineReveal } from '../../shared/ui/Motion';
+import { Badge } from '../../shared/ui/Primitives';
+import { EASE_OUT_QUINT, InlineReveal, SPRING_PILL } from '../../shared/ui/Motion';
+import { AdminDialog } from './AdminDialog';
 import { listAdmin, readAdmin } from './api';
 import { AdminEditor } from './AdminPage';
 import { ImportForm } from './ImportPage';
@@ -34,19 +41,21 @@ type Assessment = Schema<'Assessment'>;
 
 type Crumb = { label: string; to?: string };
 
-function Breadcrumb({ items }: { items: Crumb[] }) {
+function BuilderBreadcrumb({ items }: { items: Crumb[] }) {
   return (
-    <nav className="ad-breadcrumb" aria-label="Breadcrumb">
-      {items.map((item, i) => (
-        <Fragment key={item.to ?? `${item.label}-${i}`}>
-          {i > 0 && <ChevronRight size={14} aria-hidden="true" />}
-          {item.to && i < items.length - 1 ? (
-            <Link to={item.to}>{item.label}</Link>
-          ) : (
-            <span aria-current={i === items.length - 1 ? 'page' : undefined}>{item.label}</span>
-          )}
-        </Fragment>
-      ))}
+    <nav className="ui-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        {items.map((item, i) => (
+          <li key={item.to ?? `${item.label}-${i}`}>
+            {i > 0 && <ChevronRight size={14} aria-hidden="true" className="ui-breadcrumb-sep" />}
+            {item.to && i < items.length - 1 ? (
+              <Link to={item.to}>{item.label}</Link>
+            ) : (
+              <span aria-current={i === items.length - 1 ? 'page' : undefined}>{item.label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
     </nav>
   );
 }
@@ -100,56 +109,82 @@ export function CourseDetailPage() {
 
   const { course, modules, lessonCounts } = data.data;
   const nextOrderNo = modules.reduce((max, m) => Math.max(max, m.orderNo), 0) + 1;
+  const totalLessons = modules.reduce((s, m) => s + (lessonCounts.get(m.moduleId)?.total ?? 0), 0);
 
   return (
     <>
-      <Breadcrumb items={[{ label: 'Khóa học', to: '/admin/courses' }, { label: course.name }]} />
-      <div className="ad-resource-heading">
-        <header className="page-heading">
-          <div className="ad-flex">
+      <BuilderBreadcrumb
+        items={[{ label: 'Khóa học', to: '/admin/courses' }, { label: course.name }]}
+      />
+
+      <motion.section
+        className="course-hero admin-builder-hero"
+        initial={{ opacity: 0.92, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: EASE_OUT_QUINT }}
+      >
+        <div className="course-hero-main">
+          <div className="stack course-hero-copy">
+            <div className="inline-actions">
+              <StatusBadge published={course.published} />
+            </div>
             <h1>{course.name}</h1>
-            <StatusBadge published={course.published} />
+
+            <div className="course-hero-meta">
+              <span>
+                <Layers size={15} aria-hidden="true" />
+                {modules.length} chủ đề
+              </span>
+              <span>
+                <BookOpen size={15} aria-hidden="true" />
+                {totalLessons} bài học
+              </span>
+            </div>
           </div>
-          <p className="muted">
-            Quản lý Module thuộc khóa học này — không cần chọn lại &ldquo;Khóa học đích&rdquo;.
-          </p>
-        </header>
-        <div className="admin-actions">
-          <button className="button secondary" type="button" disabled={busy} onClick={data.retry}>
-            <RefreshCw />
-            Làm mới
-          </button>
-          <button
-            className="button secondary"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setSuccess('');
-              setEditing('course');
-            }}
-          >
-            <Pencil />
-            Sửa khóa học
-          </button>
-          <button
-            className="button"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setSuccess('');
-              setEditing('new-module');
-            }}
-          >
-            <Plus />
-            Thêm Module
-          </button>
+
+          <div className="inline-actions admin-hero-actions">
+            <button
+              className="button hero-secondary-btn"
+              type="button"
+              disabled={busy}
+              onClick={data.retry}
+            >
+              <RefreshCw size={15} aria-hidden="true" />
+              Làm mới
+            </button>
+            <button
+              className="button hero-secondary-btn"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setSuccess('');
+                setEditing('course');
+              }}
+            >
+              <Pencil size={15} aria-hidden="true" />
+              Sửa khóa học
+            </button>
+            <button
+              className="button hero-primary-btn"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setSuccess('');
+                setEditing('new-module');
+              }}
+            >
+              <Plus size={16} aria-hidden="true" />
+              Thêm chủ đề
+            </button>
+          </div>
         </div>
-      </div>
+      </motion.section>
 
       {success && (
         <InlineReveal revealKey={success}>
           <p className="notice success" role="status">
-            {success}
+            <CheckCircle2 size={17} aria-hidden="true" />
+            <span>{success}</span>
           </p>
         </InlineReveal>
       )}
@@ -163,7 +198,8 @@ export function CourseDetailPage() {
             onPending={setBusy}
             onClose={() => setEditing(undefined)}
             onSaved={() => {
-              setSuccess('Đã lưu thay đổi khóa học trên máy chủ.');
+              setSuccess('Đã lưu khóa học.');
+
               setEditing(undefined);
               data.retry();
             }}
@@ -180,7 +216,8 @@ export function CourseDetailPage() {
             onPending={setBusy}
             onClose={() => setEditing(undefined)}
             onSaved={() => {
-              setSuccess('Đã thêm Module mới vào khóa học.');
+              setSuccess('Đã thêm chủ đề.');
+
               setEditing(undefined);
               data.retry();
             }}
@@ -197,7 +234,8 @@ export function CourseDetailPage() {
             onPending={setBusy}
             onClose={() => setEditing(undefined)}
             onSaved={() => {
-              setSuccess('Đã lưu thay đổi Module trên máy chủ.');
+              setSuccess('Đã lưu chủ đề.');
+
               setEditing(undefined);
               data.retry();
             }}
@@ -206,20 +244,28 @@ export function CourseDetailPage() {
       )}
 
       {!modules.length ? (
-        <Empty title="Khóa học chưa có Module. Bấm “Thêm Module” để bắt đầu." />
+        <Empty title="Khóa học chưa có chủ đề." />
       ) : (
-        <div className="ad-builder-list" role="list" aria-label="Danh sách Module">
+        <div className="ad-builder-list" role="list" aria-label="Danh sách chủ đề">
           {modules.map((m, idx) => {
             const count = lessonCounts.get(m.moduleId) ?? { total: 0, published: 0 };
             return (
-              <article className="panel ad-builder-item" role="listitem" key={m.moduleId}>
-                <div className="ad-flex">
-                  <span aria-hidden="true" className={`ad-icon tone${idx % 4}`}>
-                    <Layers />
-                  </span>
+              <motion.article
+                className="panel ad-builder-item"
+                role="listitem"
+                key={m.moduleId}
+                initial={{ opacity: 0.92, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.2,
+                  delay: Math.min(idx, 8) * 0.035,
+                  ease: EASE_OUT_QUINT,
+                }}
+              >
+                <div className="ad-builder-lead">
                   <div className="ad-builder-meta">
-                    <div className="ad-flex">
-                      <span className="ad-order-chip">#{m.orderNo}</span>
+                    <div className="inline-actions">
+                      <span className="module-index-badge">Chủ đề {m.orderNo}</span>
                       <h2>{m.title}</h2>
                       <StatusBadge published={m.published} />
                     </div>
@@ -230,7 +276,7 @@ export function CourseDetailPage() {
                 </div>
                 <div className="inline-actions">
                   <button
-                    className="text-button"
+                    className="text-button admin-edit-btn"
                     type="button"
                     disabled={busy}
                     aria-label={`Sửa ${m.title}`}
@@ -239,15 +285,18 @@ export function CourseDetailPage() {
                       setEditing(m.moduleId);
                     }}
                   >
-                    <Pencil />
+                    <Pencil size={14} aria-hidden="true" />
                     Sửa
                   </button>
-                  <Link className="button" to={`/admin/courses/${courseId}/modules/${m.moduleId}`}>
+                  <Link
+                    className="button sm"
+                    to={`/admin/courses/${courseId}/modules/${m.moduleId}`}
+                  >
                     Xem bài học
-                    <ArrowRight />
+                    <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>
@@ -272,7 +321,6 @@ export function ModuleDetailPage() {
         ]);
         const sortedLessons = [...lessons].sort((a, b) => a.orderNo - b.orderNo);
 
-        // Load auxiliary summary counts safely so a secondary outage never blocks the module view.
         const [words, contents, exercises] = await Promise.all([
           listAdmin('vocabulary', '', signal).catch(() => null) as Promise<Vocabulary[] | null>,
           listAdmin('learning-contents', '', signal).catch(() => null) as Promise<Content[] | null>,
@@ -302,77 +350,104 @@ export function ModuleDetailPage() {
     ),
   );
 
-  if (data.loading) return <Loading text="Đang tải Module…" />;
+  if (data.loading) return <Loading text="Đang tải chủ đề…" />;
   if (!data.data) return <ErrorState error={data.error} retry={data.retry} />;
 
   const { course, module: mod, lessons, vocabMap, contentMap, exerciseMap } = data.data;
   const nextOrderNo = lessons.reduce((max, l) => Math.max(max, l.orderNo), 0) + 1;
+  const publishedLessons = lessons.filter((l) => l.published).length;
 
   return (
     <>
-      <Breadcrumb
+      <BuilderBreadcrumb
         items={[
           { label: 'Khóa học', to: '/admin/courses' },
           { label: course.name, to: `/admin/courses/${courseId}` },
           { label: mod.title },
         ]}
       />
-      <div className="ad-resource-heading">
-        <header className="page-heading">
-          <div className="ad-flex">
+
+      <motion.section
+        className="course-hero admin-builder-hero"
+        initial={{ opacity: 0.92, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: EASE_OUT_QUINT }}
+      >
+        <div className="course-hero-main">
+          <div className="stack course-hero-copy">
+            <div className="inline-actions">
+              <span className="hero-eyebrow-pill">Chủ đề {mod.orderNo}</span>
+              <StatusBadge published={mod.published} />
+            </div>
             <h1>{mod.title}</h1>
-            <StatusBadge published={mod.published} />
+
+            <div className="course-hero-meta">
+              <span>
+                <BookOpen size={15} aria-hidden="true" />
+                {lessons.length} bài học
+              </span>
+              <span>
+                <CheckCircle2 size={15} aria-hidden="true" />
+                {publishedLessons} đã xuất bản
+              </span>
+            </div>
           </div>
-          <p className="muted">Tạo bài mới hoặc Import Word (.docx) sẽ tự gắn vào Module này.</p>
-        </header>
-        <div className="admin-actions">
-          <button className="button secondary" type="button" disabled={busy} onClick={data.retry}>
-            <RefreshCw />
-            Làm mới
-          </button>
-          <button
-            className="button secondary"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setSuccess('');
-              setPanel('module');
-            }}
-          >
-            <Pencil />
-            Sửa Module
-          </button>
-          <button
-            className="button secondary"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setSuccess('');
-              setPanel(panel === 'import' ? undefined : 'import');
-            }}
-          >
-            <FileUp />
-            Import Word (.docx)
-          </button>
-          <button
-            className="button"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setSuccess('');
-              setPanel('new-lesson');
-            }}
-          >
-            <Plus />
-            Thêm bài học
-          </button>
+
+          <div className="inline-actions admin-hero-actions">
+            <button
+              className="button hero-secondary-btn"
+              type="button"
+              disabled={busy}
+              onClick={data.retry}
+            >
+              <RefreshCw size={15} aria-hidden="true" />
+              Làm mới
+            </button>
+            <button
+              className="button hero-secondary-btn"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setSuccess('');
+                setPanel('module');
+              }}
+            >
+              <Pencil size={15} aria-hidden="true" />
+              Sửa chủ đề
+            </button>
+            <button
+              className="button hero-secondary-btn"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setSuccess('');
+                setPanel(panel === 'import' ? undefined : 'import');
+              }}
+            >
+              <FileUp size={15} aria-hidden="true" />
+              Nhập từ Word (.docx)
+            </button>
+            <button
+              className="button hero-primary-btn"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setSuccess('');
+                setPanel('new-lesson');
+              }}
+            >
+              <Plus size={16} aria-hidden="true" />
+              Thêm bài học
+            </button>
+          </div>
         </div>
-      </div>
+      </motion.section>
 
       {success && (
         <InlineReveal revealKey={success}>
           <p className="notice success" role="status">
-            {success}
+            <CheckCircle2 size={17} aria-hidden="true" />
+            <span>{success}</span>
           </p>
         </InlineReveal>
       )}
@@ -386,7 +461,8 @@ export function ModuleDetailPage() {
             onPending={setBusy}
             onClose={() => setPanel(undefined)}
             onSaved={() => {
-              setSuccess('Đã lưu thay đổi Module trên máy chủ.');
+              setSuccess('Đã lưu chủ đề.');
+
               setPanel(undefined);
               data.retry();
             }}
@@ -403,7 +479,8 @@ export function ModuleDetailPage() {
             onPending={setBusy}
             onClose={() => setPanel(undefined)}
             onSaved={() => {
-              setSuccess('Đã thêm bài học mới vào Module.');
+              setSuccess('Đã thêm bài học.');
+
               setPanel(undefined);
               data.retry();
             }}
@@ -412,15 +489,18 @@ export function ModuleDetailPage() {
       )}
 
       {panel === 'import' && (
-        <AdminDialog wide title="Import dữ liệu" busy={busy} onClose={() => setPanel(undefined)}>
-          <button
-            className="text-button"
-            type="button"
-            disabled={busy}
-            onClick={() => setPanel(undefined)}
-          >
-            Đóng import
-          </button>
+        <AdminDialog wide title="Nhập dữ liệu" busy={busy} onClose={() => setPanel(undefined)}>
+          <div className="ad-dialog-toolbar">
+            <button
+              className="text-button"
+              type="button"
+              disabled={busy}
+              onClick={() => setPanel(undefined)}
+            >
+              <X size={15} aria-hidden="true" />
+              Đóng
+            </button>
+          </div>
           <ImportForm
             key={`import-lesson-${moduleId}-${nextOrderNo}`}
             kind="lessons"
@@ -428,7 +508,8 @@ export function ModuleDetailPage() {
             onPending={setBusy}
             onImported={() => {
               setPanel(undefined);
-              setSuccess('Đã import bài học từ file Word vào Module này.');
+              setSuccess('Đã nhập bài học từ Word.');
+
               data.retry();
             }}
           />
@@ -444,7 +525,8 @@ export function ModuleDetailPage() {
             onPending={setBusy}
             onClose={() => setPanel(undefined)}
             onSaved={() => {
-              setSuccess('Đã lưu thay đổi bài học trên máy chủ.');
+              setSuccess('Đã lưu bài học.');
+
               setPanel(undefined);
               data.retry();
             }}
@@ -453,20 +535,28 @@ export function ModuleDetailPage() {
       )}
 
       {!lessons.length ? (
-        <Empty title="Module chưa có bài học. Bấm “Thêm bài học” hoặc “Import Word (.docx)”." />
+        <Empty title="Chủ đề chưa có bài học." />
       ) : (
         <div className="ad-builder-list" role="list" aria-label="Danh sách bài học">
           {lessons.map((l, idx) => {
             const ex = exerciseMap?.get(l.lessonId);
             return (
-              <article className="panel ad-builder-item" role="listitem" key={l.lessonId}>
-                <div className="ad-flex">
-                  <span aria-hidden="true" className={`ad-icon tone${idx % 4}`}>
-                    <BookOpen />
-                  </span>
+              <motion.article
+                className="panel ad-builder-item"
+                role="listitem"
+                key={l.lessonId}
+                initial={{ opacity: 0.92, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.2,
+                  delay: Math.min(idx, 8) * 0.035,
+                  ease: EASE_OUT_QUINT,
+                }}
+              >
+                <div className="ad-builder-lead">
                   <div className="ad-builder-meta">
-                    <div className="ad-flex">
-                      <span className="ad-order-chip">Bài {l.orderNo}</span>
+                    <div className="inline-actions">
+                      <span className="module-index-badge">Bài {l.orderNo}</span>
                       <h2>{l.title}</h2>
                       <StatusBadge published={l.published} />
                     </div>
@@ -475,17 +565,17 @@ export function ModuleDetailPage() {
                       {contentMap ? `${contentMap.get(l.lessonId) ?? 0} học liệu` : 'Học liệu: —'} ·{' '}
                       {exerciseMap
                         ? ex?.ready
-                          ? `Exercise sẵn sàng (${ex.questionCount} câu)`
+                          ? `Bài tập sẵn sàng (${ex.questionCount} câu)`
                           : ex
-                            ? `Exercise bản nháp (${ex.questionCount} câu)`
-                            : 'Chưa có Exercise'
-                        : 'Exercise: —'}
+                            ? `Bài tập nháp (${ex.questionCount} câu)`
+                            : 'Chưa có bài tập'
+                        : 'Bài tập: —'}
                     </p>
                   </div>
                 </div>
                 <div className="inline-actions">
                   <button
-                    className="text-button"
+                    className="text-button admin-edit-btn"
                     type="button"
                     disabled={busy}
                     aria-label={`Sửa ${l.title}`}
@@ -494,18 +584,18 @@ export function ModuleDetailPage() {
                       setPanel(l.lessonId);
                     }}
                   >
-                    <Pencil />
+                    <Pencil size={14} aria-hidden="true" />
                     Sửa
                   </button>
                   <Link
-                    className="button"
+                    className="button sm"
                     to={`/admin/courses/${courseId}/modules/${moduleId}/lessons/${l.lessonId}`}
                   >
                     Soạn bài
-                    <ArrowRight />
+                    <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>
@@ -524,7 +614,6 @@ export function LessonDetailPage() {
   const [showImport, setShowImport] = useState(false);
   const [editingWord, setEditingWord] = useState<string>();
   const [editingContent, setEditingContent] = useState<'new' | string>();
-
   const [creatingExercise, setCreatingExercise] = useState(false);
 
   const data = useResource(
@@ -569,7 +658,7 @@ export function LessonDetailPage() {
 
   return (
     <>
-      <Breadcrumb
+      <BuilderBreadcrumb
         items={[
           { label: 'Khóa học', to: '/admin/courses' },
           { label: course.name, to: `/admin/courses/${courseId}` },
@@ -577,58 +666,103 @@ export function LessonDetailPage() {
           { label: `Bài ${lesson.orderNo}: ${lesson.title}` },
         ]}
       />
-      <div className="ad-resource-heading">
-        <header className="page-heading">
-          <div className="ad-flex">
+
+      <motion.section
+        className="course-hero admin-builder-hero"
+        initial={{ opacity: 0.92, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: EASE_OUT_QUINT }}
+      >
+        <div className="course-hero-main">
+          <div className="stack course-hero-copy">
+            <div className="inline-actions">
+              <StatusBadge published={lesson.published} />
+            </div>
             <h1>
               Bài {lesson.orderNo}: {lesson.title}
             </h1>
-            <StatusBadge published={lesson.published} />
+
+            <div className="course-hero-meta">
+              <span>{words.length} từ vựng</span>
+              <span>{contents.length} học liệu</span>
+              <span>
+                <ClipboardCheck size={15} aria-hidden="true" />
+                {exercise?.ready
+                  ? `Bài tập sẵn sàng (${exercise.questionCount} câu)`
+                  : exercise
+                    ? `Bài tập nháp (${exercise.questionCount} câu)`
+                    : 'Chưa có bài tập'}
+              </span>
+            </div>
           </div>
-          <p className="muted">
-            Chọn từng phần để soạn nội dung. Kiểm tra bài tập cuối bài trước khi xuất bản.
-          </p>
-        </header>
-        <div className="admin-actions">
-          <button className="button secondary" type="button" disabled={busy} onClick={data.retry}>
-            <RefreshCw />
-            Làm mới
-          </button>
-          <Link className="button secondary" to={`/admin/courses/${courseId}/modules/${moduleId}`}>
-            <ArrowLeft />
-            Về Module
-          </Link>
+
+          <div className="inline-actions admin-hero-actions">
+            <button
+              className="button hero-secondary-btn"
+              type="button"
+              disabled={busy}
+              onClick={data.retry}
+            >
+              <RefreshCw size={15} aria-hidden="true" />
+              Làm mới
+            </button>
+            <Link
+              className="button hero-secondary-btn"
+              to={`/admin/courses/${courseId}/modules/${moduleId}`}
+            >
+              <ArrowLeft size={15} aria-hidden="true" />
+              Về chủ đề
+            </Link>
+          </div>
         </div>
-      </div>
+      </motion.section>
 
       {success && (
         <InlineReveal revealKey={success}>
           <p className="notice success" role="status">
-            {success}
+            <CheckCircle2 size={17} aria-hidden="true" />
+            <span>{success}</span>
           </p>
         </InlineReveal>
       )}
 
-      <div className="ad-lesson-tabs" role="tablist" aria-label="Thành phần bài học">
-        {tabs.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            disabled={busy}
-            className={tab === key ? 'active' : undefined}
-            onClick={() => {
-              if (key === tab) return;
-              setEditingContent(undefined);
-              setTab(key);
-              setSuccess('');
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <LayoutGroup id="admin-lesson-tabs">
+        <div
+          className="segmented-group ad-lesson-tabs"
+          role="tablist"
+          aria-label="Thành phần bài học"
+        >
+          {tabs.map(([key, label]) => {
+            const active = tab === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                disabled={busy}
+                className={`segmented-tab${active ? ' active' : ''}`}
+                onClick={() => {
+                  if (key === tab) return;
+                  setEditingContent(undefined);
+                  setTab(key);
+                  setSuccess('');
+                }}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="admin-lesson-tab-pill"
+                    className="segmented-tab-pill"
+                    aria-hidden="true"
+                    transition={SPRING_PILL}
+                  />
+                )}
+                <span className="segmented-tab-label">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
 
       <InlineReveal revealKey={tab} className="stack">
         {tab === 'info' && (
@@ -638,7 +772,8 @@ export function LessonDetailPage() {
             id={lessonId}
             onPending={setBusy}
             onSaved={() => {
-              setSuccess('Đã lưu thông tin bài học trên máy chủ.');
+              setSuccess('Đã lưu bài học.');
+
               data.retry();
             }}
           />
@@ -646,10 +781,8 @@ export function LessonDetailPage() {
 
         {tab === 'vocab' && (
           <>
-            <div className="ad-resource-heading">
-              <p className="muted">
-                Từ vựng được gắn trực tiếp vào bài <strong>{lesson.title}</strong>.
-              </p>
+            <div className="between ad-tab-bar">
+              <h2>Từ vựng</h2>
               <button
                 className="button"
                 type="button"
@@ -660,25 +793,28 @@ export function LessonDetailPage() {
                   setShowImport((v) => !v);
                 }}
               >
-                <FileUp />
-                Import Excel (.xlsx)
+                <FileUp size={16} aria-hidden="true" />
+                Nhập từ Excel (.xlsx)
               </button>
             </div>
             {showImport && (
               <AdminDialog
                 wide
-                title="Import dữ liệu"
+                title="Nhập dữ liệu"
                 busy={busy}
                 onClose={() => setShowImport(false)}
               >
-                <button
-                  className="text-button"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => setShowImport(false)}
-                >
-                  Đóng import
-                </button>
+                <div className="ad-dialog-toolbar">
+                  <button
+                    className="text-button"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setShowImport(false)}
+                  >
+                    <X size={15} aria-hidden="true" />
+                    Đóng
+                  </button>
+                </div>
                 <ImportForm
                   key={`vocab-import-${lessonId}`}
                   kind="vocabulary"
@@ -686,7 +822,8 @@ export function LessonDetailPage() {
                   onPending={setBusy}
                   onImported={() => {
                     setShowImport(false);
-                    setSuccess('Đã import từ vựng vào bài học.');
+                    setSuccess('Đã nhập từ vựng.');
+
                     data.retry();
                   }}
                 />
@@ -706,6 +843,7 @@ export function LessonDetailPage() {
                   onClose={() => setEditingWord(undefined)}
                   onSaved={() => {
                     setSuccess('Đã cập nhật từ vựng.');
+
                     setEditingWord(undefined);
                     data.retry();
                   }}
@@ -713,7 +851,7 @@ export function LessonDetailPage() {
               </AdminDialog>
             )}
             {!words.length ? (
-              <Empty title="Chưa có từ vựng trong bài này. Bấm “Import Excel (.xlsx)” để thêm." />
+              <Empty title="Bài học chưa có từ vựng." />
             ) : (
               <div className="panel admin-table-wrap" tabIndex={0}>
                 <table className="admin-table">
@@ -732,7 +870,7 @@ export function LessonDetailPage() {
                       <tr key={w.vocabularyId}>
                         <th scope="row">
                           <strong>{w.word}</strong>
-                          {w.phonetic && <small>{w.phonetic}</small>}
+                          {w.phonetic && <small className="admin-subline">{w.phonetic}</small>}
                         </th>
                         <td>{w.meaning}</td>
                         <td>{w.example || '—'}</td>
@@ -741,7 +879,7 @@ export function LessonDetailPage() {
                         </td>
                         <td>
                           <button
-                            className="text-button"
+                            className="text-button admin-edit-btn"
                             type="button"
                             disabled={busy}
                             aria-label={`Sửa ${w.word}`}
@@ -750,7 +888,7 @@ export function LessonDetailPage() {
                               setEditingWord(w.vocabularyId);
                             }}
                           >
-                            <Pencil />
+                            <Pencil size={14} aria-hidden="true" />
                             Sửa
                           </button>
                         </td>
@@ -765,33 +903,27 @@ export function LessonDetailPage() {
 
         {(tab === 'GRAMMAR' || tab === 'LISTENING' || tab === 'READING') && (
           <>
-            {
-              <div className="ad-resource-heading">
-                <p className="muted">
-                  {tab === 'LISTENING'
-                    ? 'Tải tệp MP3, WAV (tối đa 5 MiB) hoặc dán liên kết HTTPS. Nghe thử trước khi lưu.'
-                    : tab === 'GRAMMAR'
-                      ? 'Soạn cấu trúc, cách dùng và câu ví dụ.'
-                      : 'Thêm tiêu đề và nội dung đoạn đọc.'}
-                </p>
-                <button
-                  className="button"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setSuccess('');
-                    setEditingContent('new');
-                  }}
-                >
-                  <Plus />
-                  {tab === 'LISTENING'
-                    ? 'Thêm bài nghe / Nhập MP3'
-                    : tab === 'GRAMMAR'
-                      ? 'Thêm ngữ pháp'
-                      : 'Thêm bài đọc'}
-                </button>
-              </div>
-            }
+            <div className="between ad-tab-bar">
+              <h2>
+                {tab === 'LISTENING' ? 'Bài nghe' : tab === 'GRAMMAR' ? 'Ngữ pháp' : 'Bài đọc'}
+              </h2>
+              <button
+                className="button"
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setSuccess('');
+                  setEditingContent('new');
+                }}
+              >
+                <Plus size={16} aria-hidden="true" />
+                {tab === 'LISTENING'
+                  ? 'Thêm bài nghe'
+                  : tab === 'GRAMMAR'
+                    ? 'Thêm ngữ pháp'
+                    : 'Thêm bài đọc'}
+              </button>
+            </div>
             {editingContent === 'new' && (
               <AdminDialog
                 title="Soạn nội dung"
@@ -805,7 +937,8 @@ export function LessonDetailPage() {
                   onPending={setBusy}
                   onClose={() => setEditingContent(undefined)}
                   onSaved={() => {
-                    setSuccess('Đã lưu bản nháp. Chọn Sửa và tích Xuất bản để học viên xem được.');
+                    setSuccess('Đã lưu bản nháp. Chọn Sửa để xuất bản.');
+
                     setEditingContent(undefined);
                     data.retry();
                   }}
@@ -826,6 +959,7 @@ export function LessonDetailPage() {
                   onClose={() => setEditingContent(undefined)}
                   onSaved={() => {
                     setSuccess('Đã lưu thay đổi học liệu.');
+
                     setEditingContent(undefined);
                     data.retry();
                   }}
@@ -836,56 +970,65 @@ export function LessonDetailPage() {
               <Empty title="Chưa có học liệu phù hợp trong bài này." />
             ) : (
               <div className="ad-builder-list" role="list" aria-label="Danh sách học liệu">
-                {filteredContents.map((c, idx) => {
+                {filteredContents.map((c) => {
                   const Icon =
                     c.type === 'LISTENING'
                       ? Headphones
                       : c.type === 'GRAMMAR'
                         ? NotebookPen
                         : BookText;
+                  const tone =
+                    c.type === 'LISTENING'
+                      ? 'secondary'
+                      : c.type === 'GRAMMAR'
+                        ? 'primary'
+                        : 'accent';
                   const typeLabel =
                     c.type === 'LISTENING' ? 'Nghe' : c.type === 'GRAMMAR' ? 'Ngữ pháp' : 'Đọc';
                   return (
                     <article className="panel ad-builder-item" role="listitem" key={c.contentId}>
-                      <div
-                        className="ad-flex"
-                        style={{ alignItems: 'flex-start', minWidth: 0, flex: 1 }}
-                      >
-                        <span aria-hidden="true" className={`ad-icon tone${idx % 4}`}>
-                          <Icon />
+                      <div className="ad-builder-lead align-top">
+                        <span aria-hidden="true" className={`section-icon ${tone}`}>
+                          <Icon size={18} />
                         </span>
                         <div className="ad-builder-meta">
-                          <div className="ad-flex">
-                            <span className="ad-order-chip">{typeLabel}</span>
+                          <div className="inline-actions">
+                            <Badge tone={tone}>{typeLabel}</Badge>
                             <h2>{c.title}</h2>
                             <StatusBadge published={c.published} />
                           </div>
                           {c.type === 'LISTENING' &&
                           c.resourceUrl &&
                           isPlayableAudio(c.resourceUrl) ? (
-                            <audio
-                              className="ad-audio-preview"
-                              aria-label={c.title}
-                              controls
-                              preload="none"
-                              src={c.resourceUrl}
-                            />
+                            <div className="audio-player-shell ad-audio-shell">
+                              <div className="audio-player-meta">
+                                <Volume2 size={15} aria-hidden="true" />
+                                <span>Nghe thử</span>
+                              </div>
+                              <audio
+                                className="ad-audio-preview"
+                                aria-label={c.title}
+                                controls
+                                preload="none"
+                                src={c.resourceUrl}
+                              />
+                            </div>
                           ) : (
                             c.text && <p className="muted ad-snippet">{c.text}</p>
                           )}
                           {c.availability === 'UNAVAILABLE' && (
-                            <p className="notice">Tài nguyên hiện không khả dụng.</p>
+                            <p className="notice">Chưa mở được học liệu này.</p>
                           )}
                         </div>
                       </div>
                       <button
-                        className="text-button"
+                        className="text-button admin-edit-btn"
                         type="button"
                         disabled={busy}
                         aria-label={`Sửa ${c.title}`}
                         onClick={() => setEditingContent(c.contentId)}
                       >
-                        <Pencil />
+                        <Pencil size={14} aria-hidden="true" />
                         Sửa
                       </button>
                     </article>
@@ -900,15 +1043,14 @@ export function LessonDetailPage() {
           <>
             {!exercisesLoaded ? (
               <ErrorState
-                error={new Error('Không tải được danh sách bài tập cuối bài.')}
+                error={new UserFacingError('Không tải được danh sách bài tập cuối bài.')}
                 retry={data.retry}
               />
             ) : exercise ? (
               <>
                 <div className="ad-summary between">
-                  <p style={{ margin: 0 }}>
-                    Bài tập gắn với bài học: <strong>{exercise.title}</strong> ·{' '}
-                    {exercise.questionCount} câu hỏi
+                  <p>
+                    <strong>{exercise.title}</strong> · {exercise.questionCount} câu hỏi
                   </p>
                   <StatusBadge
                     published={exercise.ready}
@@ -920,8 +1062,9 @@ export function LessonDetailPage() {
                   key={`exercise-${exercise.assessmentId}`}
                   id={exercise.assessmentId}
                   onPending={setBusy}
-                  onSaved={() => {
-                    setSuccess('Đã lưu cấu hình bài tập cuối bài.');
+                  onSaved={(_, message) => {
+                    setSuccess(message);
+
                     data.retry();
                   }}
                 />
@@ -938,9 +1081,8 @@ export function LessonDetailPage() {
                   onPending={setBusy}
                   onClose={() => setCreatingExercise(false)}
                   onSaved={() => {
-                    setSuccess(
-                      'Đã tạo Exercise cho bài học. Thêm câu hỏi và bật sẵn sàng để xuất bản.',
-                    );
+                    setSuccess('Đã tạo bài tập. Thêm câu hỏi để mở bài cho học viên.');
+
                     setCreatingExercise(false);
                     data.retry();
                   }}
@@ -948,11 +1090,8 @@ export function LessonDetailPage() {
               </AdminDialog>
             ) : (
               <div className="panel stack">
-                <h2>Chưa có Exercise cuối bài</h2>
-                <p className="muted">
-                  Tạo Exercise gắn sẵn vào bài <strong>{lesson.title}</strong> để đủ điều kiện xuất
-                  bản bài học.
-                </p>
+                <h2>Chưa có bài tập cuối bài</h2>
+                <p className="muted">Tạo bài tập và thêm câu hỏi trước khi xuất bản bài học.</p>
                 <div>
                   <button
                     className="button"
@@ -963,8 +1102,8 @@ export function LessonDetailPage() {
                       setCreatingExercise(true);
                     }}
                   >
-                    <Plus />
-                    Tạo Exercise cho bài này
+                    <Plus size={16} aria-hidden="true" />
+                    Tạo bài tập cuối bài
                   </button>
                 </div>
               </div>

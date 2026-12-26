@@ -8,8 +8,8 @@ describe('DD-01 password constraints', () => {
     expect(passwordError('😀'.repeat(8))).toBeUndefined();
     expect(passwordError('a'.repeat(72))).toBeUndefined();
     expect(passwordError('😀'.repeat(18))).toBeUndefined();
-    expect(passwordError('😀'.repeat(19))).toContain('72 byte');
-    expect(passwordError('a'.repeat(73))).toContain('72 byte');
+    expect(passwordError('😀'.repeat(19))).toContain('quá dài');
+    expect(passwordError('a'.repeat(73))).toContain('quá dài');
   });
   it('preserves whitespace in passwords and accepts an optional name', () => {
     expect(

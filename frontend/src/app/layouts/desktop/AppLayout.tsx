@@ -71,7 +71,7 @@ function currentPageLabel(pathname: string): string {
   if (pathname.startsWith('/setup')) return 'Chọn khóa học & trình độ';
   if (pathname.startsWith('/courses')) return 'Khóa học';
   if (pathname.startsWith('/vocabulary')) return 'Sổ từ vựng & Flashcard';
-  if (pathname.startsWith('/assessments')) return 'Bài tập & Kiểm tra';
+  if (pathname.startsWith('/assessments')) return 'Bài tập và kiểm tra';
   if (pathname.startsWith('/results')) return 'Kết quả bài làm';
   if (pathname.startsWith('/progress')) return 'Tiến độ học tập';
   if (pathname.startsWith('/history')) return 'Lịch sử học tập';

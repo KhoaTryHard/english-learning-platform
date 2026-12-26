@@ -33,9 +33,12 @@ it('keeps a null denominator distinct from zero and refreshes server progress', 
   show(<ProgressPage />);
   expect(await screen.findByText('Chưa có bài học để tính tiến độ.')).toBeInTheDocument();
   expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Làm mới tiến độ' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Làm mới' }));
   expect(await screen.findByText('0/4 bài học hoàn thành')).toBeInTheDocument();
-  expect(screen.getByRole('progressbar')).toHaveAttribute('value', '0');
+  expect(screen.getByRole('progressbar', { name: 'Tiến độ khóa học' })).toHaveAttribute(
+    'aria-valuenow',
+    '0',
+  );
 });
 
 it('loads every history page, retains retakes and old course/level snapshots', async () => {
@@ -111,7 +114,7 @@ it('does not turn a failed progress source into zero and retries explicitly', as
     ),
   );
   show(<ProgressPage />);
-  expect(await screen.findByText('Nguồn tiến độ tạm ngừng')).toBeInTheDocument();
+  expect(await screen.findByText('Vui lòng thử lại sau ít phút.')).toBeInTheDocument();
   expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   failed = false;
   await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }));

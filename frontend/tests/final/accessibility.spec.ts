@@ -67,9 +67,9 @@ test('LIVE accessibility: public and Learner routes, empty/data/error and flashc
   }
   await api(page.request, 'PUT', `/me/vocabulary/${words[0].vocabularyId}`);
   await page.goto('/vocabulary');
-  await expect(page.getByRole('button', { name: 'Học', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Học Flashcard', exact: true })).toBeVisible();
   await audit(page, info, 'vocabulary-data');
-  await page.getByRole('button', { name: 'Học', exact: true }).click();
+  await page.getByRole('button', { name: 'Học Flashcard', exact: true }).click();
   await audit(page, info, 'flashcards');
   await page.goto(`/assessments/${fixture.assessment.assessmentId}`);
   await page.getByRole('button', { name: /Bắt đầu lượt làm mới/ }).click();

@@ -26,6 +26,17 @@ export function AdminDialog({ title, busy, onClose, children, wide }: Props) {
       ref={ref}
       aria-label={title}
       className={wide ? 'ad-dialog ad-dialog-wide' : 'ad-dialog'}
+      onClick={(event) => {
+        if (busy || event.target !== event.currentTarget) return;
+        const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+        if (
+          event.clientX < left ||
+          event.clientX > right ||
+          event.clientY < top ||
+          event.clientY > bottom
+        )
+          onClose();
+      }}
       onCancel={(event) => {
         event.stopPropagation();
         event.preventDefault();

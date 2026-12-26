@@ -34,7 +34,7 @@ test('LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/ret
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill(password);
   await page.getByRole('button', { name: /Tạo tài khoản/ }).click();
-  await expect(page.getByText('Tài khoản đã được tạo. Bạn có thể đăng nhập ngay.')).toBeVisible();
+  await expect(page.getByText('Đã tạo tài khoản. Vui lòng đăng nhập.')).toBeVisible();
   await login(page, email);
   await page.goto('/profile');
   await page.getByLabel('Họ tên').fill(`Updated ${suffix}`);
@@ -59,7 +59,7 @@ test('LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/ret
   await screenReceipt(page, info, 'learner-lesson');
   await page.goto('/vocabulary');
   await expect(page.getByRole('heading', { name: visibleWord.word, exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Học', exact: true }).click();
+  await page.getByRole('button', { name: 'Học Flashcard', exact: true }).click();
   const stage = page.getByRole('region', { name: 'Học và ôn Flashcard' });
   await stage.getByRole('button', { name: 'Lật thẻ' }).focus();
   await page.keyboard.press('Enter');
@@ -284,7 +284,7 @@ test('LIVE WITH BROWSER FAULT INJECTION #49: first save503 stays unsaved through
     } else await route.continue();
   });
   await page.getByRole('radio', { name: 'Sai', exact: true }).check();
-  await expect(page.getByText('Final browser injected save503')).toBeVisible();
+  await expect(page.getByText('Vui lòng thử lại sau ít phút.')).toBeVisible();
   await page.getByRole('button', { name: 'Cập nhật bài làm' }).click();
   await expect(page.getByText('Đáp án mới chưa lưu.')).toBeVisible();
   expect((await api<Schema<'Attempt'>>(page.request, 'GET', path)).answers).toHaveLength(0);

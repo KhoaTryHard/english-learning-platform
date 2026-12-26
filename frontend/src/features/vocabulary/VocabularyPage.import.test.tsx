@@ -101,9 +101,7 @@ it('does not save A import into B after a held lesson read completes following a
   const saves = watchSaves();
   const user = userEvent.setup();
   show();
-  await user.click(
-    await screen.findByRole('button', { name: 'Nạp từ vựng từ khóa học để học Flashcard' }),
-  );
+  await user.click(await screen.findByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
   await reached.promise;
   await user.click(screen.getByRole('button', { name: 'Account B' }));
   await screen.findByText('import-b@example.com');
@@ -116,7 +114,7 @@ it('does not save A import into B after a held lesson read completes following a
   await waitFor(() =>
     expect(
       screen.getByRole('button', {
-        name: 'Nạp từ vựng từ khóa học để học Flashcard',
+        name: 'Lấy từ vựng từ khóa học',
       }),
     ).toBeEnabled(),
   );
@@ -125,7 +123,7 @@ it('does not save A import into B after a held lesson read completes following a
   });
   expect(saves).toEqual([]);
   expect(demoStore.saved[b]).toEqual([]);
-  expect(screen.queryByText(/Đã nạp thêm/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Đã thêm/)).not.toBeInTheDocument();
 });
 
 it('does not dispatch vocabulary writes when A leaves while CSRF is pending', async () => {
@@ -142,9 +140,7 @@ it('does not dispatch vocabulary writes when A leaves while CSRF is pending', as
   );
   const user = userEvent.setup();
   show();
-  await user.click(
-    await screen.findByRole('button', { name: 'Nạp từ vựng từ khóa học để học Flashcard' }),
-  );
+  await user.click(await screen.findByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
   await reached.promise;
   await user.click(screen.getByRole('button', { name: 'Account B' }));
   await screen.findByText('import-b@example.com');
@@ -153,10 +149,8 @@ it('does not dispatch vocabulary writes when A leaves while CSRF is pending', as
     await new Promise((resolve) => setTimeout(resolve, 150));
   });
   expect(saves).toEqual([]);
-  expect(screen.queryByText(/Đã nạp thêm/)).not.toBeInTheDocument();
-  expect(
-    screen.getByRole('button', { name: 'Nạp từ vựng từ khóa học để học Flashcard' }),
-  ).toBeEnabled();
+  expect(screen.queryByText(/Đã thêm/)).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Lấy từ vựng từ khóa học' })).toBeEnabled();
 });
 
 it('aborts a pending vocabulary write when the collection unmounts', async () => {
@@ -173,9 +167,7 @@ it('aborts a pending vocabulary write when the collection unmounts', async () =>
   });
   const user = userEvent.setup();
   const view = show();
-  await user.click(
-    await screen.findByRole('button', { name: 'Nạp từ vựng từ khóa học để học Flashcard' }),
-  );
+  await user.click(await screen.findByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
   const signal = await reached.promise;
   expect(signal.aborted).toBe(false);
   view.unmount();
@@ -203,14 +195,14 @@ it('imports the current account course normally and skips its existing saved wor
   ];
   const user = userEvent.setup();
   show();
-  await user.click(await screen.findByRole('button', { name: 'Nạp thêm từ khóa học' }));
-  await screen.findByText('Đã nạp thêm 6 từ vựng từ khóa Tiếng Anh B1.');
+  await user.click(await screen.findByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
+  await screen.findByText('Đã thêm 6 từ của khóa Tiếng Anh B1.');
   const expected = vocabulary
     .filter((entry) => entry.courseId === demoId(1))
     .map((entry) => entry.vocabularyId)
     .sort();
   expect(demoStore.saved[a].map((entry) => entry.vocabularyId).sort()).toEqual(expected);
   expect(demoStore.saved[b]).toEqual([]);
-  await user.click(screen.getByRole('button', { name: 'Nạp thêm từ khóa học' }));
-  await screen.findByText('Tất cả từ vựng trong khóa Tiếng Anh B1 đã nằm trong sổ từ của bạn.');
+  await user.click(screen.getByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
+  await screen.findByText('Sổ từ đã có đủ từ vựng của khóa Tiếng Anh B1.');
 });

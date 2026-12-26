@@ -87,7 +87,7 @@ export function App() {
           <ScrollToTop />
           {import.meta.env.DEV && import.meta.env.MODE === 'demo' && (
             <div className="mock-banner" role="status" aria-label="Chế độ demo">
-              <strong>Bản xem thử</strong> — Bạn đang trải nghiệm dữ liệu mẫu.
+              <strong>Bản xem thử</strong> · Dữ liệu mẫu
             </div>
           )}
           <AuthProvider>

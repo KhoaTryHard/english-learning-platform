@@ -41,19 +41,19 @@ it('CourseDetailPage renders breadcrumb and adds a module without selecting a pa
   );
   expect(within(nav).getByText(courses[0].name)).toBeInTheDocument();
 
-  await user.click(screen.getByRole('button', { name: 'Thêm Module' }));
-  const editor = await screen.findByRole('region', { name: 'Chỉnh sửa bản ghi' });
+  await user.click(screen.getByRole('button', { name: 'Thêm chủ đề' }));
+  const editor = await screen.findByRole('region', { name: 'Chỉnh sửa nội dung' });
   expect(within(editor).queryByLabelText('Khóa học')).not.toBeInTheDocument();
   await user.type(within(editor).getByLabelText('Tiêu đề'), 'Module mới từ Builder');
   await user.click(within(editor).getByRole('button', { name: 'Lưu thay đổi' }));
-  await screen.findByText('Đã thêm Module mới vào khóa học.');
+  await screen.findByText('Đã thêm chủ đề.');
   expect(createdBody).toMatchObject({
     courseId: courses[0].courseId,
     title: 'Module mới từ Builder',
   });
 });
 
-it('ModuleDetailPage shows breadcrumb and pre-binds Lesson Word import to the module', async () => {
+it('ModuleDetailPage shows breadcrumb and pre-binds Bài học (Word) import to the module', async () => {
   const user = userEvent.setup();
   const mod = modules[0];
   render(
@@ -67,10 +67,10 @@ it('ModuleDetailPage shows breadcrumb and pre-binds Lesson Word import to the mo
   const nav = await screen.findByRole('navigation', { name: 'Breadcrumb' });
   expect(within(nav).getByText(mod.title)).toBeInTheDocument();
 
-  await user.click(screen.getByRole('button', { name: 'Import Word (.docx)' }));
-  await screen.findByRole('heading', { name: 'Import Lesson' });
-  expect(screen.queryByRole('combobox', { name: 'Module đích' })).not.toBeInTheDocument();
-  expect(screen.getByText(/Module đích:/)).toHaveTextContent(mod.title);
+  await user.click(screen.getByRole('button', { name: 'Nhập từ Word (.docx)' }));
+  await screen.findByRole('heading', { name: 'Nhập bài học' });
+  expect(screen.queryByRole('combobox', { name: 'Chủ đề đích' })).not.toBeInTheDocument();
+  expect(screen.getByText(/Chủ đề đích:/)).toHaveTextContent(mod.title);
 });
 
 it('LessonDetailPage renders 6 tabs and creates Grammar content bound to the lesson', async () => {
@@ -116,14 +116,14 @@ it('LessonDetailPage renders 6 tabs and creates Grammar content bound to the les
 
   expect(within(tablist).getAllByRole('tab')).toHaveLength(6);
   await user.click(within(tablist).getByRole('tab', { name: /Bài nghe/ }));
-  await user.click(await screen.findByRole('button', { name: /Nhập MP3/ }));
-  expect(await screen.findByLabelText(/Tải file âm thanh/)).toHaveAttribute(
+  await user.click(await screen.findByRole('button', { name: /Thêm bài nghe/ }));
+  expect(await screen.findByLabelText(/Tải tệp âm thanh/)).toHaveAttribute(
     'accept',
     expect.stringContaining('.mp3'),
   );
   await user.click(within(tablist).getByRole('tab', { name: /Ngữ pháp/ }));
   await user.click(await screen.findByRole('button', { name: 'Thêm ngữ pháp' }));
-  const editor = await screen.findByRole('region', { name: 'Chỉnh sửa bản ghi' });
+  const editor = await screen.findByRole('region', { name: 'Chỉnh sửa nội dung' });
   expect(within(editor).queryByLabelText('Bài học')).not.toBeInTheDocument();
   await user.type(within(editor).getByLabelText('Tiêu đề'), 'Ngữ pháp trong bài');
   await user.type(within(editor).getByLabelText('Nội dung học liệu'), 'Cấu trúc cơ bản');

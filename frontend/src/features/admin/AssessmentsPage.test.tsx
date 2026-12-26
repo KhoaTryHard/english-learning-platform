@@ -21,6 +21,8 @@ beforeEach(() => {
     questions: [],
   };
   server.use(
+    http.get('*/api/v1/admin/courses/:id', () => HttpResponse.json(courses[0])),
+    http.get('*/api/v1/admin/lessons/:id', () => HttpResponse.json(lessons[0])),
     http.get('*/api/v1/admin/assessments', () =>
       HttpResponse.json({ items: [detail], page: 0, size: 100, totalElements: 1, totalPages: 1 }),
     ),
@@ -112,7 +114,7 @@ it('keeps invalid readiness draft on 409 and locks navigation during the write',
   await user.click(screen.getByRole('button', { name: 'Lưu cấu hình' }));
   expect(screen.getByRole('button', { name: 'Tạo bài mới' })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Đóng chỉnh sửa' })).toBeDisabled();
-  expect(await screen.findByText('Cần câu hỏi hợp lệ')).toBeInTheDocument();
+  expect(await screen.findByText('Cần ít nhất một câu hỏi hợp lệ.')).toBeInTheDocument();
   expect(patch).toEqual({ title: detail.title, timeLimitSeconds: null, ready: true });
   expect(screen.getByRole('dialog')).toBeVisible();
   expect(screen.getByRole('table')).toBeInTheDocument();

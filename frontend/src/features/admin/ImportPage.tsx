@@ -1,41 +1,52 @@
-import { CloudUpload, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  CloudUpload,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Headphones,
+  XCircle,
+} from 'lucide-react';
+import { fieldLabel, importIssueText, UserFacingError } from '../../shared/ui/messages';
 import { ApiFailure } from '../../shared/api/client';
 import type { Schema } from '../../shared/api/client';
 import { useResource } from '../../shared/hooks/useResource';
 import { ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
+import { Badge } from '../../shared/ui/Primitives';
 import { EASE_OUT_QUINT, InlineReveal, SPRING_PILL } from '../../shared/ui/Motion';
 import {
-  previewLessons,
-  uploadAudio,
-  type LessonPreview,
   downloadTemplate,
   listAdmin,
+  previewLessons,
   recordId,
   recordTitle,
+  uploadAudio,
   uploadImport,
+  type AdminRecord,
+  type ImportKind,
+  type LessonPreview,
 } from './api';
-import type { AdminRecord, ImportKind } from './api';
 import guideUrl from './assets/LessonTemplate-Guide.docx?url';
 
 export function ImportPage() {
   const [kind, setKind] = useState<ImportKind>('vocabulary');
   const [pending, setPending] = useState(false);
+
   return (
     <>
-      <PageHeading title="Import dữ liệu">
-        Tải mẫu, chọn đích và nhập một file mỗi lần. Dữ liệu trùng được báo lỗi để kiểm tra lại.
-      </PageHeading>
+      <PageHeading title="Nhập dữ liệu" />
       <LayoutGroup id="admin-import-tabs">
-        <div className="segmented-group admin-import-tabs" role="group" aria-label="Loại import">
+        <div className="segmented-group admin-import-tabs" role="group" aria-label="Loại dữ liệu">
           {(
             [
-              ['vocabulary', 'Vocabulary Excel'],
-              ['lessons', 'Lesson Word'],
+              ['vocabulary', 'Từ vựng (Excel)', FileSpreadsheet],
+              ['lessons', 'Bài học (Word)', FileText],
             ] as const
-          ).map(([key, label]) => {
+          ).map(([key, label, Icon]) => {
             const active = kind === key;
             return (
               <button
@@ -54,7 +65,10 @@ export function ImportPage() {
                     transition={SPRING_PILL}
                   />
                 )}
-                <span className="segmented-tab-label">{label}</span>
+                <span className="segmented-tab-label">
+                  <Icon size={15} aria-hidden="true" />
+                  {label}
+                </span>
               </button>
             );
           })}
@@ -98,12 +112,15 @@ export function ImportForm({
   const [preview, setPreview] = useState<LessonPreview[]>([]);
   const [tracks, setTracks] = useState<File[]>([]);
   const [choices, setChoices] = useState<string[]>([]);
+  const [dragActive, setDragActive] = useState(false);
   const uploaded = useRef(new WeakMap<File, string>());
+
   function resetPreview() {
     setPreview([]);
     setTracks([]);
     setChoices([]);
   }
+
   const [file, setFile] = useState<File>();
   const [outcome, setOutcome] = useState<Schema<'ImportOutcome'>>();
   const [error, setError] = useState<unknown>();
@@ -113,13 +130,16 @@ export function ImportForm({
   const [templateError, setTemplateError] = useState<unknown>();
   const lock = useRef(false);
   const mounted = useRef(true);
+
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
     };
   }, []);
+
   const extension = kind === 'vocabulary' ? '.xlsx' : '.docx';
+
   useEffect(() => {
     if (!busy) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -129,6 +149,7 @@ export function ImportForm({
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [busy]);
+
   async function template() {
     setDownloading(true);
     setTemplateError(undefined);
@@ -140,6 +161,7 @@ export function ImportForm({
       setDownloading(false);
     }
   }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (lock.current) return;
@@ -147,15 +169,15 @@ export function ImportForm({
     setUncertain(false);
     setOutcome(undefined);
     if (!file || !file.name.toLowerCase().endsWith(extension)) {
-      setError(new Error(`Chọn đúng file ${extension}.`));
+      setError(new UserFacingError(`Chọn đúng tệp ${extension}.`));
       return;
     }
     if (file.size > 5 * 1024 * 1024 || file.size === 0) {
-      setError(new Error('File phải có dữ liệu và không quá 5 MiB.'));
+      setError(new UserFacingError('Tệp phải có dữ liệu và không quá 5 MiB.'));
       return;
     }
     if (!target) {
-      setError(new Error('Chọn đích để import.'));
+      setError(new UserFacingError('Chọn nơi nhập dữ liệu.'));
       return;
     }
     lock.current = true;
@@ -215,25 +237,37 @@ export function ImportForm({
       }
     }
   }
+
   return (
     <InlineReveal revealKey={kind} className="admin-import-grid">
-      <section className="panel admin-editor">
-        <h2>{kind === 'vocabulary' ? 'Import Vocabulary' : 'Import Lesson'}</h2>
-        <button className="button secondary" disabled={downloading} onClick={() => void template()}>
-          <Download />
-          {downloading ? 'Đang tải…' : `Tải mẫu ${extension}`}
-        </button>
+      <section className="panel admin-editor stack">
+        <div className="between admin-editor-header">
+          <div>
+            <h2>{kind === 'vocabulary' ? 'Nhập từ vựng' : 'Nhập bài học'}</h2>
+          </div>
+          <button
+            type="button"
+            className="button secondary sm"
+            disabled={downloading}
+            onClick={() => void template()}
+          >
+            <Download size={15} aria-hidden="true" />
+            {downloading ? 'Đang tải…' : `Tải mẫu ${extension}`}
+          </button>
+        </div>
+
         <FormError error={templateError} />
+
         {targets.loading ? (
-          <Loading />
+          <Loading text="Đang tải danh sách khóa học…" />
         ) : targets.error ? (
           <ErrorState error={targets.error} retry={targets.retry} />
         ) : (
           <form onSubmit={(e) => void submit(e)} aria-busy={busy} className="stack">
             <fieldset disabled={busy} className="stack">
               {fixedTarget ? (
-                <p className="muted">
-                  {kind === 'vocabulary' ? 'Bài học đích' : 'Module đích'}:{' '}
+                <p className="muted admin-meta-bar">
+                  {kind === 'vocabulary' ? 'Bài học đích' : 'Chủ đề đích'}:{' '}
                   <strong>{fixedTarget.label}</strong>
                 </p>
               ) : (
@@ -244,7 +278,7 @@ export function ImportForm({
                     ? items.filter((t) => 'courseId' in t && t.courseId === courseId)
                     : [];
                   return (
-                    <>
+                    <div className="admin-form-grid">
                       <label>
                         Khóa học
                         <select
@@ -253,7 +287,6 @@ export function ImportForm({
                           onChange={(e) => {
                             setCourseId(e.target.value);
                             resetPreview();
-
                             setTarget('');
                             setOutcome(undefined);
                             setError(undefined);
@@ -269,14 +302,13 @@ export function ImportForm({
                         </select>
                       </label>
                       <label>
-                        {kind === 'vocabulary' ? 'Bài học đích' : 'Module đích'}
+                        {kind === 'vocabulary' ? 'Bài học đích' : 'Chủ đề đích'}
                         <select
                           value={target}
                           required
                           disabled={!courseId}
                           onChange={(e) => {
                             resetPreview();
-
                             setTarget(e.target.value);
                             setOutcome(undefined);
                             setError(undefined);
@@ -289,10 +321,10 @@ export function ImportForm({
                               : filteredTargets.length === 0
                                 ? kind === 'vocabulary'
                                   ? 'Khóa học chưa có bài học'
-                                  : 'Khóa học chưa có Module'
+                                  : 'Khóa học chưa có chủ đề'
                                 : kind === 'vocabulary'
                                   ? 'Chọn bài học'
-                                  : 'Chọn Module'}
+                                  : 'Chọn chủ đề'}
                           </option>
                           {filteredTargets.map((t) => (
                             <option key={recordId(t)} value={recordId(t)}>
@@ -301,24 +333,28 @@ export function ImportForm({
                           ))}
                         </select>
                       </label>
-                    </>
+                    </div>
                   );
                 })()
               )}
+
               {kind === 'lessons' && (
-                <p className="muted">
-                  Bài mới được thêm vào cuối Module theo thứ tự trong Word. Để đổi thứ tự sau khi
-                  nhập, mở bài học và chọn Thông tin bài.
-                </p>
+                <p className="muted">Bài mới được thêm vào cuối chủ đề theo thứ tự trong Word.</p>
               )}
+
               <label
-                className="ad-upload"
-                onDragOver={(e) => e.preventDefault()}
+                className={`import-dropzone${dragActive ? ' drag-active' : ''}${file ? ' has-file' : ''}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragActive(true);
+                }}
+                onDragLeave={() => setDragActive(false)}
                 onDrop={(e) => {
                   e.preventDefault();
+                  setDragActive(false);
                   if (busy) return;
                   if (e.dataTransfer.files.length !== 1) {
-                    setError(new Error('Chọn một file mỗi lần.'));
+                    setError(new UserFacingError('Chọn một tệp mỗi lần.'));
                     return;
                   }
                   const input = e.currentTarget.querySelector('input');
@@ -328,10 +364,14 @@ export function ImportForm({
                   }
                 }}
               >
-                <CloudUpload />
-                <span aria-hidden="true">Kéo thả hoặc chọn file</span>File {extension}
+                <span className="import-dropzone-icon" aria-hidden="true">
+                  <CloudUpload size={22} />
+                </span>
+                <span className="import-file-label">Chọn tệp hoặc kéo thả vào đây</span>
+                <span className="muted">Tệp {extension} · tối đa 5 MiB</span>
                 <input
-                  aria-label={'File ' + extension}
+                  aria-label={'Tệp ' + extension}
+                  className="sr-only"
                   name="importFile"
                   type="file"
                   required
@@ -344,17 +384,29 @@ export function ImportForm({
                     setUncertain(false);
                   }}
                 />
+                {file && (
+                  <div className="import-file-chip">
+                    {kind === 'vocabulary' ? (
+                      <FileSpreadsheet size={16} aria-hidden="true" />
+                    ) : (
+                      <FileText size={16} aria-hidden="true" />
+                    )}
+                    <strong>{file.name}</strong>
+                    <span className="muted">· {(file.size / 1024).toFixed(1)} KiB</span>
+                  </div>
+                )}
               </label>
-              {file && (
-                <p className="muted">
-                  {file.name} · {(file.size / 1024).toFixed(1)} KiB
-                </p>
-              )}
+
               {preview.length > 0 && (
-                <section className="stack" aria-label="Xem trước bài học">
-                  <h3>{preview.length} bài sẽ được tạo dưới dạng bản nháp</h3>
-                  <label>
-                    Chọn tệp nghe (không bắt buộc)
+                <section className="admin-preview-box stack" aria-label="Xem trước bài học">
+                  <div className="between">
+                    <h3>{preview.length} bài sẽ được lưu dưới dạng bản nháp</h3>
+                  </div>
+                  <label className="ad-audio-matcher-label">
+                    <span className="inline-actions">
+                      <Headphones size={15} aria-hidden="true" />
+                      Chọn tệp nghe (không bắt buộc)
+                    </span>
                     <input
                       type="file"
                       accept=".mp3,.wav"
@@ -372,7 +424,9 @@ export function ImportForm({
                           setTracks([]);
                           setChoices(preview.map(() => ''));
                           setError(
-                            new Error('Chỉ chọn MP3 hoặc WAV có dữ liệu, tối đa 5 MiB mỗi tệp.'),
+                            new UserFacingError(
+                              'Chỉ chọn MP3 hoặc WAV có dữ liệu, tối đa 5 MiB mỗi tệp.',
+                            ),
                           );
                           return;
                         }
@@ -392,121 +446,126 @@ export function ImportForm({
                       }}
                     />
                   </label>
-                  <small>
+                  <small className="muted">
                     Chọn nhiều MP3 hoặc WAV, tối đa 5 MiB mỗi tệp. Tệp trùng tên bài sẽ được ghép tự
                     động.
                   </small>
                   {tracks.some((_, i) => !choices.includes(String(i))) && (
-                    <p className="notice">
+                    <p className="notice warning">
                       Tệp chưa ghép sẽ không được tải lên. Kiểm tra lựa chọn bên dưới.
                     </p>
                   )}
-                  {preview.map((row, i) => (
-                    <article key={row.orderNo} className="ad-summary">
-                      <strong>
-                        {row.orderNo}. {row.title}
-                      </strong>
-                      <p className="muted">
-                        {[row.grammar && 'Ngữ pháp', row.reading && 'Bài đọc']
-                          .filter(Boolean)
-                          .join(' · ') || 'Chỉ có giới thiệu'}
-                      </p>
-                      <details>
-                        <summary>Xem giới thiệu</summary>
-                        <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-                          {row.content}
-                        </p>
-                      </details>
-                      {tracks.length > 0 && (
-                        <label>
-                          Bài nghe
-                          <select
-                            aria-label={'Bài nghe cho ' + row.title}
-                            value={choices[i]}
-                            onChange={(e) =>
-                              setChoices(choices.map((v, k) => (k === i ? e.target.value : v)))
-                            }
+                  <div className="stack">
+                    {preview.map((row, i) => (
+                      <article key={row.orderNo} className="ad-summary stack-xs">
+                        <div className="between">
+                          <strong>
+                            {row.orderNo}. {row.title}
+                          </strong>
+                          <div className="inline-actions">
+                            {row.grammar && <Badge tone="primary">Ngữ pháp</Badge>}
+                            {row.reading && <Badge tone="secondary">Bài đọc</Badge>}
+                            {!row.grammar && !row.reading && (
+                              <Badge tone="neutral">Chỉ có giới thiệu</Badge>
+                            )}
+                          </div>
+                        </div>
+                        <details>
+                          <summary>Xem giới thiệu</summary>
+                          <p
+                            className="muted"
+                            style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
                           >
-                            <option value="">Không kèm âm thanh</option>
-                            {tracks.map((f, k) => (
-                              <option key={k} value={k}>
-                                {f.name}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      )}
-                    </article>
-                  ))}
+                            {row.content}
+                          </p>
+                        </details>
+                        {tracks.length > 0 && (
+                          <label>
+                            Bài nghe
+                            <select
+                              aria-label={'Bài nghe cho ' + row.title}
+                              value={choices[i]}
+                              onChange={(e) =>
+                                setChoices(choices.map((v, k) => (k === i ? e.target.value : v)))
+                              }
+                            >
+                              <option value="">Không kèm âm thanh</option>
+                              {tracks.map((f, k) => (
+                                <option key={k} value={k}>
+                                  {f.name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
+                      </article>
+                    ))}
+                  </div>
                 </section>
               )}
             </fieldset>
-            <FormError error={error} />
+
+            {!outcome && !uncertain && <FormError error={error} />}
+
             {uncertain && !outcome && (
-              <p className="notice">
-                Chưa xác định được kết quả import. Kiểm tra danh sách đích trước khi gửi lại nếu kết
-                nối bị ngắt.
+              <p className="notice warning">
+                Chưa xác định được kết quả nhập. Kiểm tra danh sách trước khi gửi lại.
               </p>
             )}
-            <button className="button" disabled={busy || !file || !target} type="submit">
-              {busy
-                ? 'Đang xử lý…'
-                : kind === 'vocabulary'
-                  ? 'Import file'
-                  : preview.length
-                    ? 'Xác nhận import'
-                    : 'Xem trước'}
-            </button>
+
+            <div>
+              <button className="button" disabled={busy || !file || !target} type="submit">
+                {busy
+                  ? 'Đang xử lý…'
+                  : kind === 'vocabulary'
+                    ? 'Nhập từ vựng'
+                    : preview.length
+                      ? 'Xác nhận nhập'
+                      : 'Xem trước'}
+              </button>
+            </div>
           </form>
         )}
       </section>
-      <aside className="panel import-guide">
-        <div className="ad-flex">
-          <span className="ad-icon tone1">
-            {kind === 'vocabulary' ? <FileSpreadsheet /> : <FileText />}
-          </span>
-          Chuẩn bị file
-        </div>
-        {kind === 'vocabulary' && (
-          <dl className="ad-fields">
-            {['word', 'meaning', 'example', 'phonetic'].map((name, i) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{['Từ tiếng Anh', 'Nghĩa tiếng Việt', 'Câu ví dụ', 'Phiên âm'][i]}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {kind === 'lessons' && (
-          <>
-            <h3>Một Module, nhiều bài học</h3>
-            <ol>
-              <li>Dùng Heading 1 cho mỗi tên bài. Viết giới thiệu ngay bên dưới.</li>
-              <li>Dùng Heading 2 cho Ngữ pháp và Bài đọc. Xóa cả mục nếu không cần.</li>
-              <li>Hệ thống tự chọn số tiếp theo trong Module. Các bài được đánh số liên tiếp.</li>
+
+      <aside className="panel import-guide stack">
+        <h2>Chuẩn bị tệp</h2>
+        <p>
+          {kind === 'vocabulary'
+            ? 'Tối đa 1.000 dòng. Mỗi dòng cần có từ và nghĩa.'
+            : 'Tối đa 100 bài. Bài mới được lưu ở dạng bản nháp.'}
+        </p>
+        <p className="muted">Chỉ một mục lỗi hoặc trùng cũng khiến toàn bộ tệp bị từ chối.</p>
+        <details className="help-details">
+          <summary>{kind === 'vocabulary' ? 'Cách điền mẫu Excel' : 'Cách định dạng Word'}</summary>
+          {kind === 'vocabulary' ? (
+            <ul>
+              <li>Giữ nguyên trang tính VOCABULARY và thứ tự các cột.</li>
               <li>
-                Bấm Xem trước, ghép âm thanh nếu có rồi xác nhận. Thêm từ vựng và bài tập riêng.
+                Điền word (từ) và meaning (nghĩa). Có thể bỏ trống example (ví dụ) và phonetic
+                (phiên âm).
               </li>
-            </ol>
-            <a className="button secondary" href={guideUrl} download="LessonTemplate-Guide.docx">
-              <Download />
-              Tải hướng dẫn chi tiết
-            </a>
-          </>
+              <li>Xóa ba dòng ví dụ trong mẫu. Không dùng công thức hoặc gộp ô.</li>
+            </ul>
+          ) : (
+            <ul>
+              <li>
+                Dùng Heading 1 cho tên bài, viết giới thiệu ngay bên dưới. Mẫu cũ dùng Title vẫn
+                nhập được một bài.
+              </li>
+              <li>Dùng Heading 2 cho Ngữ pháp và Bài đọc nếu có.</li>
+              <li>Chỉ dùng văn bản. Không nhúng ảnh, bảng, liên kết hoặc âm thanh.</li>
+              <li>Ghép tệp nghe khi xem trước. Thêm từ vựng và bài tập cuối bài sau khi nhập.</li>
+            </ul>
+          )}
+        </details>
+        {kind === 'lessons' && (
+          <a className="button secondary sm" href={guideUrl} download="LessonTemplate-Guide.docx">
+            <Download size={15} aria-hidden="true" /> Tải hướng dẫn chi tiết
+          </a>
         )}
-        <h2>{kind === 'vocabulary' ? 'Một dòng, một từ và nghĩa.' : 'Tối đa 100 bài mỗi file.'}</h2>
-        <p>
-          {kind === 'vocabulary'
-            ? 'Dùng sheet VOCABULARY; các cột word, meaning, example, phonetic. word và meaning bắt buộc. Không dùng công thức hoặc ô gộp. Mẫu có 3 dòng ví dụ — xóa trước khi nhập dữ liệu của bạn; rê chuột vào tiêu đề cột để xem chú thích.'
-            : 'Mẫu cũ dùng Title vẫn nhập một bài. Chỉ dùng văn bản, không nhúng bảng, ảnh, liên kết hoặc âm thanh.'}
-        </p>
-        <p>Một mục lỗi sẽ từ chối toàn file. Dữ liệu trùng không được bỏ qua hoặc ghi đè.</p>
-        <p>
-          {kind === 'vocabulary'
-            ? 'Tối đa 1.000 dòng dữ liệu và 5 MiB.'
-            : 'Bài mới ở trạng thái bản nháp; cấu hình Exercise trước khi xuất bản. Tối đa 5 MiB.'}
-        </p>
       </aside>
+
       {outcome && <ImportOutcome outcome={outcome} />}
     </InlineReveal>
   );
@@ -519,27 +578,39 @@ export function ImportOutcome({ outcome }: { outcome: Schema<'ImportOutcome'> })
     : outcome.invalidCount === 0 &&
       outcome.errors.length === 0 &&
       outcome.createdCount === outcome.createdIds.length;
+
+  const toneClass = !consistent ? 'warn' : rejected ? 'rejected' : 'success';
+
   return (
     <motion.section
-      className="panel import-outcome"
-      aria-label="Kết quả import"
+      className={`panel import-outcome stack ${toneClass}`}
+      aria-label="Kết quả nhập"
       role="status"
       initial={{ opacity: 0.92, y: -6, scale: 0.992 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
     >
-      <h2>
-        {!consistent
-          ? 'Kết quả cần kiểm tra lại'
-          : rejected
-            ? 'File đã bị từ chối'
-            : 'Import thành công'}
-      </h2>
+      <div className="inline-actions">
+        {!consistent ? (
+          <AlertTriangle size={22} className="outcome-icon warn" aria-hidden="true" />
+        ) : rejected ? (
+          <XCircle size={22} className="outcome-icon error" aria-hidden="true" />
+        ) : (
+          <CheckCircle2 size={22} className="outcome-icon success" aria-hidden="true" />
+        )}
+        <h2>
+          {!consistent
+            ? 'Kết quả cần kiểm tra lại'
+            : rejected
+              ? 'Tệp đã bị từ chối'
+              : 'Đã nhập dữ liệu'}
+        </h2>
+      </div>
+
       {!consistent && (
-        <p className="notice">
-          Phản hồi máy chủ chưa khớp quy tắc import. Kiểm tra dữ liệu đích trước khi gửi lại.
-        </p>
+        <p className="notice warning">Số liệu chưa khớp. Kiểm tra danh sách trước khi gửi lại.</p>
       )}
+
       <dl className="import-counts">
         <div>
           <dt>Tổng mục</dt>
@@ -558,9 +629,11 @@ export function ImportOutcome({ outcome }: { outcome: Schema<'ImportOutcome'> })
           <dd>{outcome.createdCount}</dd>
         </div>
       </dl>
+
       {consistent && rejected && (
-        <p>Chưa tạo bản ghi nào. Kiểm tra các mục bên dưới trước khi thử lại.</p>
+        <p className="muted">Chưa thêm dữ liệu. Sửa các mục dưới đây rồi thử lại.</p>
       )}
+
       {outcome.errors.length > 0 && (
         <div
           className="admin-table-wrap"
@@ -569,7 +642,7 @@ export function ImportOutcome({ outcome }: { outcome: Schema<'ImportOutcome'> })
           tabIndex={0}
         >
           <table className="admin-table">
-            <caption id="admin-import-issues">Chi tiết lỗi trong file</caption>
+            <caption id="admin-import-issues">Chi tiết lỗi trong tệp</caption>
             <thead>
               <tr>
                 <th scope="col">Vị trí</th>
@@ -581,28 +654,26 @@ export function ImportOutcome({ outcome }: { outcome: Schema<'ImportOutcome'> })
             <tbody>
               {outcome.errors.map((e, i) => (
                 <tr key={i}>
-                  <td>{e.row ? `Dòng ${e.row}` : e.paragraph ? `Đoạn ${e.paragraph}` : 'File'}</td>
+                  <td>{e.row ? `Dòng ${e.row}` : e.paragraph ? `Đoạn ${e.paragraph}` : 'Tệp'}</td>
+                  <td>{e.field === 'title' ? 'Tên bài' : fieldLabel(e.field)}</td>
                   <td>
-                    {(
-                      {
-                        title: 'Tên bài',
-                        content: 'Nội dung',
-                        word: 'Từ vựng',
-                        meaning: 'Nghĩa',
-                        file: 'Tệp',
-                        GRAMMAR: 'Ngữ pháp',
-                        READING: 'Bài đọc',
-                      } as Record<string, string>
-                    )[e.field] ?? e.field}
+                    <Badge
+                      tone={
+                        e.code === 'IMPORT_DUPLICATE'
+                          ? 'warning'
+                          : e.code === 'REQUIRED'
+                            ? 'error'
+                            : 'neutral'
+                      }
+                    >
+                      {e.code === 'IMPORT_DUPLICATE'
+                        ? 'Trùng dữ liệu'
+                        : e.code === 'REQUIRED'
+                          ? 'Thiếu thông tin'
+                          : 'Cần kiểm tra'}
+                    </Badge>
                   </td>
-                  <td>
-                    {e.code === 'IMPORT_DUPLICATE'
-                      ? 'Trùng dữ liệu'
-                      : e.code === 'REQUIRED'
-                        ? 'Thiếu thông tin'
-                        : 'Cần kiểm tra'}
-                  </td>
-                  <td>{e.message}</td>
+                  <td>{importIssueText(e.message)}</td>
                 </tr>
               ))}
             </tbody>

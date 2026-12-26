@@ -41,8 +41,8 @@ async function chooseFile(
   user: ReturnType<typeof userEvent.setup>,
   kind: 'vocabulary' | 'lessons' = 'vocabulary',
 ) {
-  if (kind === 'lessons') await user.click(screen.getByRole('button', { name: 'Lesson Word' }));
-  const label = kind === 'lessons' ? 'Module đích' : 'Bài học đích';
+  if (kind === 'lessons') await user.click(screen.getByRole('button', { name: 'Bài học (Word)' }));
+  const label = kind === 'lessons' ? 'Chủ đề đích' : 'Bài học đích';
   const courseSelect = await screen.findByLabelText('Khóa học');
   await user.selectOptions(
     courseSelect,
@@ -55,10 +55,10 @@ async function chooseFile(
   );
   const ext = kind === 'lessons' ? 'docx' : 'xlsx';
   const file = new File(['UI fixture only'], `fixture.${ext}`);
-  await user.upload(screen.getByLabelText(`File .${ext}`), file);
+  await user.upload(screen.getByLabelText(`Tệp .${ext}`), file);
   // jsdom's native validation does not recognize its uploaded FileList.
   // Browser tests retain required validation and submit actual file bytes.
-  (screen.getByLabelText(`File .${ext}`) as HTMLInputElement).form!.noValidate = true;
+  (screen.getByLabelText(`Tệp .${ext}`) as HTMLInputElement).form!.noValidate = true;
   return file;
 }
 it('passes the selected vocabulary file/target and presents atomic 422 row errors', async () => {
@@ -68,15 +68,13 @@ it('passes the selected vocabulary file/target and presents atomic 422 row error
   const user = userEvent.setup();
   render(<ImportPage />);
   const file = await chooseFile(user);
-  await user.click(screen.getByRole('button', { name: 'Import file' }));
-  await screen.findByRole('heading', { name: 'File đã bị từ chối' });
+  await user.click(screen.getByRole('button', { name: 'Nhập từ vựng' }));
+  await screen.findByRole('heading', { name: 'Tệp đã bị từ chối' });
   expect(upload).toHaveBeenCalledWith('vocabulary', file, lessons[0].lessonId, '1');
   expect(screen.getByText('Dòng 3')).toBeVisible();
   expect(screen.getByText('Thiếu nghĩa')).toBeVisible();
-  expect(
-    screen.getByText('Chưa tạo bản ghi nào. Kiểm tra các mục bên dưới trước khi thử lại.'),
-  ).toBeVisible();
-  expect(screen.queryByText('Import thành công')).not.toBeInTheDocument();
+  expect(screen.getByText('Chưa thêm dữ liệu. Sửa các mục dưới đây rồi thử lại.')).toBeVisible();
+  expect(screen.queryByText('Đã nhập dữ liệu')).not.toBeInTheDocument();
 });
 it('passes Lesson module/order and prevents switching or duplicate upload while pending', async () => {
   let complete!: (value: Schema<'ImportOutcome'>) => void;
@@ -95,22 +93,22 @@ it('passes Lesson module/order and prevents switching or duplicate upload while 
   });
   await user.click(screen.getByRole('button', { name: 'Xem trước' }));
   expect(upload).not.toHaveBeenCalled();
-  await user.dblClick(await screen.findByRole('button', { name: 'Xác nhận import' }));
-  expect(screen.getByRole('button', { name: 'Vocabulary Excel' })).toBeDisabled();
+  await user.dblClick(await screen.findByRole('button', { name: 'Xác nhận nhập' }));
+  expect(screen.getByRole('button', { name: 'Từ vựng (Excel)' })).toBeDisabled();
   expect(upload).toHaveBeenCalledTimes(1);
   expect(upload).toHaveBeenCalledWith('lessons', file, modules[0].moduleId, '4');
   complete(accepted);
-  await screen.findByText('Import thành công');
+  await screen.findByText('Đã nhập dữ liệu');
 });
 it('does not claim rollback or automatically retry when the result is unknown', async () => {
   upload.mockRejectedValue(new ApiFailure(0, 'NETWORK_ERROR', 'Mất kết nối'));
   const user = userEvent.setup();
   render(<ImportPage />);
   await chooseFile(user);
-  await user.click(screen.getByRole('button', { name: 'Import file' }));
-  await screen.findByText(/Chưa xác định được kết quả import/);
+  await user.click(screen.getByRole('button', { name: 'Nhập từ vựng' }));
+  await screen.findByText(/Chưa xác định được kết quả nhập/);
   expect(upload).toHaveBeenCalledTimes(1);
-  expect(screen.queryByText('Import thành công')).not.toBeInTheDocument();
+  expect(screen.queryByText('Đã nhập dữ liệu')).not.toBeInTheDocument();
   expect(screen.queryByText(/Không tạo bản ghi nào/)).not.toBeInTheDocument();
 });
 it.each([409, 413, 415])('preserves file-level rejection details on HTTP %s', async (status) => {
@@ -134,11 +132,11 @@ it.each([409, 413, 415])('preserves file-level rejection details on HTTP %s', as
   const user = userEvent.setup();
   render(<ImportPage />);
   await chooseFile(user);
-  await user.click(screen.getByRole('button', { name: 'Import file' }));
-  await screen.findByText('File đã bị từ chối');
-  expect(screen.getByText('Sai container hoặc duplicate')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Nhập từ vựng' }));
+  await screen.findByText('Tệp đã bị từ chối');
+  expect(screen.getByText('Kiểm tra lại mục này theo tệp mẫu.')).toBeVisible();
   expect(
-    within(screen.getByRole('status', { name: 'Kết quả import' })).getByText('Không đọc được'),
+    within(screen.getByRole('status', { name: 'Kết quả nhập' })).getByText('Không đọc được'),
   ).toBeVisible();
 });
 it('flags a response violating rejection atomicity instead of claiming success', async () => {
@@ -146,9 +144,9 @@ it('flags a response violating rejection atomicity instead of claiming success',
   const user = userEvent.setup();
   render(<ImportPage />);
   await chooseFile(user);
-  await user.click(screen.getByRole('button', { name: 'Import file' }));
+  await user.click(screen.getByRole('button', { name: 'Nhập từ vựng' }));
   await screen.findByText('Kết quả cần kiểm tra lại');
-  expect(screen.queryByText('Import thành công')).not.toBeInTheDocument();
+  expect(screen.queryByText('Đã nhập dữ liệu')).not.toBeInTheDocument();
 });
 
 it('requires selecting a course before enabling target lessons/modules and resets on change', async () => {
@@ -182,9 +180,9 @@ it('requires selecting a course before enabling target lessons/modules and reset
     within(lessonSelect).queryByRole('option', { name: lessonInCourse2.title }),
   ).not.toBeInTheDocument();
 
-  await user.click(screen.getByRole('button', { name: 'Lesson Word' }));
+  await user.click(screen.getByRole('button', { name: 'Bài học (Word)' }));
   const modCourseSelect = await screen.findByLabelText('Khóa học');
-  const moduleSelect = screen.getByLabelText('Module đích');
+  const moduleSelect = screen.getByLabelText('Chủ đề đích');
   const modInCourse1 = modules.find((m) => m.courseId === courses[0].courseId)!;
   const modInCourse2 = modules.find((m) => m.courseId === courses[1].courseId)!;
 

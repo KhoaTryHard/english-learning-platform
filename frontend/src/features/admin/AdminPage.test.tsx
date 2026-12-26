@@ -29,7 +29,7 @@ it('keeps the selected editor stable while a write is pending', async () => {
   expect(screen.getByRole('dialog')).toBeVisible();
   expect(screen.getByLabelText('Tên khóa học')).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Đóng chỉnh sửa' })).toBeDisabled();
-  await screen.findByText('Đã lưu thay đổi trên máy chủ.');
+  await screen.findByText('Đã lưu thay đổi.');
   expect(screen.getByRole('button', { name: 'Tạo mới' })).toBeEnabled();
 });
 function show(kind: Parameters<typeof ResourcePage>[0]['kind']) {
@@ -75,16 +75,16 @@ it('reads detail and patches only fullName/status, keeping seeded Admin readonly
   );
   show('users');
   await user.click(await screen.findByRole('button', { name: 'Xem / sửa Hưng' }));
-  const form = await screen.findByRole('region', { name: 'Chỉnh sửa bản ghi' });
+  const form = await screen.findByRole('region', { name: 'Chỉnh sửa nội dung' });
   await user.clear(within(form).getByLabelText('Họ tên'));
   await user.type(within(form).getByLabelText('Họ tên'), 'Tên mới');
   await user.selectOptions(within(form).getByLabelText('Trạng thái tài khoản'), 'BLOCKED');
   expect(within(form).getByLabelText('Email')).toHaveAttribute('readonly');
   await user.click(within(form).getByRole('button', { name: 'Lưu thay đổi' }));
-  await screen.findByText('Đã lưu thay đổi trên máy chủ.');
+  await screen.findByText('Đã lưu thay đổi.');
   expect(body).toEqual({ fullName: 'Tên mới', status: 'BLOCKED' });
   await user.click(await screen.findByRole('button', { name: 'Xem / sửa Quản trị viên' }));
-  await screen.findByText('Tài khoản Admin chỉ đọc tại đây.');
+  await screen.findByText('Chỉ có thể xem thông tin quản trị viên.');
   expect(screen.queryByRole('button', { name: 'Lưu thay đổi' })).not.toBeInTheDocument();
 });
 
@@ -118,9 +118,9 @@ it.each([409, 503])(
     await user.clear(title);
     await user.type(title, 'Bản đang chỉnh');
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
-    await screen.findByText('Exercise chưa sẵn sàng');
+    await screen.findByText('Bài tập chưa sẵn sàng. Hãy kiểm tra lại câu hỏi và đáp án.');
     expect(title).toHaveValue('Bản đang chỉnh');
-    expect(screen.queryByText('Đã lưu thay đổi trên máy chủ.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Đã lưu thay đổi.')).not.toBeInTheDocument();
     expect(demoStore.adminData.lessons[0]).toMatchObject({ title: lessons[0].title });
   },
 );
@@ -129,7 +129,7 @@ it('updates imported Vocabulary without a create or immutable parent field', asy
   const user = userEvent.setup();
   show('vocabulary');
   expect(screen.queryByRole('button', { name: 'Tạo mới' })).not.toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Import từ vựng' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Nhập từ vựng' })).toHaveAttribute(
     'href',
     '/admin/import',
   );
@@ -189,7 +189,7 @@ it('requires Grammar/Reading text and sends a whitelisted type-specific create',
   );
   show('learning-contents');
   await user.click(screen.getByRole('button', { name: 'Tạo mới' }));
-  const editor = await screen.findByRole('region', { name: 'Chỉnh sửa bản ghi' });
+  const editor = await screen.findByRole('region', { name: 'Chỉnh sửa nội dung' });
   await waitFor(() =>
     expect(within(editor).getByRole('option', { name: lessons[0].title })).toBeInTheDocument(),
   );
@@ -197,7 +197,7 @@ it('requires Grammar/Reading text and sends a whitelisted type-specific create',
   await user.type(within(editor).getByLabelText('Tiêu đề'), 'Ngữ pháp mới');
   await user.type(within(editor).getByLabelText('Nội dung học liệu'), 'Nội dung');
   await user.click(within(editor).getByRole('button', { name: 'Lưu thay đổi' }));
-  await screen.findByText('Đã lưu thay đổi trên máy chủ.');
+  await screen.findByText('Đã lưu thay đổi.');
   expect(body).toEqual({
     lessonId: lessons[0].lessonId,
     type: 'GRAMMAR',
@@ -236,7 +236,7 @@ it('uploads a Listening wav file, previews audio, and submits the returned resou
   );
   show('learning-contents');
   await user.click(screen.getByRole('button', { name: 'Tạo mới' }));
-  const editor = await screen.findByRole('region', { name: 'Chỉnh sửa bản ghi' });
+  const editor = await screen.findByRole('region', { name: 'Chỉnh sửa nội dung' });
   await waitFor(() =>
     expect(within(editor).getByRole('option', { name: lessons[0].title })).toBeInTheDocument(),
   );
@@ -244,14 +244,14 @@ it('uploads a Listening wav file, previews audio, and submits the returned resou
   await user.type(within(editor).getByLabelText('Tiêu đề'), 'Bài nghe mẫu');
   await user.selectOptions(within(editor).getByLabelText('Loại học liệu'), 'LISTENING');
   const file = new File([new Uint8Array([82, 73, 70, 70])], 'greetings.wav', { type: 'audio/wav' });
-  await user.upload(within(editor).getByLabelText(/Tải file âm thanh/), file);
+  await user.upload(within(editor).getByLabelText(/Tải tệp âm thanh/), file);
   await within(editor).findByText('Đã tải lên: greetings.wav');
   expect(uploadSpy).toHaveBeenCalledWith(file);
   const audio = editor.querySelector('audio');
   expect(audio).not.toBeNull();
   expect(audio).toHaveAttribute('src', expectedUrl);
   await user.click(within(editor).getByRole('button', { name: 'Lưu thay đổi' }));
-  await screen.findByText('Đã lưu thay đổi trên máy chủ.');
+  await screen.findByText('Đã lưu thay đổi.');
   expect(body).toEqual({
     lessonId: lessons[0].lessonId,
     type: 'LISTENING',

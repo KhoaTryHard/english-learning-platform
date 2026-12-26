@@ -76,7 +76,7 @@ test('LIVE Listening: owner validates audio and browser decodes and plays the pu
       has: page.getByRole('heading', { name: 'Unavailable listening source', exact: true }),
     });
   await expect(
-    unavailableArticle.getByText('Tài nguyên hiện không khả dụng.', { exact: true }),
+    unavailableArticle.getByText('Tạm thời chưa mở được nội dung này.', { exact: true }),
   ).toBeVisible();
   await expect(unavailableArticle.locator('audio')).toHaveCount(0);
   const audio = page.locator('audio');

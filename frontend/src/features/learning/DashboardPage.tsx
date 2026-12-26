@@ -9,9 +9,7 @@ import {
   BookOpen,
   ClipboardCheck,
   Clock,
-  Play,
   RefreshCw,
-  Sparkles,
   Zap,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
@@ -20,7 +18,7 @@ import { api } from '../../shared/api/platform';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, Loading, PageHeading } from '../../shared/ui/States';
 import { Badge } from '../../shared/ui/Primitives';
-import { EASE_OUT_QUINT, MotionLink, MotionProgress, ProgressRing } from '../../shared/ui/Motion';
+import { EASE_OUT_QUINT, MotionLink, ProgressRing } from '../../shared/ui/Motion';
 import { loadCourseTree } from './courseTree';
 import { lessonDisplay } from '../../shared/ui/learningTitles';
 
@@ -61,16 +59,8 @@ export function DashboardPage() {
   if (!setup?.courseId)
     return (
       <>
-        <PageHeading
-          eyebrow="CHÀO MỪNG ĐẾN VỚI LINGUATRACK"
-          title={`Chào ${user?.fullName || 'bạn'}, mình bắt đầu nhé.`}
-        >
-          Một bài học rõ ràng, một bước tiến trong tiếng Anh.
-        </PageHeading>
-        <Empty title="Chọn khóa học đầu tiên của bạn.">
-          <p className="muted">
-            Hãy chọn khóa học và trình độ phù hợp để mở lộ trình học tập dành riêng cho bạn.
-          </p>
+        <PageHeading title={`Chào ${user?.fullName || 'bạn'}`} />
+        <Empty title="Bạn chưa tham gia khóa học nào.">
           <Link className="button" to="/setup">
             Chọn khóa học và trình độ →
           </Link>
@@ -95,8 +85,7 @@ export function DashboardPage() {
   return (
     <>
       <PageHeading
-        eyebrow="KHÔNG GIAN HỌC TẬP"
-        title={`Chào ${user?.fullName || 'bạn'}, tiếp tục học nhé!`}
+        title={`Chào ${user?.fullName || 'bạn'}`}
         actions={
           <button
             type="button"
@@ -108,12 +97,10 @@ export function DashboardPage() {
             disabled={dashboard.loading || content.loading}
           >
             <RefreshCw size={16} aria-hidden="true" />
-            Làm mới tổng quan
+            Làm mới
           </button>
         }
-      >
-        {course ? `Bạn đang học khóa ${course.name}.` : 'Theo dõi quá trình học tập của bạn.'}
-      </PageHeading>
+      />
 
       <div className="dashboard-feature-grid">
         <motion.section
@@ -124,10 +111,6 @@ export function DashboardPage() {
         >
           <div className="dashboard-hero-top">
             <div className="stack dashboard-hero-copy">
-              <span className="hero-eyebrow-pill">
-                <Sparkles size={13} aria-hidden="true" />
-                KHÓA HỌC HIỆN TẠI
-              </span>
               <h2>{course?.name}</h2>
               {dashboard.loading ? (
                 <Loading text="Đang tải tiến độ…" />
@@ -143,39 +126,18 @@ export function DashboardPage() {
             </div>
             {progress?.progressPercent != null && (
               <ProgressRing
+                ariaLabel="Tiến độ khóa học"
                 percent={progress.progressPercent}
                 size={92}
                 strokeWidth={8}
                 tone="accent"
                 inverted
-                hideTextFromSR
               />
             )}
           </div>
 
-          {progress?.progressPercent != null && (
-            <div className="dashboard-hero-progress">
-              <MotionProgress
-                value={progress.progressPercent}
-                max={100}
-                tone="inverted"
-                ariaLabel="Tiến độ khóa học"
-              />
-              <div className="dashboard-hero-stats">
-                <span>Đã hoàn thành: {progress.completedLessons} bài</span>
-                <span>Tổng số bài: {progress.totalLessons} bài</span>
-              </div>
-            </div>
-          )}
-
           <div className="inline-actions dashboard-hero-actions">
-            {first && !dashboard.loading && (
-              <Link className="button hero-primary-btn" to={`/lessons/${first.lessonId}`}>
-                <Play size={16} aria-hidden="true" />
-                Tiếp tục học
-              </Link>
-            )}
-            <Link className="button hero-secondary-btn" to={`/courses/${setup.courseId}`}>
+            <Link className="button hero-primary-btn" to={`/courses/${setup.courseId}`}>
               Xem lộ trình →
             </Link>
           </div>
@@ -187,7 +149,7 @@ export function DashboardPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.05, ease: EASE_OUT_QUINT }}
         >
-          <Badge tone="warning">{first && !next ? 'ÔN TẬP' : 'BÀI HỌC TIẾP THEO'}</Badge>
+          <Badge tone="warning">{first && !next ? 'Ôn tập' : 'Bài học tiếp theo'}</Badge>
           {content.loading || dashboard.loading ? (
             <Loading />
           ) : content.error ? (
@@ -198,16 +160,13 @@ export function DashboardPage() {
                 {display?.skill ? `${display.skill} · Bài ${display.number}` : firstModule?.title}
               </p>
               <h2>{display?.title}</h2>
-              <p className="muted">
-                Hoàn thành bài tập cuối bài để ghi nhận tiến độ trong khóa học này.
-              </p>
-              <Link className="button secondary" to={`/lessons/${first.lessonId}`}>
-                Mở bài học →
+              <Link className="button" to={`/lessons/${first.lessonId}`}>
+                {next ? 'Tiếp tục học' : 'Ôn lại bài'}
               </Link>
             </>
           ) : (
             <>
-              <p className="muted">Chưa có bài học khả dụng.</p>
+              <p className="muted">Khóa học chưa có bài học.</p>
               <Link className="button secondary" to={`/courses/${setup.courseId}`}>
                 Xem khóa học →
               </Link>
@@ -228,7 +187,6 @@ export function DashboardPage() {
           </span>
           <div className="quick-copy">
             <strong>Lộ trình khóa học</strong>
-            <small className="muted">Xem toàn bộ chủ đề và bài học</small>
           </div>
           <ArrowRight size={16} className="quick-arrow" aria-hidden="true" />
         </MotionLink>
@@ -244,7 +202,6 @@ export function DashboardPage() {
           </span>
           <div className="quick-copy">
             <strong>Từ vựng &amp; Flashcard</strong>
-            <small className="muted">Ôn tập từ đã lưu theo thẻ lật</small>
           </div>
           <ArrowRight size={16} className="quick-arrow" aria-hidden="true" />
         </MotionLink>
@@ -260,7 +217,6 @@ export function DashboardPage() {
           </span>
           <div className="quick-copy">
             <strong>Quiz &amp; Test</strong>
-            <small className="muted">Kiểm tra kiến thức theo chủ đề</small>
           </div>
           <ArrowRight size={16} className="quick-arrow" aria-hidden="true" />
         </MotionLink>
@@ -275,7 +231,6 @@ export function DashboardPage() {
         <div className="between">
           <div>
             <h2>Hoạt động gần đây</h2>
-            <p className="muted">Kết quả các bài tập và bài kiểm tra hoàn thành mới nhất.</p>
           </div>
           <Link className="text-link-action" to="/history">
             Xem lịch sử →
@@ -302,7 +257,7 @@ export function DashboardPage() {
                   <div className="between">
                     <Badge tone={meta.tone}>
                       <Icon size={13} aria-hidden="true" />
-                      {item.assessmentType}
+                      {meta.label}
                     </Badge>
                     <strong className="history-score-pill">{item.scorePercent}%</strong>
                   </div>
@@ -319,10 +274,7 @@ export function DashboardPage() {
           </div>
         ) : (
           <div className="inline-empty">
-            <p className="muted">
-              Chưa có hoạt động học được ghi nhận. Hoàn thành bài tập đầu tiên để xem tiến độ tại
-              đây.
-            </p>
+            <p className="muted">Chưa có kết quả trong khóa này.</p>
           </div>
         )}
       </motion.section>

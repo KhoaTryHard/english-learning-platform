@@ -82,13 +82,13 @@ test('LIVE_WITH_DELAY_INJECTION: an A import cannot save into B after SPA logout
     }
   });
   try {
-    await page.getByRole('button', { name: 'Nạp từ vựng từ khóa học để học Flashcard' }).click();
+    await page.getByRole('button', { name: 'Lấy từ vựng từ khóa học' }).click();
     await capture;
     expect(writes).toEqual([]);
     const menu = page.locator('[aria-controls="learner-sidebar"]');
     if (await menu.isVisible()) await menu.click();
     await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Chào mừng trở lại.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
     // Stay in this document: login() calls goto(), which would mask the original race.
     await page.getByLabel('Email', { exact: true }).fill(accountB.email);
     await page.getByLabel('Mật khẩu', { exact: true }).fill(password);

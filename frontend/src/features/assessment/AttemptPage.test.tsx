@@ -72,7 +72,7 @@ it('does not POST submit when the latest answer write fails', async () => {
   await user.click(screen.getByRole('button', { name: 'Nộp bài' }));
   expect(await screen.findByText(/Còn 2 câu hỏi chưa trả lời/)).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Xác nhận nộp bài' }));
-  await screen.findByText('Save failed');
+  await screen.findByText('Vui lòng thử lại sau ít phút.');
   expect(Object.keys(demoStore.results)).toHaveLength(0);
 });
 
@@ -110,7 +110,7 @@ it('keeps a save failure visible after a status check until answers are acknowle
   );
   renderAttempt(attempt.attemptId);
   await user.click(await screen.findByRole('radio', { name: /Could I have the menu/ }));
-  await screen.findByText('Save failed');
+  await screen.findByText('Vui lòng thử lại sau ít phút.');
   checked = false;
   await user.click(screen.getByRole('button', { name: 'Cập nhật bài làm' }));
   await waitFor(() => expect(checked).toBe(true));

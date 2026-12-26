@@ -19,7 +19,7 @@ import { useLearning } from '../learning-setup/LearningProvider';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, Loading, PageHeading } from '../../shared/ui/States';
 import { Badge, Pagination, ScoreTrendChart } from '../../shared/ui/Primitives';
-import { EASE_OUT_QUINT, MotionProgress, ProgressRing } from '../../shared/ui/Motion';
+import { EASE_OUT_QUINT, ProgressRing } from '../../shared/ui/Motion';
 import { assessmentTitle } from '../../shared/ui/learningTitles';
 
 const HISTORY_PAGE_SIZE = 10;
@@ -61,7 +61,6 @@ export function ProgressPage() {
   return (
     <>
       <PageHeading
-        eyebrow="THEO DÕI HỌC TẬP"
         title="Tiến độ học tập"
         actions={
           resource.data && (
@@ -74,13 +73,11 @@ export function ProgressPage() {
               }}
             >
               <RefreshCw size={16} aria-hidden="true" />
-              Làm mới tiến độ
+              Làm mới
             </button>
           )
         }
-      >
-        Theo dõi mức độ hoàn thành của khóa {course?.name || 'hiện tại'}.
-      </PageHeading>
+      />
 
       {!resource.data ? (
         <Empty title="Chưa có khóa học hiện tại.">
@@ -98,7 +95,6 @@ export function ProgressPage() {
           >
             <div className="between progress-hero-top">
               <div className="stack progress-hero-copy">
-                <Badge tone="primary">KHÓA ĐANG THEO HỌC</Badge>
                 <h2>{course?.name}</h2>
                 <p className="muted">
                   {resource.data.completedLessons}/{resource.data.totalLessons} bài học hoàn thành
@@ -106,44 +102,25 @@ export function ProgressPage() {
               </div>
               {resource.data.progressPercent !== null && (
                 <ProgressRing
+                  ariaLabel="Tiến độ khóa học"
                   percent={resource.data.progressPercent}
                   size={104}
                   strokeWidth={9}
                   tone={resource.data.progressPercent >= 80 ? 'success' : 'primary'}
-                  hideTextFromSR
                 />
               )}
             </div>
 
-            {resource.data.progressPercent !== null && (
-              <MotionProgress
-                value={resource.data.progressPercent}
-                max={100}
-                ariaLabel="Tiến độ khóa học"
-              />
+            {resource.data.completedLessons < resource.data.totalLessons && (
+              <p className="progress-remaining">
+                Còn {resource.data.totalLessons - resource.data.completedLessons} bài học
+              </p>
             )}
-
-            <div className="progress-stat-strip">
-              <div className="progress-mini-stat">
-                <span className="muted">Bài học hoàn thành</span>
-                <strong>{resource.data.completedLessons}</strong>
-              </div>
-              <div className="progress-mini-stat">
-                <span className="muted">Tổng số bài học</span>
-                <strong>{resource.data.totalLessons}</strong>
-              </div>
-              <div className="progress-mini-stat">
-                <span className="muted">Còn lại</span>
-                <strong>
-                  {Math.max(0, resource.data.totalLessons - resource.data.completedLessons)}
-                </strong>
-              </div>
-            </div>
 
             <small className="muted">
               {resource.data.totalLessons === 0
                 ? 'Chưa có bài học để tính tiến độ.'
-                : 'Hoàn thành bài tập cuối mỗi bài để cập nhật tiến độ.'}
+                : 'Nộp bài tập cuối bài để cập nhật tiến độ.'}
             </small>
             <div className="between progress-footer">
               <small className="muted sync-meta">
@@ -163,7 +140,7 @@ export function ProgressPage() {
               points={courseHistory.map((item) => ({
                 label: new Date(item.completedAt).toLocaleDateString('vi-VN'),
                 value: item.scorePercent,
-                detail: `${item.assessmentType} · ${item.earnedPoints}/${item.maxPoints} (${item.scorePercent}%)`,
+                detail: `${historyTypeBadge(item.assessmentType).label} · ${item.earnedPoints}/${item.maxPoints} (${item.scorePercent}%)`,
               }))}
             />
           )}
@@ -251,17 +228,14 @@ export function HistoryPage() {
   return (
     <>
       <PageHeading
-        eyebrow="LỊCH SỬ LÀM BÀI"
         title="Lịch sử học tập"
         actions={
           <button type="button" className="button secondary" onClick={history.retry}>
             <RefreshCw size={16} aria-hidden="true" />
-            Làm mới lịch sử
+            Làm mới
           </button>
         }
-      >
-        Kết quả vẫn được giữ khi bạn đổi khóa học hoặc trình độ.
-      </PageHeading>
+      />
 
       <div className="history-filters panel">
         <div className="field-group">
@@ -272,7 +246,7 @@ export function HistoryPage() {
             <Search size={17} className="input-icon" aria-hidden="true" />
             <input
               id="history-search"
-              placeholder="Tìm theo khóa học, bài làm hoặc trình độ…"
+              placeholder="Tìm khóa, bài, trình độ…"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -319,11 +293,7 @@ export function HistoryPage() {
 
       {!items.length ? (
         <Empty
-          title={
-            courseId || search
-              ? 'Không tìm thấy kết quả phù hợp.'
-              : 'Chưa có lượt làm được ghi nhận.'
-          }
+          title={courseId || search ? 'Không tìm thấy kết quả phù hợp.' : 'Bạn chưa nộp bài nào.'}
         >
           {courseId || search ? (
             <button
@@ -346,7 +316,7 @@ export function HistoryPage() {
       ) : (
         <>
           <motion.div
-            className="table-scroll"
+            className="table-scroll history-scroll"
             role="region"
             aria-label="Bảng lịch sử học tập"
             tabIndex={0}
@@ -355,7 +325,7 @@ export function HistoryPage() {
             transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
           >
             <table className="history-table">
-              <caption>Các lượt làm đã hoàn thành, bao gồm lượt làm lại</caption>
+              <caption>Các lượt đã nộp</caption>
               <thead>
                 <tr>
                   <th scope="col">Khóa học</th>
@@ -422,10 +392,7 @@ export function HistoryPage() {
 
       <p className="notice">
         <Info size={18} aria-hidden="true" />
-        <span>
-          Khóa và trình độ của kết quả được giữ theo thời điểm làm bài. Kết quả có thể cần thêm thời
-          gian xuất hiện sau khi nộp.
-        </span>
+        <span>Kết quả mới có thể mất ít phút để hiển thị.</span>
       </p>
     </>
   );

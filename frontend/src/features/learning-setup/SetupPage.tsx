@@ -53,12 +53,12 @@ export function SetupPage() {
 
   return (
     <>
-      <PageHeading eyebrow="THIẾT LẬP HỌC TẬP" title="Chọn khóa học và trình độ">
-        Bạn có thể học nhiều khóa song song. Mỗi khóa có trình độ và tiến độ riêng.
+      <PageHeading title="Chọn khóa học và trình độ">
+        Bạn có thể chọn trình độ riêng cho từng khóa.
       </PageHeading>
 
       {!courses?.length ? (
-        <Empty title="Chưa có khóa học khả dụng.">
+        <Empty title="Chưa có khóa học nào.">
           <p className="muted">Hãy quay lại khi nội dung được công bố.</p>
         </Empty>
       ) : (
@@ -68,7 +68,6 @@ export function SetupPage() {
               <span className="setup-step-num">1</span>
               <div>
                 <h2>Chọn khóa học</h2>
-                <p className="muted">Chọn một khóa để tham gia hoặc cập nhật trình độ.</p>
               </div>
             </div>
 
@@ -119,9 +118,6 @@ export function SetupPage() {
                             ? 'Đang học'
                             : 'Chưa tham gia'}
                         </p>
-                        <span className={`choice-cta ${selected ? 'selected' : ''}`}>
-                          {selected ? 'Đã chọn khóa học này' : 'Chọn khóa học này'}
-                        </span>
                       </div>
                     </motion.label>
                   );
@@ -134,19 +130,18 @@ export function SetupPage() {
             <div className="setup-step-heading">
               <span className="setup-step-num">2</span>
               <div>
-                <h2>Chọn trình độ · {activeCourseName || 'Chọn khóa học trước'}</h2>
-                <p className="muted">Chọn mức độ phù hợp với mục tiêu hiện tại của bạn.</p>
+                <h2>Chọn trình độ{activeCourseName && ` · ${activeCourseName}`}</h2>
               </div>
             </div>
 
             {!courseId ? (
-              <p className="muted">Hãy chọn một khóa học ở bước 1 để xem danh sách trình độ.</p>
+              <p className="muted">Chọn khóa học trước để xem trình độ.</p>
             ) : levels.loading ? (
               <Loading text="Đang tải danh sách trình độ…" />
             ) : levels.error ? (
               <ErrorState error={levels.error} retry={levels.retry} />
             ) : !levels.data?.length ? (
-              <p className="muted">Chưa có trình độ khả dụng cho khóa học này.</p>
+              <p className="muted">Khóa học này chưa có trình độ để chọn.</p>
             ) : (
               <fieldset className="level-grid" disabled={busy}>
                 <legend className="sr-only">Chọn trình độ</legend>
@@ -207,10 +202,12 @@ export function SetupPage() {
                 {busy ? 'Đang lưu…' : enrollment ? 'Lưu và vào học' : 'Bắt đầu học'}
                 {!busy && <ArrowRight size={16} aria-hidden="true" />}
               </button>
-              <p className="setup-reassurance">
-                <Info size={16} aria-hidden="true" />
-                <span>Các khóa đã tham gia, lịch sử học và từ đã lưu vẫn được giữ.</span>
-              </p>
+              {enrollment && (
+                <p className="setup-reassurance">
+                  <Info size={16} aria-hidden="true" />
+                  <span>Đổi trình độ vẫn giữ tiến độ và từ đã lưu.</span>
+                </p>
+              )}
             </div>
           </section>
         </div>

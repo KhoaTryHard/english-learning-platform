@@ -43,7 +43,7 @@ it('keeps an unavailable relation removable and does not drop it when Remove fai
   show();
   await screen.findByRole('heading', { name: 'Từ vựng không khả dụng' });
   await user.click(screen.getByRole('button', { name: 'Bỏ lưu' }));
-  await screen.findByText('Thử lại sau');
+  await screen.findByText('Vui lòng thử lại sau ít phút.');
   expect(screen.getByRole('button', { name: 'Bỏ lưu' })).toBeEnabled();
   expect(demoStore.saved[demoId(900)]).toHaveLength(1);
   await user.click(screen.getByRole('button', { name: 'Bỏ lưu' }));
@@ -141,7 +141,7 @@ it('flips flashcards, sorts words into Chưa nhớ / Đã nhớ columns, and re-
   const user = userEvent.setup();
   show();
 
-  const study = await screen.findByRole('button', { name: /^Học$/ });
+  const study = await screen.findByRole('button', { name: /^Học Flashcard$/ });
   expect(screen.queryByRole('region', { name: 'Học và ôn Flashcard' })).not.toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'restaurant' })).toBeVisible();
   await user.click(study);
@@ -167,7 +167,7 @@ it('flips flashcards, sorts words into Chưa nhớ / Đã nhớ columns, and re-
   const learningCol = screen.getByRole('region', { name: 'Chưa nhớ' });
   expect(within(learningCol).getByRole('heading', { name: 'reservation' })).toBeVisible();
 
-  await user.click(within(learningCol).getByRole('button', { name: 'Ôn lại mục Chưa nhớ' }));
+  await user.click(screen.getByRole('button', { name: 'Học Flashcard' }));
   stage = screen.getByRole('region', { name: 'Học và ôn Flashcard' });
   expect(within(stage).getByText('Thẻ 1 / 1')).toBeVisible();
   expect(within(stage).getByText('reservation')).toBeVisible();
@@ -175,7 +175,7 @@ it('flips flashcards, sorts words into Chưa nhớ / Đã nhớ columns, and re-
   await user.click(within(stage).getByRole('button', { name: 'Về danh sách từ' }));
   await user.click(screen.getByRole('button', { name: 'Đã nhớ (1)' }));
   expect(screen.queryByRole('region', { name: 'Chưa nhớ' })).not.toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: /^Học$/ }));
+  await user.click(screen.getByRole('button', { name: /^Học Flashcard$/ }));
   stage = screen.getByRole('region', { name: 'Học và ôn Flashcard' });
   expect(within(stage).getByText('Thẻ 1 / 1')).toBeVisible();
   expect(within(stage).getByText('restaurant')).toBeVisible();

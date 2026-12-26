@@ -8,7 +8,7 @@ async function login(page: Page) {
   await page.getByLabel('Email', { exact: true }).fill('hung.demo@example.com');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
-  await expect(page.getByRole('heading', { name: 'Chào Hưng, tiếp tục học nhé!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chào Hưng' })).toBeVisible();
 }
 
 test('enrolled courses retain their levels and progress after switching and reloading', async ({
@@ -54,7 +54,7 @@ test('register → login → setup → lesson → Exercise/Result, save vocabula
   await page.getByLabel('Mật khẩu', { exact: true }).fill('12345678');
   await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill('12345678');
   await page.getByRole('button', { name: /Tạo tài khoản/ }).click();
-  await expect(page.getByText('Tài khoản đã được tạo. Bạn có thể đăng nhập ngay.')).toBeVisible();
+  await expect(page.getByText('Đã tạo tài khoản. Vui lòng đăng nhập.')).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill('12345678');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
@@ -135,9 +135,9 @@ test('Quiz deadline and saved FALSE survive refresh and logout/login', async ({ 
   const menu = page.getByRole('button', { name: 'Menu', exact: true });
   if (await menu.isVisible()) await menu.click();
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Chào mừng trở lại.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
   await page.goto('/vocabulary');
-  await expect(page.getByRole('heading', { name: 'Chào mừng trở lại.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill('hung.demo@example.com');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
@@ -182,6 +182,7 @@ test('responsive screens and assets have no horizontal overflow', async ({ page 
     ['dashboard', '/'],
     ['courses', '/courses'],
     ['profile', '/profile'],
+    ['history', '/history'],
     ['lesson', `/lessons/${uid(201)}`],
   ]) {
     await page.goto(path);
@@ -190,6 +191,12 @@ test('responsive screens and assets have no horizontal overflow', async ({ page 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
+    if (name === 'history') {
+      const table = page.getByRole('region', { name: 'Bảng lịch sử học tập' });
+      await expect(table.getByRole('link').first()).toBeVisible();
+      expect(await table.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+      await expect(table.getByRole('link').first()).toBeInViewport();
+    }
     const broken = await page.locator('img').evaluateAll((images) =>
       images
         .filter((img): img is HTMLImageElement => img instanceof HTMLImageElement)

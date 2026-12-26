@@ -33,14 +33,14 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   await page.getByRole('button', { name: `Xem / sửa Target ${suffix}`, exact: true }).click();
   await page.getByRole('combobox', { name: 'Trạng thái tài khoản', exact: true }).selectOption('BLOCKED');
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-  await expect(page.getByText('Đã lưu thay đổi trên máy chủ.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
   expect(
     (await api<Schema<'Profile'>>(admin, 'GET', `/admin/users/${account.profile.userId}`)).status,
   ).toBe('BLOCKED');
   await page.getByRole('button', { name: `Xem / sửa Target ${suffix}`, exact: true }).click();
   await page.getByRole('combobox', { name: 'Trạng thái tài khoản', exact: true }).selectOption('ACTIVE');
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-  await expect(page.getByText('Đã lưu thay đổi trên máy chủ.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
   expect(
     (await api<Schema<'Profile'>>(admin, 'GET', `/admin/users/${account.profile.userId}`)).status,
   ).toBe('ACTIVE');
@@ -52,14 +52,14 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   await page.getByRole('button', { name: `Xem / sửa Final course ${suffix}`, exact: true }).click();
   await page.getByLabel('Xuất bản', { exact: true }).check();
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-  await expect(page.getByText('Đã lưu thay đổi trên máy chủ.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
   const created = (await all<Schema<'Course'>>(admin, '/admin/courses')).find(
     (row) => row.name === `Final course ${suffix}`,
   );
   expect(created?.published).toBe(true);
   await page.goto('/admin/lessons');
   await page
-    .getByRole('combobox', { name: 'Lọc theo module', exact: true })
+    .getByRole('combobox', { name: 'Lọc theo chủ đề', exact: true })
     .selectOption(fixture.module.moduleId);
   await page.getByRole('button', { name: 'Áp dụng', exact: true }).click();
   await page
@@ -82,7 +82,7 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
     lessonId: fixture.lesson.lessonId,
     content: `Updated live content ${suffix}`,
   });
-  await expect(page.getByText('Đã lưu thay đổi trên máy chủ.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
   expect(
     (await api<Schema<'Lesson'>>(admin, 'GET', `/admin/lessons/${fixture.lesson.lessonId}`))
       .content,
@@ -138,18 +138,18 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   await page.getByRole('button', { name: 'Tải mẫu .xlsx', exact: true }).click();
   expect((await downloading).suggestedFilename()).toBe('VocabularyTemplate.xlsx');
   await page
-    .getByLabel('File .xlsx', { exact: true })
+    .getByLabel('Tệp .xlsx', { exact: true })
     .setInputFiles(fixturePath('vocabulary-valid.xlsx'));
-  await page.getByRole('button', { name: 'Import file', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Import thành công', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Nhập từ vựng', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Đã nhập dữ liệu', exact: true })).toBeVisible();
   const words = await all<Schema<'Vocabulary'>>(
     admin,
     `/admin/vocabulary?lessonId=${fixture.lesson.lessonId}`,
   );
   expect(words).toHaveLength(2);
-  await page.getByRole('button', { name: 'Import file', exact: true }).click();
+  await page.getByRole('button', { name: 'Nhập từ vựng', exact: true }).click();
   await expect(
-    page.getByRole('heading', { name: 'File đã bị từ chối', exact: true }),
+    page.getByRole('heading', { name: 'Tệp đã bị từ chối', exact: true }),
   ).toBeVisible();
   expect(
     (
@@ -161,29 +161,29 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
       .map((word) => word.vocabularyId)
       .sort(),
   ).toEqual(words.map((word) => word.vocabularyId).sort());
-  await page.getByRole('button', { name: 'Lesson Word', exact: true }).click();
+  await page.getByRole('button', { name: 'Bài học (Word)', exact: true }).click();
   await page
     .getByRole('combobox', { name: 'Khóa học', exact: true })
     .selectOption(fixture.module.courseId);
   await page
-    .getByRole('combobox', { name: 'Module đích', exact: true })
+    .getByRole('combobox', { name: 'Chủ đề đích', exact: true })
     .selectOption(fixture.module.moduleId);
   await page
-    .getByLabel('File .docx', { exact: true })
+    .getByLabel('Tệp .docx', { exact: true })
     .setInputFiles(fixturePath('lesson-missing-title.docx'));
   await page.getByRole('button', { name: 'Xem trước', exact: true }).click();
   await expect(
-    page.getByRole('heading', { name: 'File đã bị từ chối', exact: true }),
+    page.getByRole('heading', { name: 'Tệp đã bị từ chối', exact: true }),
   ).toBeVisible();
   expect(
     await all<Schema<'Lesson'>>(admin, `/admin/lessons?moduleId=${fixture.module.moduleId}`),
   ).toHaveLength(1);
   await page
-    .getByLabel('File .docx', { exact: true })
+    .getByLabel('Tệp .docx', { exact: true })
     .setInputFiles(fixturePath('lesson-leading-empty.docx'));
   await page.getByRole('button', { name: 'Xem trước', exact: true }).click();
-  await page.getByRole('button', { name: 'Xác nhận import', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Import thành công', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Xác nhận nhập', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Đã nhập dữ liệu', exact: true })).toBeVisible();
   expect(
     await all<Schema<'Lesson'>>(admin, `/admin/lessons?moduleId=${fixture.module.moduleId}`),
   ).toHaveLength(2);
@@ -253,7 +253,7 @@ test('LIVE Statistics: actual metrics, Course/Level filter, global total and emp
   expect(row.currentLearnerCount).toBeGreaterThan(0);
   expect(row.attemptCounts.EXERCISE).toBeGreaterThan(0);
   await expect(
-    page.getByText(`Người học hiện tại: ${row.currentLearnerCount}`, { exact: true }),
+    page.getByText(`${row.currentLearnerCount} học viên`, { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText(`Lượt hoàn thành bài học lần đầu: ${row.completedLessonCount}`, { exact: true }),
@@ -297,7 +297,7 @@ test('LIVE Statistics: actual metrics, Course/Level filter, global total and emp
       averageQuizTestScorePercent: null,
     },
   ]);
-  await expect(page.getByText('Người học hiện tại: 0', { exact: true })).toBeVisible();
+  await expect(page.getByText('0 học viên', { exact: true })).toBeVisible();
   await expect(
     page.getByText('Tiến độ trung bình: Chưa đủ dữ liệu', { exact: true }),
   ).toBeVisible();

@@ -129,7 +129,7 @@ test('Assessment authoring and Statistics error/filter/keyboard states (MOCK con
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   statsDown = true;
   await page.getByRole('button', { name: 'Làm mới thống kê' }).click();
-  await expect(page.getByText('Nguồn MOCK tạm ngừng')).toBeVisible();
+  await expect(page.getByText('Vui lòng thử lại sau ít phút.')).toBeVisible();
   await expect(page.getByText('Điểm Quiz/Test trung bình: 0%')).toHaveCount(0);
   statsDown = false;
   await page.getByRole('button', { name: 'Thử lại' }).click();

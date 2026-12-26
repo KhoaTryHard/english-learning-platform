@@ -1,3 +1,4 @@
+import { UserFacingError } from '../../shared/ui/messages';
 import { allPages, mutate, request } from '../../shared/api/client';
 import type { Schema } from '../../shared/api/client';
 
@@ -65,9 +66,9 @@ export function writeAdmin(kind: AdminKind, id: string | undefined, d: Draft) {
     | Schema<'LearningContentPatch'>;
   switch (kind) {
     case 'users':
-      if (!id) throw new Error('Tài khoản Learner được tạo qua đăng ký.');
+      if (!id) throw new UserFacingError('Học viên tự tạo tài khoản trên trang đăng ký.');
       if (d.status !== 'ACTIVE' && d.status !== 'BLOCKED')
-        throw new Error('Trạng thái tài khoản không hợp lệ.');
+        throw new UserFacingError('Trạng thái tài khoản không hợp lệ.');
       body = { fullName: d.fullName.trim() || null, status: d.status };
       break;
     case 'courses':
@@ -94,7 +95,7 @@ export function writeAdmin(kind: AdminKind, id: string | undefined, d: Draft) {
           };
       break;
     case 'vocabulary':
-      if (!id) throw new Error('Từ vựng mới được thêm qua Import Excel.');
+      if (!id) throw new UserFacingError('Nhập từ vựng mới bằng tệp Excel.');
       body = {
         word: d.word.trim(),
         meaning: d.meaning.trim(),
@@ -106,7 +107,7 @@ export function writeAdmin(kind: AdminKind, id: string | undefined, d: Draft) {
     case 'learning-contents': {
       const type = d.type;
       if (type !== 'GRAMMAR' && type !== 'LISTENING' && type !== 'READING')
-        throw new Error('Loại học liệu không hợp lệ.');
+        throw new UserFacingError('Loại học liệu không hợp lệ.');
       const fields = {
         title: d.title.trim(),
         text: type === 'LISTENING' ? null : d.text.trim(),

@@ -9,7 +9,6 @@ import {
   Clock,
   HelpCircle,
   Play,
-  RotateCcw,
   ShieldCheck,
   Zap,
 } from 'lucide-react';
@@ -23,19 +22,19 @@ import { Badge } from '../../shared/ui/Primitives';
 import { EASE_OUT_QUINT, MotionProgress, SPRING_PILL } from '../../shared/ui/Motion';
 import { formatTime } from './answerQueue';
 import { useOpenAttempts } from './ResumeAttemptPrompt';
-import { assessmentTitle } from '../../shared/ui/learningTitles';
+import { assessmentTitle, assessmentDuration } from '../../shared/ui/learningTitles';
 
 function typeMeta(type: string) {
   if (type === 'EXERCISE')
     return {
       tone: 'accent' as const,
-      label: 'EXERCISE',
+      label: 'Bài tập',
       name: 'Bài tập cuối bài',
       icon: BookCheck,
     };
   if (type === 'QUIZ')
-    return { tone: 'secondary' as const, label: 'QUIZ', name: 'Kiểm tra nhanh', icon: Zap };
-  return { tone: 'primary' as const, label: 'TEST', name: 'Bài kiểm tra tổng hợp', icon: Award };
+    return { tone: 'secondary' as const, label: 'Quiz', name: 'Kiểm tra nhanh', icon: Zap };
+  return { tone: 'primary' as const, label: 'Test', name: 'Bài kiểm tra tổng hợp', icon: Award };
 }
 
 function OpenTestRow({
@@ -196,9 +195,8 @@ function CourseAssessments({
               <div className="between">
                 <Badge tone={meta.tone}>
                   <Icon size={13} aria-hidden="true" />
-                  {a.type}
+                  {meta.label}
                 </Badge>
-                <span className="muted assessment-type-name">{meta.name}</span>
               </div>
               <h3>{assessmentTitle(a.title)}</h3>
               <div className="assessment-meta-row">
@@ -208,9 +206,7 @@ function CourseAssessments({
                 </span>
                 <span>
                   <Clock size={15} aria-hidden="true" />
-                  {a.timeLimitSeconds === null
-                    ? 'Không giới hạn'
-                    : `${Math.ceil(a.timeLimitSeconds / 60)} phút`}
+                  {assessmentDuration(a.timeLimitSeconds)}
                 </span>
               </div>
               <div className="assessment-card-footer">
@@ -260,7 +256,7 @@ export function AssessmentsPage() {
   if (!hasCourses)
     return (
       <>
-        <PageHeading eyebrow="ĐÁNH GIÁ NĂNG LỰC" title="Luyện tập Quiz / Test" />
+        <PageHeading title="Bài tập và kiểm tra" />
         <Empty title="Hãy chọn khóa học trước khi luyện tập.">
           <Link className="button" to="/setup">
             Chọn khóa học và trình độ →
@@ -287,9 +283,7 @@ export function AssessmentsPage() {
 
   return (
     <>
-      <PageHeading eyebrow="LUYỆN TẬP & KIỂM TRA" title="Luyện tập Quiz / Test">
-        Chọn khóa học và loại bài để luyện tập. Bạn có thể làm lại không giới hạn.
-      </PageHeading>
+      <PageHeading title="Bài tập và kiểm tra" />
 
       <OpenTests assessments={allItems} />
 
@@ -426,13 +420,13 @@ export function AssessmentPage() {
 
   if (!enrolled)
     return (
-      <Empty title="Hãy chọn khóa học chứa bài này trước khi bắt đầu.">
+      <Empty title="Bạn chưa tham gia khóa học này.">
         <div className="inline-actions">
           <Link
             className="button"
             to={`/setup?courseId=${encodeURIComponent(assessment.courseId)}`}
           >
-            Chọn khóa học này →
+            Tham gia khóa học
           </Link>
           <Link className="button secondary" to="/courses">
             Về danh sách khóa học
@@ -449,83 +443,9 @@ export function AssessmentPage() {
   return (
     <>
       <PageHeading
-        eyebrow={assessment.type}
         title={title}
-        breadcrumb={[{ label: 'Luyện tập', to: listUrl }, { label: title }]}
-      >
-        Hai dạng câu hỏi: Một đáp án và Đúng / Sai.
-      </PageHeading>
-
-      <motion.section
-        className="panel assessment-brief stack"
-        initial={{ opacity: 0.92, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
-      >
-        <div className="between">
-          <Badge tone={meta.tone}>
-            <Icon size={14} aria-hidden="true" />
-            {meta.name}
-          </Badge>
-          <Badge tone={assessment.ready ? 'success' : 'warning'}>
-            {assessment.ready ? 'Sẵn sàng làm bài' : 'Chưa sẵn sàng'}
-          </Badge>
-        </div>
-
-        <div className="assessment-brief-stats">
-          <div className="brief-stat">
-            <span className="muted">Số lượng câu hỏi</span>
-            <strong>{assessment.questionCount} câu hỏi</strong>
-          </div>
-          <div className="brief-stat">
-            <span className="muted">Thời gian làm bài</span>
-            <strong>
-              {assessment.type === 'EXERCISE' || assessment.timeLimitSeconds === null
-                ? 'Không giới hạn'
-                : `${Math.ceil(assessment.timeLimitSeconds / 60)} phút`}
-            </strong>
-          </div>
-          <div className="brief-stat">
-            <span className="muted">Số lượt làm</span>
-            <strong>Không giới hạn</strong>
-          </div>
-        </div>
-
-        <div className="assessment-rules stack">
-          <h3>Quy định bài làm</h3>
-          <ul>
-            <li>
-              <ShieldCheck size={16} aria-hidden="true" />
-              <span>
-                {assessment.type === 'EXERCISE'
-                  ? 'Bài tập cuối bài không có đồng hồ. Hoàn thành bài tập để ghi nhận hoàn thành bài học, không yêu cầu ngưỡng điểm.'
-                  : `Thời gian làm bài: ${Math.ceil((assessment.timeLimitSeconds || 0) / 60)} phút. Bạn có thể rời trang rồi quay lại, thời gian vẫn tiếp tục được tính.`}
-              </span>
-            </li>
-            <li>
-              <RotateCcw size={16} aria-hidden="true" />
-              <span>Bạn có thể làm lại không giới hạn. Mỗi lần làm mới có kết quả riêng.</span>
-            </li>
-          </ul>
-        </div>
-
-        <FormError error={error} />
-
-        <div className="inline-actions">
-          <button
-            type="button"
-            className="button"
-            disabled={busy || !assessment.ready}
-            onClick={() => void start()}
-          >
-            <Play size={16} aria-hidden="true" />
-            {busy ? 'Đang mở bài…' : 'Bắt đầu lượt làm mới →'}
-          </button>
-          <Link className="button secondary" to={listUrl}>
-            Quay lại danh sách
-          </Link>
-        </div>
-      </motion.section>
+        breadcrumb={[{ label: 'Bài tập và kiểm tra', to: listUrl }, { label: title }]}
+      />
 
       {attempts.loading ? (
         <Loading text="Đang tìm lượt làm chưa hoàn tất…" />
@@ -546,7 +466,7 @@ export function AssessmentPage() {
                   </span>
                   <span className="lesson-row-copy">
                     <strong>Bắt đầu lúc {new Date(a.startedAt).toLocaleString('vi-VN')}</strong>
-                    <small>Các đáp án bạn đã chọn vẫn được giữ lại</small>
+                    <small>Tiếp tục với đáp án đã lưu</small>
                   </span>
                   <strong className="purple">Tiếp tục lượt này →</strong>
                 </Link>
@@ -555,6 +475,66 @@ export function AssessmentPage() {
           </section>
         )
       )}
+
+      <motion.section
+        className="panel assessment-brief stack"
+        initial={{ opacity: 0.92, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}
+      >
+        <div className="between">
+          <Badge tone={meta.tone}>
+            <Icon size={14} aria-hidden="true" />
+            {assessment.type === 'EXERCISE' ? meta.name : meta.label}
+          </Badge>
+          <Badge tone={assessment.ready ? 'success' : 'warning'}>
+            {assessment.ready ? 'Sẵn sàng làm bài' : 'Chưa sẵn sàng'}
+          </Badge>
+        </div>
+
+        <div className="assessment-brief-stats">
+          <div className="brief-stat">
+            <span className="muted">Số câu</span>
+            <strong>{assessment.questionCount}</strong>
+          </div>
+          <div className="brief-stat">
+            <span className="muted">Thời gian làm bài</span>
+            <strong>
+              {assessmentDuration(
+                assessment.type === 'EXERCISE' ? null : assessment.timeLimitSeconds,
+              )}
+            </strong>
+          </div>
+          <div className="brief-stat">
+            <span className="muted">Số lượt làm</span>
+            <strong>Không giới hạn</strong>
+          </div>
+        </div>
+
+        <p className="notice">
+          <ShieldCheck size={16} aria-hidden="true" />
+          {assessment.type === 'EXERCISE'
+            ? 'Nộp bài để hoàn thành bài học, không yêu cầu điểm tối thiểu.'
+            : 'Đồng hồ vẫn chạy khi bạn rời trang. Mỗi lượt làm có kết quả riêng.'}
+        </p>
+
+        <FormError error={error} />
+
+        <div className="inline-actions">
+          <button
+            type="button"
+            className={inProgress?.length ? 'button secondary' : 'button'}
+            disabled={busy || !assessment.ready}
+            onClick={() => void start()}
+          >
+            <Play size={16} aria-hidden="true" />
+            {busy ? 'Đang mở bài…' : 'Bắt đầu lượt làm mới →'}
+          </button>
+          <Link className="button secondary" to={listUrl}>
+            Quay lại danh sách
+          </Link>
+        </div>
+      </motion.section>
     </>
   );
 }

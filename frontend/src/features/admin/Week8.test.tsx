@@ -38,12 +38,11 @@ it('shows missing statistics separately from zero and retries a failed source', 
     }),
   );
   render(<StatisticsPage />);
-  expect(await screen.findByText('Nguồn tạm ngừng')).toBeInTheDocument();
+  expect(await screen.findByText('Vui lòng thử lại sau ít phút.')).toBeInTheDocument();
   await userEvent.click(
-    within(screen.getByText('Nguồn tạm ngừng').closest('[role="alert"]') as HTMLElement).getByRole(
-      'button',
-      { name: 'Thử lại' },
-    ),
+    within(
+      screen.getByText('Vui lòng thử lại sau ít phút.').closest('[role="alert"]') as HTMLElement,
+    ).getByRole('button', { name: 'Thử lại' }),
   );
   expect(await screen.findByText('Tiến độ trung bình: Chưa đủ dữ liệu')).toBeInTheDocument();
   expect(screen.getByText('Điểm Quiz/Test trung bình: 0%')).toBeInTheDocument();

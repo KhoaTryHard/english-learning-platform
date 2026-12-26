@@ -2,19 +2,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import {
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  History,
-  Lock,
-  Mail,
-  ShieldCheck,
-  User,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
+import { UserFacingError } from '../../shared/ui/messages';
 import { api } from '../../shared/api/platform';
 import { FormError } from '../../shared/ui/States';
 import { AuthHeroIllustration, LinguaTrackLogo } from '../../shared/ui/Illustrations';
@@ -25,25 +14,8 @@ import {
   MIN_PASSWORD_LENGTH,
   MAX_PASSWORD_BYTES,
   PASSWORD_HINT,
+  PASSWORD_TOO_LONG,
 } from './validation';
-
-const BENEFITS = [
-  {
-    icon: BookOpen,
-    title: 'Lộ trình bài bản theo chủ đề',
-    description: 'Từ vựng, ngữ pháp, luyện nghe, đọc hiểu và bài tập cuối bài gắn kết liền mạch.',
-  },
-  {
-    icon: History,
-    title: 'Lưu giữ trọn vẹn lịch sử học',
-    description: 'Chuyển khóa học hoặc trình độ bất cứ lúc nào mà không mất kết quả hay sổ từ.',
-  },
-  {
-    icon: BarChart3,
-    title: 'Đo lường tiến độ rõ ràng',
-    description: 'Theo dõi tỷ lệ hoàn thành bài học và điểm luyện tập chính xác theo thời gian.',
-  },
-] as const;
 
 export function AuthPage({ register = false }: { register?: boolean }) {
   const { user, setUser } = useAuth();
@@ -86,7 +58,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       ? validateRegistration(email, password, String(form.get('confirmation')), fullName)
       : undefined;
     if (validation) {
-      setError(new Error(validation));
+      setError(new UserFacingError(validation));
       return;
     }
     setBusy(true);
@@ -118,46 +90,15 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             <LinguaTrackLogo size={40} />
             <span className="auth-brand-text">
               <strong>LinguaTrack</strong>
-              <small>English Learning Studio</small>
+              <small>Học tiếng Anh trực tuyến</small>
             </span>
           </Link>
-
-          <div className="auth-message">
-            <p className="eyebrow">HỌC TIẾNG ANH CÓ HỆ THỐNG</p>
-            <h2>Từng bài học rõ ràng. Mỗi tiến bộ đều được ghi nhận.</h2>
-            <p>
-              Không gian học tiếng Anh hiện đại giúp bạn làm chủ từ vựng, rèn luyện kỹ năng và theo
-              sát tiến trình của riêng mình.
-            </p>
-          </div>
 
           <div className="auth-visual-frame">
             <AuthHeroIllustration />
           </div>
-
-          <div className="auth-benefits">
-            {BENEFITS.map(({ icon: Icon, title, description }, index) => (
-              <motion.div
-                className="auth-benefit"
-                key={title}
-                initial={{ opacity: 0.92, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.24, delay: index * 0.06, ease: EASE_OUT_QUINT }}
-              >
-                <span className="auth-benefit-icon" aria-hidden="true">
-                  <Icon size={18} />
-                </span>
-                <div>
-                  <strong>{title}</strong>
-                  <p>{description}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
         </div>
-        <small className="auth-copyright">
-          © 2026 LinguaTrack · Nền tảng học tiếng Anh trực tuyến
-        </small>
+        <small className="auth-copyright">© 2026 LinguaTrack</small>
       </aside>
 
       <section className="auth-area">
@@ -170,23 +111,12 @@ export function AuthPage({ register = false }: { register?: boolean }) {
           }
           transition={{ duration: 0.24, ease: EASE_OUT_QUINT }}
         >
-          <div className="auth-form-header">
-            <span className="auth-pill">
-              <ShieldCheck size={14} aria-hidden="true" />
-              {register ? 'Đăng ký học viên mới' : 'Đăng nhập an toàn'}
-            </span>
-            <h1>{register ? 'Tạo tài khoản học viên' : 'Chào mừng trở lại.'}</h1>
-            <p className="muted">
-              {register
-                ? 'Tạo tài khoản để học và theo dõi tiến độ của bạn.'
-                : 'Đăng nhập bằng tài khoản của bạn để vào LinguaTrack.'}
-            </p>
-          </div>
+          <h1>{register ? 'Tạo tài khoản' : 'Đăng nhập'}</h1>
 
           {!register && location.state?.registered && (
             <p className="notice success" role="status">
               <CheckCircle2 size={18} aria-hidden="true" />
-              <span>Tài khoản đã được tạo. Bạn có thể đăng nhập ngay.</span>
+              <span>Đã tạo tài khoản. Vui lòng đăng nhập.</span>
             </p>
           )}
 
@@ -270,9 +200,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                     id="password-help"
                     className={byteCount > MAX_PASSWORD_BYTES ? 'text-error' : ''}
                   >
-                    {byteCount > MAX_PASSWORD_BYTES
-                      ? `Mật khẩu không được vượt quá ${MAX_PASSWORD_BYTES} byte UTF-8.`
-                      : PASSWORD_HINT}
+                    {byteCount > MAX_PASSWORD_BYTES ? PASSWORD_TOO_LONG : PASSWORD_HINT}
                     {passwordDraft.length > 0 ? ` (${charCount} ký tự)` : ''}
                   </small>
                 </div>

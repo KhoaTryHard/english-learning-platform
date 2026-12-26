@@ -64,16 +64,13 @@ export function LessonPage() {
           </Link>
         </header>
         <main className="page-content">
-          <Empty title="Hãy chọn khóa học này trước khi mở bài.">
-            <p className="muted">
-              Chọn trình độ để tham gia khóa học này. Các khóa bạn đang học vẫn được giữ nguyên.
-            </p>
+          <Empty title="Bạn chưa tham gia khóa học này.">
             <div className="inline-actions">
               <Link
                 className="button"
                 to={`/setup?courseId=${encodeURIComponent(data.lesson.courseId)}`}
               >
-                Chọn khóa học này →
+                Tham gia khóa học
               </Link>
               <Link className="button secondary" to="/courses">
                 Về danh sách khóa học
@@ -282,7 +279,7 @@ export function LessonPage() {
                   <article key={content.contentId} className="lesson-article stack">
                     <h3>{content.title}</h3>
                     {content.availability === 'UNAVAILABLE' ? (
-                      <p className="notice">Tài nguyên hiện không khả dụng.</p>
+                      <p className="notice">Tạm thời chưa mở được nội dung này.</p>
                     ) : (
                       <>
                         {content.text?.trim() && <p className="text-content">{content.text}</p>}
@@ -291,13 +288,13 @@ export function LessonPage() {
                           (isPlayableAudio(content.resourceUrl) ? (
                             audioError[content.contentId] ? (
                               <p className="notice" role="status">
-                                Chưa phát được tài nguyên nghe. Hãy thử lại sau.
+                                Không phát được bài nghe. Vui lòng thử lại sau.
                               </p>
                             ) : (
                               <div className="audio-player-shell">
                                 <div className="audio-player-meta">
                                   <Volume2 size={16} aria-hidden="true" />
-                                  <span>Trình phát âm thanh · {content.title}</span>
+                                  <span>Bài nghe</span>
                                 </div>
                                 <audio
                                   aria-label={content.title}
@@ -308,12 +305,12 @@ export function LessonPage() {
                                     setAudioError((s) => ({ ...s, [content.contentId]: true }))
                                   }
                                 >
-                                  Trình duyệt chưa hỗ trợ phát audio.
+                                  Trình duyệt chưa hỗ trợ phát âm thanh.
                                 </audio>
                               </div>
                             )
                           ) : (
-                            <p className="notice">Chưa có tài nguyên nghe khả dụng.</p>
+                            <p className="notice">Chưa có tệp âm thanh.</p>
                           ))}
                       </>
                     )}
@@ -330,10 +327,8 @@ export function LessonPage() {
                   <CheckCircle2 size={22} />
                 </span>
                 <div>
-                  <h2>Sẵn sàng kiểm tra kiến thức?</h2>
-                  <p className="muted">
-                    Khi sẵn sàng, hãy làm bài tập cuối bài để ghi nhận hoàn thành bài học này.
-                  </p>
+                  <h2>Bài tập cuối bài</h2>
+                  <p className="muted">Nộp bài tập để hoàn thành bài học.</p>
                 </div>
               </div>
               <Link className="button" to={`/assessments/${data.exerciseId}`}>

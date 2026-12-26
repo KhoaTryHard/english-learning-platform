@@ -129,7 +129,7 @@ it('does not render an audio source for an unavailable Listening item', async ()
   data.contents[0].availability = 'UNAVAILABLE';
   serveLesson(data);
   const { container } = renderLesson();
-  await screen.findByText('Tài nguyên hiện không khả dụng.');
+  await screen.findByText('Tạm thời chưa mở được nội dung này.');
   expect(container.querySelector('audio')).toBeNull();
 });
 
@@ -144,7 +144,7 @@ it('shows an explicit resource error when an available audio cannot play', async
   const audio = container.querySelector('audio');
   expect(audio).not.toBeNull();
   fireEvent.error(audio!);
-  expect(screen.getByText('Chưa phát được tài nguyên nghe. Hãy thử lại sau.')).toBeVisible();
+  expect(screen.getByText('Không phát được bài nghe. Vui lòng thử lại sau.')).toBeVisible();
   expect(container.querySelector('audio')).toBeNull();
 });
 
@@ -164,7 +164,7 @@ it('does not pretend a word was saved when the Content write fails', async () =>
   const save = await screen.findByRole('button', { name: 'Lưu từ' });
   await waitFor(() => expect(save).toBeEnabled());
   await user.click(save);
-  await screen.findByText('Save word failed');
+  await screen.findByText('Vui lòng thử lại sau ít phút.');
   expect(screen.queryByRole('button', { name: 'Bỏ lưu từ' })).not.toBeInTheDocument();
   expect(demoStore.saved[demoId(900)] || []).toHaveLength(0);
   expect(writes).toBe(1);
@@ -185,7 +185,7 @@ it('keeps the saved relation visible when Remove fails', async () => {
   const remove = await screen.findByRole('button', { name: 'Bỏ lưu từ' });
   await waitFor(() => expect(remove).toBeEnabled());
   await user.click(remove);
-  await screen.findByText('Remove word failed');
+  await screen.findByText('Vui lòng thử lại sau ít phút.');
   expect(screen.getByRole('button', { name: 'Bỏ lưu từ' })).toBeEnabled();
   expect(demoStore.saved[demoId(900)]).toHaveLength(1);
 });
@@ -197,8 +197,8 @@ it('blocks lessons from unselected courses and omits Chưa nhớ / Đã nhớ co
     updatedAt: new Date().toISOString(),
   };
   const blocked = renderLesson();
-  await screen.findByRole('heading', { name: 'Hãy chọn khóa học này trước khi mở bài.' });
-  expect(screen.getByRole('link', { name: /Chọn khóa học này/ })).toHaveAttribute(
+  await screen.findByRole('heading', { name: 'Bạn chưa tham gia khóa học này.' });
+  expect(screen.getByRole('link', { name: /Tham gia khóa học/ })).toHaveAttribute(
     'href',
     `/setup?courseId=${demoId(1)}`,
   );
