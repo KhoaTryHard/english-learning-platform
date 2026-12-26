@@ -1,5 +1,6 @@
 #requires -Version 7.0
-param([ValidatePattern('^khoa-backlog-demo-[a-z0-9-]+$')][string]$Project='khoa-backlog-demo-local')
+param([ValidatePattern('^khoa-backlog-demo-[a-z0-9-]+$')][string]$Project='khoa-backlog-demo-local',
+      [switch]$UploadAudio)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $port=5173+[int]$env:TEST_PORT_OFFSET
@@ -23,6 +24,7 @@ $null=Call-Demo $admin POST '/auth/login' @{email='admin@example.com';password=[
 $statePath="$root/.tools/$Project-fixture.json"
 if (Test-Path -LiteralPath $statePath) {
  $state=Get-Content -Raw -LiteralPath $statePath | ConvertFrom-Json
+ if ($UploadAudio -and !$state.audioId) { throw 'Existing fixture uses external media. Select a fresh W10 project.' }
  $null=Call-Demo $admin GET "/admin/lessons/$($state.lessonId)"
  $null=Call-Demo $admin GET "/admin/assessments/$($state.assessmentId)"
  Write-Host "Existing demo fixture retained: $statePath"
@@ -38,14 +40,23 @@ $lesson=Call-Demo $admin POST '/admin/lessons' @{moduleId=$module.moduleId;title
 $exercise=Call-Demo $admin POST '/admin/assessments' @{type='EXERCISE';courseId=$course;lessonId=$lesson.lessonId;title="Khoa Final Greetings $suffix";timeLimitSeconds=$null}
 $question=Call-Demo $admin POST "/admin/assessments/$($exercise.assessmentId)/questions" @{questionType='TRUE_FALSE';content='Hello means xin chào.';points=1;correctAnswer=$true}
 $null=Call-Demo $admin PATCH "/admin/assessments/$($exercise.assessmentId)" @{ready=$true}
-$listening=Call-Demo $admin POST '/admin/learning-contents' @{lessonId=$lesson.lessonId;type='LISTENING';title='Greetings listening';text='Hello! My name is Anna. I am learning English.';resourceUrl='https://raw.githubusercontent.com/KhoaTryHard/english-learning-platform/a07e7e88d7708104919dda552f6534f40ac7f872/docs/fixtures/final-listening-greetings.wav'}
+$audioUrl='https://raw.githubusercontent.com/KhoaTryHard/english-learning-platform/a07e7e88d7708104919dda552f6534f40ac7f872/docs/fixtures/final-listening-greetings.wav'
+if ($UploadAudio) {
+ $headers=@{Origin=$origin; 'X-CSRF-Token'=(Call-Demo $admin GET '/auth/csrf').csrfToken}
+ $audio=Invoke-RestMethod "$base/admin/media/audio" -Method Post -WebSession $admin -Headers $headers -Form @{
+   file=Get-Item -LiteralPath "$root/docs/fixtures/final-listening-greetings.wav"
+ }
+ if (!$audio.audioId -or $audio.url -ne "/api/v1/media/audio/$($audio.audioId)") { throw 'Unexpected audio upload response.' }
+ $audioUrl=$audio.url
+}
+$listening=Call-Demo $admin POST '/admin/learning-contents' @{lessonId=$lesson.lessonId;type='LISTENING';title='Greetings listening';text='Hello! My name is Anna. I am learning English.';resourceUrl=$audioUrl}
 $audioReady=$false
 for($probe=0;$probe -lt 5;$probe++) {
  $listening=Call-Demo $admin GET "/admin/learning-contents/$($listening.contentId)"
  if($listening.availability -eq 'AVAILABLE'){$audioReady=$true;break}
  Start-Sleep -Seconds 1
 }
-if (-not $audioReady) { throw 'Pinned demo audio is unavailable; check Internet connectivity.' }
+if (-not $audioReady) { throw 'Demo audio is unavailable. Check the selected media source.' }
 $null=Call-Demo $admin PATCH "/admin/learning-contents/$($listening.contentId)" @{published=$true}
 $null=Call-Demo $admin PATCH "/admin/lessons/$($lesson.lessonId)" @{published=$true}
 $csrf=(Call-Demo $admin GET '/auth/csrf').csrfToken
@@ -77,5 +88,6 @@ $null=Call-Demo $learner PUT '/me/learning-setup' @{courseId=$course;levelId=$le
 $null=Call-Demo $learner GET "/lessons/$($lesson.lessonId)"
 $state=@{project=$Project;createdAt=[DateTimeOffset]::UtcNow.ToString('o');courseId=$course;levelId=$level;moduleId=$module.moduleId;lessonId=$lesson.lessonId;assessmentId=$exercise.assessmentId;questionId=$question.questionId;vocabularyIds=$import.createdIds;learnerId=$user.userId;learnerEmail=$email;passwordFile=$secretPath}
 New-Item -ItemType Directory -Force "$root/.tools" | Out-Null
+if ($UploadAudio) { $state.audioId=$audio.audioId }
 $state | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 -LiteralPath $statePath
 Write-Host "Demo fixture ready: $statePath; learner $email. Password stays in .secrets."

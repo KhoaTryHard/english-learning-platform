@@ -1,0 +1,173 @@
+{
+  "status": "PASS",
+  "project": "khoa-backlog-demo-w10-khoa-1226",
+  "prepared": true,
+  "checks": [
+    {
+      "case": "Published audio",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "WAV SHA-256",
+      "expected": "642c7e8a58a1e808d705e728d2fb5229698fc66507320aa64016fe8469a0230d",
+      "actual": "642c7e8a58a1e808d705e728d2fb5229698fc66507320aa64016fe8469a0230d"
+    },
+    {
+      "case": "History count",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "case": "Three distinct results",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "case": "Retake and quiz snapshots",
+      "expected": [
+        [
+          "10000000-0000-4000-8000-000000000001",
+          "10000000-0000-4000-8000-000000000002",
+          "EXERCISE",
+          0
+        ],
+        [
+          "10000000-0000-4000-8000-000000000001",
+          "10000000-0000-4000-8000-000000000002",
+          "EXERCISE",
+          100
+        ],
+        [
+          "20000000-0000-4000-8000-000000000001",
+          "20000000-0000-4000-8000-000000000002",
+          "QUIZ",
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "10000000-0000-4000-8000-000000000001",
+          "10000000-0000-4000-8000-000000000002",
+          "EXERCISE",
+          0.0
+        ],
+        [
+          "10000000-0000-4000-8000-000000000001",
+          "10000000-0000-4000-8000-000000000002",
+          "EXERCISE",
+          100.0
+        ],
+        [
+          "20000000-0000-4000-8000-000000000001",
+          "20000000-0000-4000-8000-000000000002",
+          "QUIZ",
+          100.0
+        ]
+      ]
+    },
+    {
+      "case": "Progress 10000000-0000-4000-8000-000000000001",
+      "expected": [
+        1,
+        1,
+        100
+      ],
+      "actual": [
+        1,
+        1,
+        100.0
+      ]
+    },
+    {
+      "case": "Global distinct learner count 10000000-0000-4000-8000-000000000001",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": "Statistics 10000000-0000-4000-8000-000000000001",
+      "expected": [
+        {
+          "courseId": "10000000-0000-4000-8000-000000000001",
+          "levelId": "10000000-0000-4000-8000-000000000002",
+          "currentLearnerCount": 1,
+          "averageProgressPercent": 100,
+          "completedLessonCount": 1,
+          "attemptCounts": {
+            "EXERCISE": 2,
+            "QUIZ": 0,
+            "TEST": 0
+          },
+          "averageQuizTestScorePercent": null
+        }
+      ],
+      "actual": [
+        {
+          "courseId": "10000000-0000-4000-8000-000000000001",
+          "levelId": "10000000-0000-4000-8000-000000000002",
+          "currentLearnerCount": 1,
+          "averageProgressPercent": 100.0,
+          "completedLessonCount": 1,
+          "attemptCounts": {
+            "EXERCISE": 2,
+            "TEST": 0,
+            "QUIZ": 0
+          },
+          "averageQuizTestScorePercent": null
+        }
+      ]
+    },
+    {
+      "case": "Progress 20000000-0000-4000-8000-000000000001",
+      "expected": [
+        0,
+        1,
+        0
+      ],
+      "actual": [
+        0,
+        1,
+        0.0
+      ]
+    },
+    {
+      "case": "Global distinct learner count 20000000-0000-4000-8000-000000000001",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": "Statistics 20000000-0000-4000-8000-000000000001",
+      "expected": [
+        {
+          "courseId": "20000000-0000-4000-8000-000000000001",
+          "levelId": "20000000-0000-4000-8000-000000000002",
+          "currentLearnerCount": 1,
+          "averageProgressPercent": 0,
+          "completedLessonCount": 0,
+          "attemptCounts": {
+            "EXERCISE": 0,
+            "QUIZ": 1,
+            "TEST": 0
+          },
+          "averageQuizTestScorePercent": 100
+        }
+      ],
+      "actual": [
+        {
+          "courseId": "20000000-0000-4000-8000-000000000001",
+          "levelId": "20000000-0000-4000-8000-000000000002",
+          "currentLearnerCount": 1,
+          "averageProgressPercent": 0.0,
+          "completedLessonCount": 0,
+          "attemptCounts": {
+            "EXERCISE": 0,
+            "TEST": 0,
+            "QUIZ": 1
+          },
+          "averageQuizTestScorePercent": 100.0
+        }
+      ]
+    }
+  ],
+  "checkedAt": "2026-12-26T09:54:36.101411+00:00"
+}
