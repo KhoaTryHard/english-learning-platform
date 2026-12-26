@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-18",
+  "sourceDriveId": "1nqJvPf1zzGA2tHtQZOUu7IqiOwrCbdYE",
+  "backupDriveId": "1Kon28b6t37jYWFEEmpJpHr06lR6I_I5K",
+  "sourceSha256": "ccf9052a79378163cdd1adcf9a2c974dee684515bd74c68a677f11160f775697",
+  "status": "PREPARED_FOR_MEMBER_REVIEW",
+  "memberAcceptance": "PENDING",
+  "visualReview": {
+    "reviewer": "Codex",
+    "renderer": "Microsoft Word COM ExportAsFixedFormat; Poppler PNG",
+    "pages": 17,
+    "allPagesInspected": true,
+    "findings": "No clipping or overlapping text. Original 25 logical-model tables and five diagrams retained; current physical mapping appended in section 11."
+  },
+  "artifacts": {
+    "W3-03-closeout-2026-12-18.docx": {
+      "sha256": "7307ce3aa9556366d05bfef82d8a161857a4683098b1e90f242eb327e94166d3",
+      "bytes": 489238
+    },
+    "W3-03-closeout-2026-12-18.pdf": {
+      "sha256": "496479b4411cd16f009b3c7c48726e5318a693288039252d4d77ffb49aa143da",
+      "bytes": 577748
+    }
+  },
+  "drivePublication": {
+    "status": "VERIFIED",
+    "fileId": "1nqJvPf1zzGA2tHtQZOUu7IqiOwrCbdYE",
+    "modifiedTime": "2026-12-18T14:38:57.146Z",
+    "sha256": "7307ce3aa9556366d05bfef82d8a161857a4683098b1e90f242eb327e94166d3",
+    "bytes": 489238
+  }
+}

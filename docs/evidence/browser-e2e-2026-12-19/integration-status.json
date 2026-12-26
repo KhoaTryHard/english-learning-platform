@@ -1,0 +1,249 @@
+{
+  "status": "INCOMPLETE_TESTS_STOPPED_AT_OWNER_REQUEST",
+  "sourceSha": "7fa988190b8d9cef1c27f9dfc5edbe5d38279173",
+  "integrationTarget": "develop",
+  "ownerDirection": "Pause testing and merge into develop; do not represent the suite as a complete PASS.",
+  "firstCompleteRun": {
+    "sourceSha": "50ddf6e3ea083eebf4aab7c6b2a1104eae4aa84e",
+    "stats": {
+      "startTime": "2026-12-19T07:14:40.969Z",
+      "duration": 1298932.9840000002,
+      "expected": 65,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "failure": {
+      "project": "final-webkit-desktop",
+      "file": "frontend/tests/final/listening.spec.ts",
+      "line": 90,
+      "observed": "Audio currentTime remained zero after play() resolved. Exact cause not established."
+    }
+  },
+  "secondCompleteRun": {
+    "sourceSha": "50ddf6e3ea083eebf4aab7c6b2a1104eae4aa84e",
+    "stats": {
+      "startTime": "2026-12-19T07:38:40.618Z",
+      "duration": 1272164.362,
+      "expected": 65,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "failure": {
+      "project": "final-webkit-mobile",
+      "file": "frontend/tests/final/admin.spec.ts",
+      "line": 74,
+      "observed": "Lesson API read returned original content after the UI success notice; the original PATCH payload was not captured. Exact cause not established."
+    }
+  },
+  "listeningTargetedBackcheck": {
+    "startTime": "2026-12-19T07:37:45.753Z",
+    "duration": 7979.346999999999,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "adminAckTargetedBackcheck": {
+    "source": "Working tree subsequently committed unchanged as 7fa9881",
+    "stats": {
+      "startTime": "2026-12-19T08:03:25.780Z",
+      "duration": 53865.484,
+      "expected": 3,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "thirdRun": {
+    "status": "ABORTED_ENVIRONMENT",
+    "stoppedAt": "2026-12-19T15:17:52.6659953+07:00",
+    "sourceSha": "7fa988190b8d9cef1c27f9dfc5edbe5d38279173",
+    "failed": 1,
+    "reason": "Accumulated fixtures made the Firefox mobile Assessments screenshot exceed its 32767px limit; rerun requires a fresh TEST stack",
+    "passed": 38
+  },
+  "freshStackRun": {
+    "reason": "Repository owner requested pausing tests and proceeding with develop merge",
+    "stoppedAt": "2026-12-19T15:23:24.4590786+07:00",
+    "status": "STOPPED_AT_USER_REQUEST",
+    "passed": 6,
+    "sourceSha": "7fa988190b8d9cef1c27f9dfc5edbe5d38279173",
+    "failed": 0
+  },
+  "freshStack": {
+    "treeSha": "3f5505d2de94c2bbdf1ea824096339d7eb299927",
+    "subnetPrefix": "10.252",
+    "branch": "version/20261219-150554-browser-e2e-evidence",
+    "startedAt": "2026-12-19T15:18:26.2024650+07:00",
+    "imageTag": "browser-clean-20261219",
+    "project": "khoa-backlog-demo-browser-clean-20261219",
+    "sourceSha": "7fa988190b8d9cef1c27f9dfc5edbe5d38279173"
+  },
+  "environment": {
+    "node": "v24.22.1",
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "docker": "29.10.1",
+    "containers": [
+      {
+        "image": "group7-frontend:browser-clean-20261219",
+        "ports": {
+          "8080/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "5173"
+            }
+          ]
+        },
+        "imageId": "sha256:f216327120efe7ac79044b716ee56efae1f388f34ab6aa2175d4c68b4777e5b7",
+        "health": "healthy",
+        "service": "frontend",
+        "state": "running"
+      },
+      {
+        "image": "group7-api-gateway:browser-clean-20261219",
+        "ports": {
+          "8080/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "18080"
+            }
+          ]
+        },
+        "imageId": "sha256:b0409c34586c38b2d17fbe3f6a3c50d23fac0e6c7a2c65539cff37102488973d",
+        "health": "healthy",
+        "service": "api",
+        "state": "running"
+      },
+      {
+        "image": "group7-learning-content-service:browser-clean-20261219",
+        "ports": {
+          "8082/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "18082"
+            }
+          ]
+        },
+        "imageId": "sha256:76bd24a2af0493bdf5e939530094705efcbd243c2de698cb0df9765cb2a8a176",
+        "health": "healthy",
+        "service": "content",
+        "state": "running"
+      },
+      {
+        "image": "group7-user-service:browser-clean-20261219",
+        "ports": {
+          "8081/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "18081"
+            }
+          ]
+        },
+        "imageId": "sha256:e9eda775b459a4695aadadd8807fe54c118943bbc708c9f2b56b46b393116fcd",
+        "health": "healthy",
+        "service": "user",
+        "state": "running"
+      },
+      {
+        "image": "group7-progress-service:browser-clean-20261219",
+        "ports": {
+          "8091/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "8091"
+            }
+          ]
+        },
+        "imageId": "sha256:6e000fc411a8bb0da1f809cb6f7ec5fdae0a22eedb9fdf7b603323613957a916",
+        "health": null,
+        "service": "progress-live",
+        "state": "running"
+      },
+      {
+        "image": "group7-assessment-service:browser-clean-20261219",
+        "ports": {
+          "8090/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "8090"
+            }
+          ]
+        },
+        "imageId": "sha256:32e1134c9aefbff87e52bba0d08154364cb00e8d7cbe0453b465d45b7aaa7f3c",
+        "health": null,
+        "service": "assessment-live",
+        "state": "running"
+      },
+      {
+        "image": "postgres:17",
+        "ports": {
+          "5432/tcp": null
+        },
+        "imageId": "sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3",
+        "health": "healthy",
+        "service": "content-db",
+        "state": "running"
+      },
+      {
+        "image": "postgres:17",
+        "ports": {
+          "5432/tcp": null
+        },
+        "imageId": "sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3",
+        "health": "healthy",
+        "service": "progress-db",
+        "state": "running"
+      },
+      {
+        "image": "postgres:17",
+        "ports": {
+          "5432/tcp": null
+        },
+        "imageId": "sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3",
+        "health": "healthy",
+        "service": "user-db",
+        "state": "running"
+      },
+      {
+        "image": "apache/kafka:4.0.0",
+        "ports": {
+          "9092/tcp": null
+        },
+        "imageId": "sha256:3f7b939115cd4872e9cee9369d80bd69712fde55f9902f46d793f64848dedc75",
+        "health": "healthy",
+        "service": "kafka",
+        "state": "running"
+      },
+      {
+        "image": "postgres:17",
+        "ports": {
+          "5432/tcp": null
+        },
+        "imageId": "sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3",
+        "health": "healthy",
+        "service": "assessment-db",
+        "state": "running"
+      }
+    ],
+    "playwright": "Version 1.64.1"
+  },
+  "otherObservedValidation": {
+    "frontendUnitUiPassed": 70,
+    "toolingPassed": 15,
+    "frontendLintBuild": "PASS before test-only change",
+    "changedTestEslintAndTypecheck": "PASS at the working tree committed as 7fa9881",
+    "contractEventLayoutSdkChecks": "PASS",
+    "historicalPublicationChecks": "PASS for 10 December and 18 December evidence"
+  },
+  "change": "The Admin E2E additionally verifies the filled input, exact Lesson PATCH payload, HTTP 200 and returned content before retaining the existing independent persisted-content assertion. Application code, scenario coverage, timeouts and retries were not changed.",
+  "limitations": [
+    "No complete 66/66 PASS was obtained in this session.",
+    "Earlier failed and interrupted runs are not combined into a PASS.",
+    "Four WebKit link-only keyboard checks and axe incomplete rules need manual review.",
+    "Native member acceptance remains separate; main release and production are outside this develop integration.",
+    "Further testing, including post-merge smoke, is paused at owner request."
+  ],
+  "rawEvidenceLocation": ".tools/browser-e2e-20261219-141026 (ignored, local only; raw logs/reports are not published)"
+}

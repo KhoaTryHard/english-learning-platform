@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "maven": {
+    "root": {
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "content": {
+      "tests": 30,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "gateway": {
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "assessment": {
+      "tests": 42,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "progress": {
+      "tests": 45,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "frontendUnit": 70,
+  "frontendLintTypecheckBuild": "PASS",
+  "toolingTests": 9,
+  "contractRouteMappings": 63,
+  "serviceTransactionDatabase": "PostgreSQL17; explicitly configured boot/wiring tests retain H2",
+  "rootReadinessOptInSkip": 1
+}

@@ -1,0 +1,81 @@
+{
+  "sourceSha": "24a1342ed6ec0bbc1ec6483ad3e02200c9a67bdc",
+  "finishedAt": "2026-12-10T22:15:00.0763655+07:00",
+  "images": [
+    {
+      "Repository": "group7-frontend",
+      "Tag": "final-20261210",
+      "ID": "sha256:8dafe429782a0386d89eca7210dca8e8355e30f14cbfd158cf0ecb4cb11869df"
+    },
+    {
+      "Repository": "group7-api-gateway",
+      "Tag": "final-20261210",
+      "ID": "sha256:76b62aa2f6871240e399a04724e8025c7b1dc827d5dec3e23a8cf42b912a03ed"
+    },
+    {
+      "Repository": "group7-user-service",
+      "Tag": "final-20261210",
+      "ID": "sha256:893395caa11c01ccb2164356869627710049d4b2be06cbf063a47e52ecfbb80a"
+    },
+    {
+      "Repository": "group7-user-service",
+      "Tag": "final-20261210",
+      "ID": "sha256:893395caa11c01ccb2164356869627710049d4b2be06cbf063a47e52ecfbb80a"
+    },
+    {
+      "Repository": "postgres",
+      "Tag": "17",
+      "ID": "sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3"
+    },
+    {
+      "Repository": "postgres",
+      "Tag": "17",
+      "ID": "sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3"
+    },
+    {
+      "Repository": "postgres",
+      "Tag": "17",
+      "ID": "sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3"
+    },
+    {
+      "Repository": "group7-assessment-service",
+      "Tag": "final-20261210",
+      "ID": "sha256:f816a24ae73d4dce2055ce5832b4807b3a8cead0fc5bbd9ad47344d0cd11a023"
+    },
+    {
+      "Repository": "group7-learning-content-service",
+      "Tag": "final-20261210",
+      "ID": "sha256:330af66feaa729c286aee034b1b746dbdac26d51cc68374d0d7c4858213d1785"
+    },
+    {
+      "Repository": "group7-learning-content-service",
+      "Tag": "final-20261210",
+      "ID": "sha256:330af66feaa729c286aee034b1b746dbdac26d51cc68374d0d7c4858213d1785"
+    },
+    {
+      "Repository": "apache/kafka",
+      "Tag": "4.0.0",
+      "ID": "sha256:3f7b939115cd4872e9cee9369d80bd69712fde55f9902f46d793f64848dedc75"
+    },
+    {
+      "Repository": "postgres",
+      "Tag": "17",
+      "ID": "sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3"
+    },
+    {
+      "Repository": "apache/kafka",
+      "Tag": "4.0.0",
+      "ID": "sha256:3f7b939115cd4872e9cee9369d80bd69712fde55f9902f46d793f64848dedc75"
+    },
+    {
+      "Repository": "group7-progress-service",
+      "Tag": "final-20261210",
+      "ID": "sha256:43781417acec82405d68e0f8757c31aa6eb3d3b29860b06bf9217a56304cf5e6"
+    }
+  ],
+  "project": "khoa-backlog-demo-final5-20261210",
+  "treeSha": "9dcd916fb05c77e9b780c8ea2ca68894da850236",
+  "serviceTests": "PostgreSQL17 dedicated databases; boot/wiring tests retain explicit H2",
+  "status": "PASS",
+  "reportDirectory": ".tools/final-20261210-full5"
+}

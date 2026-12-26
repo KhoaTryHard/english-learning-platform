@@ -1,0 +1,140 @@
+{
+  "status": "PASS",
+  "uniqueScenarios": 9,
+  "viewportExecutions": 18,
+  "retries": 0,
+  "skipped": 0,
+  "method": "Single complete final suite run",
+  "cases": [
+    {
+      "title": "LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fractional edit and atomic XLSX/DOCX import",
+      "project": "final-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 11393
+    },
+    {
+      "title": "LIVE Statistics: actual metrics, Course/Level filter, global total and empty-denominator null",
+      "project": "final-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 4387
+    },
+    {
+      "title": "LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fractional edit and atomic XLSX/DOCX import",
+      "project": "final-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 9083
+    },
+    {
+      "title": "LIVE Statistics: actual metrics, Course/Level filter, global total and empty-denominator null",
+      "project": "final-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 4928
+    },
+    {
+      "title": "LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/retake/History and account isolation",
+      "project": "final-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 12451
+    },
+    {
+      "title": "LIVE QUIZ: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 48957
+    },
+    {
+      "title": "LIVE TEST: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 48821
+    },
+    {
+      "title": "LIVE last server-accepted save wins across two tabs, without revision API",
+      "project": "final-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 3981
+    },
+    {
+      "title": "LIVE WITH BROWSER FAULT INJECTION #49: first save503 stays unsaved through GET until real ACK",
+      "project": "final-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 3364
+    },
+    {
+      "title": "LIVE Learner: register/profile/setup/Lesson/Vocabulary/Exercise/Result/retake/History and account isolation",
+      "project": "final-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 10869
+    },
+    {
+      "title": "LIVE QUIZ: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 49076
+    },
+    {
+      "title": "LIVE TEST: FALSE/deadline survive reload and relogin, server timeout and retake",
+      "project": "final-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 53617
+    },
+    {
+      "title": "LIVE last server-accepted save wins across two tabs, without revision API",
+      "project": "final-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 3926
+    },
+    {
+      "title": "LIVE WITH BROWSER FAULT INJECTION #49: first save503 stays unsaved through GET until real ACK",
+      "project": "final-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 3943
+    },
+    {
+      "title": "LIVE Listening: owner validates audio and browser decodes and plays the published resource",
+      "project": "final-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 14567
+    },
+    {
+      "title": "LIVE Listening: owner validates audio and browser decodes and plays the published resource",
+      "project": "final-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 30273
+    },
+    {
+      "title": "LIVE_WITH_DELAY_INJECTION: an A import cannot save into B after SPA logout/login",
+      "project": "final-desktop",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 5897
+    },
+    {
+      "title": "LIVE_WITH_DELAY_INJECTION: an A import cannot save into B after SPA logout/login",
+      "project": "final-mobile",
+      "status": "PASS",
+      "retry": 0,
+      "durationMs": 6675
+    }
+  ],
+  "limitations": [
+    "Chromium desktop1440x1024 and mobile390x844 viewport emulation; no physical-device or cross-browser claim",
+    "AnswerPUT503 and vocabulary actual-response delay are explicitly labeled browser injection; remaining calls use real APIs"
+  ]
+}
