@@ -18,6 +18,7 @@ import uuid
 import zipfile
 
 import smoke
+from test_runtime import require_docker_test, test_port
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = {}
@@ -343,7 +344,7 @@ def owners(state, path):
     check('empty Course progress is null', empty_progress['progressPercent'] is None and empty_progress['totalLessons'] == 0)
     history = learner.request('GET', '/api/v1/me/history')
     check('no fabricated event history', history['totalElements'] == 0)
-    REPORT['notCovered'] = ['non-empty event projection/Kafka E2E', 'Statistics consumer not implemented by owner', 'Huy peer acceptance']
+    REPORT['notCovered'] = ['non-empty event projection/Kafka E2E', 'Statistics aggregation', 'Huy peer acceptance']
 
 
 def gateway(state, path):
@@ -385,9 +386,18 @@ def gateway(state, path):
         other.request('GET', '/api/v1/me/profile', expected=401)
     finally:
         admin.op('patchUser', {'status': 'ACTIVE'}, params={'userId': state['otherUserId']})
-    check('Kafka disabled does not fabricate Progress completion',
-          learner.request('GET', '/api/v1/me/progress?courseId=' + state['courseId'])['completedLessons'] == 0)
-    REPORT['notCovered'] = ['Kafka delivery/Progress completion E2E']
+    path_progress = '/api/v1/me/progress?courseId=' + state['courseId']
+    if 'kafka' in command('docker', 'compose', 'config', '--services').splitlines():
+        require_docker_test(['kafka'])
+        deadline = time.monotonic() + 45
+        while learner.request('GET', path_progress)['completedLessons'] == 0 and time.monotonic() < deadline:
+            time.sleep(1)
+        check('Gateway submission projects one completion via Kafka',
+              learner.request('GET', path_progress)['completedLessons'] == 1)
+    else:
+        check('Kafka disabled does not fabricate Progress completion',
+              learner.request('GET', path_progress)['completedLessons'] == 0)
+        REPORT['notCovered'] = ['Kafka delivery/Progress completion E2E']
 
 
 def wait_apps():
@@ -485,14 +495,10 @@ def faults(state, path):
             command('docker', 'network', 'connect', '--alias', owner + '-db', network, container)
         for attempt in range(25):
             try:
-                if owner == 'content':
-                    with urllib.request.urlopen('http://127.0.0.1:18082/actuator/health', timeout=3) as r:
-                        if json.load(r)['status'] == 'UP':
-                            break
-                else:
-                    with urllib.request.urlopen('http://127.0.0.1:18081/actuator/health', timeout=3) as r:
-                        if json.load(r)['status'] == 'UP':
-                            break
+                port = test_port(18082 if owner == 'content' else 18081)
+                with urllib.request.urlopen(f'http://127.0.0.1:{port}/actuator/health', timeout=3) as r:
+                    if json.load(r)['status'] == 'UP':
+                        break
             except Exception:
                 pass
             time.sleep(1)
@@ -540,6 +546,7 @@ def main():
         raise SystemExit('Select the dedicated TEST project and ALLOW_TEST_FAULT_INJECTION=1.')
     if args.report.exists():
         raise SystemExit('Use a fresh report path; history is retained.')
+    require_docker_test(['user', 'content', 'assessment-live', 'progress-live', 'user-db', 'content-db'])
     state = json.loads(args.state.read_text()) if args.state.exists() else {}
     REPORT.update(status='RUNNING', phase=args.phase, environment='TEST', runtime='DOCKER_REAL_SERVICES_POSTGRESQL',
         startedAt=datetime.now(timezone.utc).isoformat(), backendSha=command('git', 'rev-parse', 'HEAD'),

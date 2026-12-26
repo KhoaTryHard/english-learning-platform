@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from test_runtime import fresh_report, require_docker_test
+from test_runtime import fresh_report, require_docker_test, test_port as published_port
 
 
 class TestRuntimePreflight(unittest.TestCase):
@@ -61,6 +61,28 @@ class TestRuntimePreflight(unittest.TestCase):
         os.environ['GATEWAY_URL'] = 'http://localhost:8080'
         with patch('test_runtime.subprocess.check_output', side_effect=self.inspect), self.assertRaises(ValueError):
             require_docker_test(['user-db'])
+
+    def test_offset_checks_owner_and_gateway_together(self):
+        os.environ.update(TEST_PORT_OFFSET='10000', GATEWAY_URL='http://127.0.0.1:28080')
+        def mapped(command, **kwargs):
+            raw = self.inspect(command, **kwargs)
+            if command[1] == 'compose':
+                return raw
+            info = json.loads(raw)
+            number = '28080' if command[-1] == 'api' else '28081'
+            info[0]['NetworkSettings']['Ports'] = {'8080/tcp': [{'HostIp': '127.0.0.1', 'HostPort': number}]}
+            return json.dumps(info)
+        with patch('test_runtime.subprocess.check_output', side_effect=mapped):
+            self.assertEqual(require_docker_test(['user']), 'khoa-backlog-regression')
+            with self.assertRaisesRegex(ValueError, 'Wrong TEST port for content'):
+                require_docker_test(['content'])
+
+    def test_offset_defaults_and_range(self):
+        self.assertEqual(published_port(8091), 8091)
+        for invalid in ('-1', '47454', 'bad'):
+            os.environ['TEST_PORT_OFFSET'] = invalid
+            with self.assertRaises(ValueError):
+                published_port(18082)
 
     def test_public_port_rejected(self):
         def changed(command, **kwargs):

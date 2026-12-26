@@ -14,7 +14,7 @@ import urllib.request
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-ORIGIN = 'http://127.0.0.1:5173'
+ORIGIN = os.environ.get('FRONTEND_ORIGIN', 'http://127.0.0.1:5173')
 BASE = os.environ.get('GATEWAY_URL', 'http://127.0.0.1:18080') + '/api/v1'
 COURSE = '10000000-0000-4000-8000-000000000001'
 LEVEL = '10000000-0000-4000-8000-000000000002'
