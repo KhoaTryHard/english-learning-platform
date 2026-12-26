@@ -1222,7 +1222,7 @@ export interface components {
             phonetic?: string | null;
             published?: boolean;
         };
-        /** @description GRAMMAR/READING require text. LISTENING requires configured HTTPS resourceUrl. Server does not fetch arbitrary client URLs; media upload/storage pipeline remains to review. */
+        /** @description GRAMMAR/READING require text. LISTENING accepts configured HTTPS URLs or local-only /seed-media/toeic-upgrade/track-NNN.mp3 when enabled. */
         LearningContentCreate: {
             /** Format: uuid */
             lessonId: string;
@@ -1230,13 +1230,13 @@ export interface components {
             type: "GRAMMAR" | "LISTENING" | "READING";
             title: string;
             text?: string | null;
-            /** Format: uri */
+            /** Format: uri-reference */
             resourceUrl?: string | null;
         };
         LearningContentPatch: {
             title?: string;
             text?: string | null;
-            /** Format: uri */
+            /** Format: uri-reference */
             resourceUrl?: string | null;
             published?: boolean;
         };
@@ -1249,7 +1249,7 @@ export interface components {
             type: "GRAMMAR" | "LISTENING" | "READING";
             title: string;
             text: string | null;
-            /** Format: uri */
+            /** Format: uri-reference */
             resourceUrl: string | null;
             published: boolean;
             /** @enum {string} */
