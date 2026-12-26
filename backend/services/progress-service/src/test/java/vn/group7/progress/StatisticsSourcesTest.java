@@ -85,6 +85,19 @@ class StatisticsSourcesTest {
     assertEquals(List.of(coursePage(0), coursePage(1), cohortPage(0), cohortPage(1)), client.requests);
   }
 
+  @Test void countsEachCourseMembershipWithoutDuplicatingTheGlobalLearner() {
+    UUID user = UUID.randomUUID(), other = UUID.randomUUID(), otherLevel = UUID.randomUUID();
+    var row = learner(user, COURSE, LEVEL);
+    row.put("otherCourses", Map.of(other.toString(), otherLevel.toString()));
+    var response = page(List.of(row), 0, 1);
+    response.put("totalLearnersGlobal", 1);
+    client.responses.put(cohortPage(0), response);
+    var cohort = sources.cohort(null, null);
+    assertEquals(1, cohort.totalLearners());
+    assertEquals(2, cohort.learners().size());
+    assertTrue(cohort.learners().contains(new StatisticsSources.Learner(user, other, otherLevel)));
+  }
+
   @Test void filterQueriesPreserveGlobalCountAndUseApprovedMetricsShape() {
     String filter = "?courseId=" + COURSE + "&levelId=" + LEVEL;
     String path = "/internal/v1/learners/cohort" + filter + "&page=0&size=100";

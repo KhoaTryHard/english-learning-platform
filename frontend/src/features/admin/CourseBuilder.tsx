@@ -1,3 +1,4 @@
+import { isPlayableAudio } from '../../shared/api/media';
 import { AdminDialog } from './AdminDialog';
 import {
   ArrowLeft,
@@ -65,8 +66,6 @@ function StatusBadge({
     </span>
   );
 }
-
-const audioUrlPattern = /^(https:\/\/|\/api\/v1\/media\/audio\/[0-9a-f-]{36}$)/i;
 
 export function CourseDetailPage() {
   const { courseId = '' } = useParams();
@@ -863,7 +862,7 @@ export function LessonDetailPage() {
                           </div>
                           {c.type === 'LISTENING' &&
                           c.resourceUrl &&
-                          audioUrlPattern.test(c.resourceUrl) ? (
+                          isPlayableAudio(c.resourceUrl) ? (
                             <audio
                               className="ad-audio-preview"
                               aria-label={c.title}

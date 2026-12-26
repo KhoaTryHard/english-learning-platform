@@ -6,6 +6,7 @@ import { demoStore, server } from '../../../tests/setup';
 import { demoId, vocabulary } from '../../mocks/data';
 import { VocabularyPage } from './VocabularyPage';
 import type { Schema } from '../../shared/api/client';
+import { LearningProvider } from '../learning-setup/LearningProvider';
 import { AuthProvider } from '../auth/AuthProvider';
 
 const saved: Schema<'SavedVocabulary'> = {
@@ -18,7 +19,9 @@ const show = () =>
   render(
     <MemoryRouter>
       <AuthProvider>
-        <VocabularyPage />
+        <LearningProvider>
+          <VocabularyPage />
+        </LearningProvider>
       </AuthProvider>
     </MemoryRouter>,
   );
@@ -74,9 +77,32 @@ it('uses the current source, fetches every page and distinguishes no search matc
   );
   const user = userEvent.setup();
   show();
-  await screen.findByRole('heading', { name: 'updated source' });
+  await screen.findByRole('heading', { name: 'first source 0' });
   expect(pages).toEqual([0, 1]);
-  await user.type(screen.getByLabelText('Tìm từ đã lưu'), 'absent');
+  expect(screen.getAllByRole('article')).toHaveLength(10);
+  expect(screen.queryByText('updated source')).not.toBeInTheDocument();
+  const top = within(screen.getByRole('navigation', { name: 'Phân trang đầu danh sách' }));
+  const bottom = within(screen.getByRole('navigation', { name: 'Phân trang cuối danh sách' }));
+  expect(top.getByRole('button', { name: 'Trang trước' })).toBeDisabled();
+  await user.click(bottom.getByRole('button', { name: 'Trang sau' }));
+  expect(top.getByRole('combobox')).toHaveValue('2');
+  expect(screen.getByText('11–20 / 101 từ')).toBeVisible();
+  await user.selectOptions(top.getByRole('combobox'), '11');
+  expect(screen.getAllByRole('article')).toHaveLength(1);
+  expect(screen.getByRole('heading', { name: 'updated source' })).toBeVisible();
+  expect(bottom.getByRole('button', { name: 'Trang sau' })).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: 'Ôn thẻ này' }));
+  expect(screen.getByText('Thẻ 101 / 101')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Về danh sách từ' }));
+  expect(screen.getByRole('heading', { name: 'updated source' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Chưa nhớ (101)' }));
+  expect(screen.getByRole('heading', { name: 'first source 0' })).toBeVisible();
+  const search = screen.getByLabelText('Tìm từ đã lưu');
+  await user.type(search, 'updated');
+  expect(screen.getByRole('heading', { name: 'updated source' })).toBeVisible();
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  await user.clear(search);
+  await user.type(search, 'absent');
   await screen.findByText('Không tìm thấy từ phù hợp.');
   expect(screen.queryByText('Bạn chưa lưu từ nào.')).not.toBeInTheDocument();
 });

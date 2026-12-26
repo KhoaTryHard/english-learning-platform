@@ -13,7 +13,6 @@ import './shared/styles/app.css';
 import './features/admin/admin.css';
 
 async function bootstrap() {
-  // Compile-time DEV guard keeps demo handlers/fixtures out of the production JS graph.
   if (import.meta.env.DEV && import.meta.env.MODE === 'demo') {
     const { startDemo } = await import('./mocks/browser');
     await startDemo();

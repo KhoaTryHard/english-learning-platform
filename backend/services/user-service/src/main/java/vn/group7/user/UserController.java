@@ -290,8 +290,12 @@ public class UserController {
   }
 
   private Map<String, Object> setup(UUID id) {
-    var rows = db.rows("SELECT * FROM learning_setup WHERE user_id=?", id);
-    if (rows.isEmpty()) return Json.nullable("courseId", null, "levelId", null, "updatedAt", null);
+    var rows = db.rows(
+        "SELECT s.current_course_id,s.current_level_id,s.updated_at,e.course_id,e.level_id"
+            + " FROM learning_setup s JOIN course_enrollment e USING(user_id)"
+            + " WHERE user_id=? ORDER BY e.updated_at DESC,e.course_id", id);
+    if (rows.isEmpty())
+      return Json.nullable("courseId", null, "levelId", null, "updatedAt", null, "enrollments", List.of());
     var s = rows.getFirst();
     return Map.of(
         "courseId",
@@ -299,7 +303,11 @@ public class UserController {
         "levelId",
         s.get("current_level_id"),
         "updatedAt",
-        Db.instant(s.get("updated_at")));
+        Db.instant(s.get("updated_at")),
+        "enrollments",
+        rows.stream()
+            .map(row -> Map.of("courseId", row.get("course_id"), "levelId", row.get("level_id")))
+            .toList());
   }
 
   @GetMapping("/api/v1/me/learning-setup")
@@ -308,10 +316,17 @@ public class UserController {
   }
 
   @GetMapping("/internal/v1/users/{userId}/learning-setup")
-  Map<String, Object> internalSetup(@PathVariable String userId) {
+  Map<String, Object> internalSetup(
+      @PathVariable String userId, @RequestParam(required = false) String courseId) {
     UUID id = Input.id(userId);
     user(id);
-    return setup(id);
+    if (courseId == null) return setup(id);
+    var rows = db.rows("SELECT level_id,updated_at FROM course_enrollment WHERE user_id=? AND course_id=?",
+        id, Input.id(courseId));
+    if (rows.isEmpty()) return Json.nullable("courseId", null, "levelId", null, "updatedAt", null);
+    var row = rows.getFirst();
+    return Map.of("courseId", courseId, "levelId", row.get("level_id"),
+        "updatedAt", Db.instant(row.get("updated_at")));
   }
 
   @PutMapping("/api/v1/me/learning-setup")
@@ -331,14 +346,14 @@ public class UserController {
                         && course.toString().equals(m.get("courseId"))))
       throw new ApiError(409, "LEARNING_SETUP_MISMATCH", "Level không thuộc Course");
     UUID id = Principal.get(r).userId();
-    db.run(
-        "INSERT INTO learning_setup(user_id,current_course_id,current_level_id) VALUES(?,?,?) ON"
-            + " CONFLICT(user_id) DO UPDATE SET"
-            + " current_course_id=excluded.current_course_id,current_level_id=excluded.current_level_id",
-        id,
-        course,
-        level);
-    return setup(id);
+    return db.tx(() -> {
+      db.run(
+          "INSERT INTO learning_setup(user_id,current_course_id,current_level_id) VALUES(?,?,?) ON"
+              + " CONFLICT(user_id) DO UPDATE SET"
+              + " current_course_id=excluded.current_course_id,current_level_id=excluded.current_level_id",
+          id, course, level);
+      return setup(id);
+    });
   }
 
   @GetMapping("/api/v1/admin/users")
@@ -419,36 +434,38 @@ public class UserController {
     int p = Input.page(page), s = Input.size(size == null ? 100 : size);
     UUID course = courseId == null ? null : Input.id(courseId),
         level = levelId == null ? null : Input.id(levelId);
-    String where =
-        " WHERE u.role='LEARNER' AND (?::uuid IS NULL OR ls.current_course_id=?) AND (?::uuid IS"
-            + " NULL OR ls.current_level_id=?)";
+    // One row per learner, even when the unfiltered report spans multiple courses.
+    String from =
+        " FROM app_user u LEFT JOIN learning_setup s USING(user_id)"
+            + " LEFT JOIN course_enrollment e ON e.user_id=u.user_id"
+            + " AND e.course_id=COALESCE(?::uuid,s.current_course_id)"
+            + " WHERE u.role='LEARNER' AND (?::uuid IS NULL OR e.course_id IS NOT NULL)"
+            + " AND (?::uuid IS NULL OR e.level_id=?)";
     Object[] a = {course, course, level, level};
-    long n =
-        db.count(
-            "SELECT count(*) FROM app_user u LEFT JOIN learning_setup ls USING(user_id)" + where,
-            a);
+    long n = db.count("SELECT count(*)" + from, a);
     var args = new ArrayList<>(Arrays.asList(a));
     args.add(s);
     args.add((long) p * s);
     var rows =
         db.rows(
-            "SELECT u.user_id,ls.current_course_id,ls.current_level_id FROM app_user u LEFT JOIN"
-                + " learning_setup ls USING(user_id)"
-                + where
+            "SELECT u.user_id,e.course_id,e.level_id,"
+                + " (SELECT json_object_agg(other.course_id,other.level_id)::text"
+                + " FROM course_enrollment other WHERE other.user_id=u.user_id"
+                + " AND other.course_id<>e.course_id) AS other_courses"
+                + from
                 + " ORDER BY u.user_id LIMIT ? OFFSET ?",
             args.toArray());
     return Map.of(
         "items",
         rows.stream()
             .map(
-                x ->
-                    Json.nullable(
-                        "userId",
-                        x.get("user_id"),
-                        "currentCourseId",
-                        x.get("current_course_id"),
-                        "currentLevelId",
-                        x.get("current_level_id")))
+                x -> {
+                  var item = Json.nullable("userId", x.get("user_id"),
+                      "currentCourseId", x.get("course_id"), "currentLevelId", x.get("level_id"));
+                  if (course == null && level == null && x.get("other_courses") != null)
+                    item.put("otherCourses", Json.map((String) x.get("other_courses")));
+                  return item;
+                })
             .toList(),
         "page",
         p,

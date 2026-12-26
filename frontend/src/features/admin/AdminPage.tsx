@@ -1,3 +1,4 @@
+import { isLocalTrack, isUploadedAudio, isPlayableAudio } from '../../shared/api/media';
 import { AdminDialog } from './AdminDialog';
 import {
   BookOpen,
@@ -840,7 +841,7 @@ function EditorForm({
                       <p className="muted">Đã tải lên: {uploadedName}</p>
                     )}
                     <FormError error={audioError} />
-                    {!draft.resourceUrl.startsWith('/api/v1/media/audio/') ? (
+                    {!isUploadedAudio(draft.resourceUrl) && !isLocalTrack(draft.resourceUrl) ? (
                       <label>
                         URL âm thanh (tự điền khi tải file, hoặc dán link HTTPS)
                         <input
@@ -872,9 +873,7 @@ function EditorForm({
                         Dùng liên kết HTTPS thay cho tệp
                       </button>
                     )}
-                    {/^(https:\/\/|\/api\/v1\/media\/audio\/[0-9a-f-]{36}$)/i.test(
-                      draft.resourceUrl.trim(),
-                    ) && (
+                    {isPlayableAudio(draft.resourceUrl.trim()) && (
                       <audio
                         aria-label="Nghe thử âm thanh"
                         controls

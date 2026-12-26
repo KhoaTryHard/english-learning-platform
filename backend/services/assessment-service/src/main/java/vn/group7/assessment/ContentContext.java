@@ -41,7 +41,7 @@ public class ContentContext {
   }
 
   public String level(String user, String course) {
-    var setup = client.get(userUrl, "/internal/v1/users/" + user + "/learning-setup", "user");
+    var setup = client.get(userUrl, "/internal/v1/users/" + user + "/learning-setup?courseId=" + course, "user");
     try {
       if (!course.equals(Validation.nullableId(setup.get("courseId")))
           || setup.get("levelId") == null)

@@ -1,3 +1,4 @@
+import { enrollmentsOf } from '../features/learning-setup/enrollments';
 import { http, HttpResponse } from 'msw';
 import type { Schema } from '../shared/api/client';
 import { createAdminAssessments, levels } from './data';
@@ -61,10 +62,10 @@ export function adminHandlers(store: DemoStore, persist: () => void) {
           .filter((c) => !courseFilter || c.courseId === courseFilter)
           .map((c) => {
             const cohort = learners.filter((u) => {
-              const setup = store.setups[u.profile.userId];
-              return (
-                setup?.courseId === c.courseId && (!levelFilter || setup.levelId === levelFilter)
+              const setup = enrollmentsOf(store.setups[u.profile.userId]).find(
+                (item) => item.courseId === c.courseId,
               );
+              return !!setup && (!levelFilter || setup.levelId === levelFilter);
             });
             const courseLessonIds = new Set(
               allLessons.filter((l) => l.courseId === c.courseId).map((l) => l.lessonId),
@@ -83,7 +84,9 @@ export function adminHandlers(store: DemoStore, persist: () => void) {
                   )
                 : null;
             const completedLessonCount = learners.reduce((sum, u) => {
-              const setup = store.setups[u.profile.userId];
+              const setup = enrollmentsOf(store.setups[u.profile.userId]).find(
+                (item) => item.courseId === c.courseId,
+              );
               if (levelFilter && setup?.levelId !== levelFilter) return sum;
               return (
                 sum +

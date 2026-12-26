@@ -1,0 +1,23 @@
+# Append after the existing local-demo overlay. This project has separate volumes.
+services:
+  user:
+    ports: !reset []
+  content:
+    ports: !reset []
+    environment:
+      LOCAL_MEDIA_ENABLED: 'true'
+      LOCAL_MEDIA_DIR: /seed-media
+    volumes:
+      - ${REAL_DATA_DIR:?Select prepared dataset}/media:/seed-media:ro
+  assessment-live:
+    ports: !reset []
+  progress-live:
+    ports: !reset []
+  frontend:
+    ports: !override ["127.0.0.1:5174:8080"]
+    volumes:
+      - ./frontend/nginx.real-data.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${REAL_DATA_DIR:?Select prepared dataset}/media:/seed-media:ro
+  content-seed:
+    volumes:
+      - ${REAL_DATA_DIR:?Select prepared dataset}/course-levels.json:/seed/course-levels.json:ro

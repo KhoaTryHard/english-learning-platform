@@ -10,6 +10,7 @@ import {
 } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { EASE_OUT_QUINT } from '../shared/ui/Motion';
+import { ToastProvider } from '../shared/ui/Primitives';
 import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { AuthPage } from '../features/auth/AuthPage';
 import { LearningProvider } from '../features/learning-setup/LearningProvider';
@@ -21,6 +22,7 @@ import { CoursePage, CoursesPage } from '../features/learning/CoursesPage';
 import { LessonPage } from '../features/learning/LessonPage';
 import { AssessmentPage, AssessmentsPage } from '../features/assessment/AssessmentPage';
 import { AttemptPage } from '../features/assessment/AttemptPage';
+import { OpenAttemptsProvider } from '../features/assessment/ResumeAttemptPrompt';
 import { ResultPage } from '../features/assessment/ResultPage';
 import { VocabularyPage } from '../features/vocabulary/VocabularyPage';
 import { HistoryPage, ProgressPage } from '../features/progress/ProgressPages';
@@ -41,21 +43,30 @@ export function Protected({ role = 'LEARNER' }: { role?: 'LEARNER' | 'ADMIN' }) 
   const location = useLocation();
   if (!user)
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
-  if (user.status !== 'ACTIVE') return <Empty title="Tài khoản hiện không khả dụng." />;
+  if (user.status !== 'ACTIVE')
+    return (
+      <main className="standalone-state">
+        <Empty title="Tài khoản chưa sẵn sàng." />
+      </main>
+    );
   if (user.role !== role)
     return role === 'LEARNER' ? (
       <Navigate to="/admin" replace />
     ) : (
-      <Empty title="Bạn chưa có quyền quản trị.">
-        <Link className="button" to="/">
-          Về không gian học
-        </Link>
-      </Empty>
+      <main className="standalone-state">
+        <Empty title="Bạn chưa có quyền quản trị.">
+          <Link className="button" to="/">
+            Về không gian học
+          </Link>
+        </Empty>
+      </main>
     );
   if (role === 'ADMIN') return <Outlet />;
   return (
-    <LearningProvider>
-      <Outlet />
+    <LearningProvider key={user.userId} userId={user.userId}>
+      <OpenAttemptsProvider key={user.userId}>
+        <Outlet />
+      </OpenAttemptsProvider>
     </LearningProvider>
   );
 }
@@ -71,62 +82,69 @@ function ScrollToTop() {
 export function App() {
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.2, ease: EASE_OUT_QUINT }}>
-      <BrowserRouter>
-        <ScrollToTop />
-        {import.meta.env.DEV && import.meta.env.MODE === 'demo' && (
-          <div className="mock-banner" role="status" aria-label="Chế độ demo">
-            <strong>MOCK / DEMO</strong> — Dữ liệu mẫu trên trình duyệt. Chưa kết nối backend thật.
-          </div>
-        )}
-        <AuthProvider>
-          <Routes>
-            <Route path="/login" element={<AuthPage />} />
-            <Route path="/register" element={<AuthPage register />} />
-            <Route element={<Protected role="ADMIN" />}>
-              <Route path="admin" element={<AdminLayout />}>
-                <Route index element={<AdminHome />} />
-                <Route path="import" element={<ImportPage />} />
-                <Route path="statistics" element={<StatisticsPage />} />
-                <Route path="assessments" element={<AdminAssessmentsPage />} />
-                <Route path="courses/:courseId" element={<CourseDetailPage />} />
-                <Route path="courses/:courseId/modules/:moduleId" element={<ModuleDetailPage />} />
-                <Route
-                  path="courses/:courseId/modules/:moduleId/lessons/:lessonId"
-                  element={<LessonDetailPage />}
-                />
-                <Route path=":kind" element={<AdminPage />} />
+      <ToastProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          {import.meta.env.DEV && import.meta.env.MODE === 'demo' && (
+            <div className="mock-banner" role="status" aria-label="Chế độ demo">
+              <strong>Bản xem thử</strong> — Bạn đang trải nghiệm dữ liệu mẫu.
+            </div>
+          )}
+          <AuthProvider>
+            <Routes>
+              <Route path="/login" element={<AuthPage />} />
+              <Route path="/register" element={<AuthPage register />} />
+              <Route element={<Protected role="ADMIN" />}>
+                <Route path="admin" element={<AdminLayout />}>
+                  <Route index element={<AdminHome />} />
+                  <Route path="import" element={<ImportPage />} />
+                  <Route path="statistics" element={<StatisticsPage />} />
+                  <Route path="assessments" element={<AdminAssessmentsPage />} />
+                  <Route path="courses/:courseId" element={<CourseDetailPage />} />
+                  <Route
+                    path="courses/:courseId/modules/:moduleId"
+                    element={<ModuleDetailPage />}
+                  />
+                  <Route
+                    path="courses/:courseId/modules/:moduleId/lessons/:lessonId"
+                    element={<LessonDetailPage />}
+                  />
+                  <Route path=":kind" element={<AdminPage />} />
+                </Route>
               </Route>
-            </Route>
-            <Route element={<Protected />}>
-              <Route element={<AppLayout />}>
-                <Route index element={<DashboardPage />} />
-                <Route path="profile" element={<ProfilePage />} />
-                <Route path="setup" element={<SetupPage />} />
-                <Route path="courses" element={<CoursesPage />} />
-                <Route path="courses/:courseId" element={<CoursePage />} />
-                <Route path="assessments" element={<AssessmentsPage />} />
-                <Route path="assessments/:assessmentId" element={<AssessmentPage />} />
-                <Route path="results/:resultId" element={<ResultPage />} />
-                <Route path="vocabulary" element={<VocabularyPage />} />
-                <Route path="progress" element={<ProgressPage />} />
-                <Route path="history" element={<HistoryPage />} />
+              <Route element={<Protected />}>
+                <Route element={<AppLayout />}>
+                  <Route index element={<DashboardPage />} />
+                  <Route path="profile" element={<ProfilePage />} />
+                  <Route path="setup" element={<SetupPage />} />
+                  <Route path="courses" element={<CoursesPage />} />
+                  <Route path="courses/:courseId" element={<CoursePage />} />
+                  <Route path="assessments" element={<AssessmentsPage />} />
+                  <Route path="assessments/:assessmentId" element={<AssessmentPage />} />
+                  <Route path="results/:resultId" element={<ResultPage />} />
+                  <Route path="vocabulary" element={<VocabularyPage />} />
+                  <Route path="progress" element={<ProgressPage />} />
+                  <Route path="history" element={<HistoryPage />} />
+                </Route>
+                <Route path="lessons/:lessonId" element={<LessonPage />} />
+                <Route path="attempts/:attemptId" element={<AttemptPage />} />
               </Route>
-              <Route path="lessons/:lessonId" element={<LessonPage />} />
-              <Route path="attempts/:attemptId" element={<AttemptPage />} />
-            </Route>
-            <Route
-              path="*"
-              element={
-                <Empty title="Không tìm thấy trang này.">
-                  <Link className="button" to="/">
-                    Về trang chủ
-                  </Link>
-                </Empty>
-              }
-            />
-          </Routes>
-        </AuthProvider>
-      </BrowserRouter>
+              <Route
+                path="*"
+                element={
+                  <main className="standalone-state">
+                    <Empty title="Không tìm thấy trang này.">
+                      <Link className="button" to="/">
+                        Về trang chủ
+                      </Link>
+                    </Empty>
+                  </main>
+                }
+              />
+            </Routes>
+          </AuthProvider>
+        </BrowserRouter>
+      </ToastProvider>
     </MotionConfig>
   );
 }
