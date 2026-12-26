@@ -43,6 +43,7 @@ export function LessonPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const [audioError, setAudioError] = useState<Record<string, boolean>>({});
+  const [audioPlayed, setAudioPlayed] = useState<Record<string, boolean>>({});
 
   if (resource.loading) return <Loading />;
   if (resource.error) return <ErrorState error={resource.error} retry={resource.retry} />;
@@ -301,12 +302,23 @@ export function LessonPage() {
                                   controls
                                   preload="none"
                                   src={content.resourceUrl}
+                                  onPlay={() =>
+                                    setAudioPlayed((s) => ({ ...s, [content.contentId]: true }))
+                                  }
                                   onError={() =>
                                     setAudioError((s) => ({ ...s, [content.contentId]: true }))
                                   }
                                 >
                                   Trình duyệt chưa hỗ trợ phát âm thanh.
                                 </audio>
+                                {/* A site muted in the browser still plays without any error event,
+                                    so the page cannot detect it and offers guidance instead. */}
+                                {audioPlayed[content.contentId] && (
+                                  <p className="audio-player-hint" role="status">
+                                    Không nghe thấy tiếng? Hãy kiểm tra âm lượng và quyền Âm thanh
+                                    của trang này trong trình duyệt.
+                                  </p>
+                                )}
                               </div>
                             )
                           ) : (

@@ -148,6 +148,25 @@ it('shows an explicit resource error when an available audio cannot play', async
   expect(container.querySelector('audio')).toBeNull();
 });
 
+it('explains how to restore sound once playback starts, since a muted site raises no error', async () => {
+  const data = payload();
+  data.contents = data.contents.filter((item) => item.type === 'LISTENING');
+  data.contents[0].resourceUrl = 'https://media.example.invalid/audio.mp3';
+  data.contents[0].availability = 'AVAILABLE';
+  serveLesson(data);
+  const { container } = renderLesson();
+  await screen.findByRole('heading', { name: 'Ordering dinner' });
+  const audio = container.querySelector('audio');
+  expect(audio).not.toBeNull();
+  expect(screen.queryByText(/Không nghe thấy tiếng/)).not.toBeInTheDocument();
+  fireEvent.play(audio!);
+  expect(screen.getByText(/Không nghe thấy tiếng\?.*quyền Âm thanh/)).toBeVisible();
+  expect(container.querySelector('audio')).toBe(audio);
+  fireEvent.error(audio!);
+  expect(screen.getByText('Không phát được bài nghe. Vui lòng thử lại sau.')).toBeVisible();
+  expect(screen.queryByText(/Không nghe thấy tiếng/)).not.toBeInTheDocument();
+});
+
 it('does not pretend a word was saved when the Content write fails', async () => {
   let writes = 0;
   server.use(
