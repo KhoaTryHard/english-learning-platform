@@ -19,6 +19,15 @@ expected={(('/api/v1'+path),method.upper()):(operation['x-owner-service'],operat
           for path,methods in public['paths'].items() for method,operation in methods.items()
           if isinstance(operation,dict) and 'x-owner-service' in operation}
 assert len(routes)==len(expected)==63
+assert (root/'contracts/http/public-v0.1.yaml').read_bytes()==(root/'docs/contracts/public-v0.1.yaml').read_bytes()
+candidate=yaml.safe_load((root/'contracts/http/public-v0.2.yaml').read_text(encoding='utf-8'))
+internal=yaml.safe_load((root/'docs/contracts/internal-v0.2.yaml').read_text(encoding='utf-8'))
+assert candidate['info']['version']==internal['info']['version']=='0.2.0-proposed'
+assert 'enrollments' in candidate['components']['schemas']['Setup']['properties']
+assert 'otherCourses' in internal['components']['schemas']['LearnerCohortItem']['properties']
+assert any(p['name']=='courseId' and p['in']=='query' for p in
+           internal['paths']['/users/{userId}/learning-setup']['get']['parameters'])
+assert set(candidate['paths']) == set(public['paths'])
 assert {(r['path'],r['method']):(r['owner'],r['roles']) for r in routes}==expected
 proposal=yaml.safe_load((root/'docs/contracts/internal-v0.1.1-proposal.yaml').read_text(encoding='utf-8'))
 request=proposal['components']['schemas']['SessionCheckRequest']

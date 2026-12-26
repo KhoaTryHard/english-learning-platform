@@ -7,6 +7,7 @@ import os
 import secrets
 import time
 import uuid
+import zipfile
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -38,7 +39,13 @@ def save(path, value):
 
 
 def check_package():
-    manifest = read(DATA.parent / "package-checksums.json")
+    manifest_path = DATA.parent / "package-checksums.json"
+    if manifest_path.exists():
+        manifest = read(manifest_path)
+    else:
+        with zipfile.ZipFile(DATA.parent / "TOEIC-system-seed-v1.zip") as archive:
+            manifest = json.loads(archive.read("package-checksums.json").decode("utf-8-sig"))
+    require("seed-data.json" in manifest, "Missing dataset checksum")
     for name, digest in manifest.items():
         path = (DATA / name).resolve()
         require(path.is_relative_to(DATA.resolve()), "Unexpected archive path")

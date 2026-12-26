@@ -178,7 +178,7 @@ for (const type of ['QUIZ', 'TEST'] as const) {
     await page.goto(`/assessments/${assessment.assessmentId}`);
     await page.getByRole('button', { name: /Bắt đầu lượt làm mới/ }).click();
     await page.getByRole('radio', { name: 'Sai', exact: true }).check();
-    await expect(page.getByText('Đã tải/lưu đáp án từ máy chủ.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Đáp án đã được lưu.', { exact: true })).toBeVisible();
     const attemptUrl = page.url();
     const path = `/attempts/${attemptUrl.split('/').at(-1)}`;
     const before = await api<Schema<'Attempt'>>(page.request, 'GET', path);
@@ -279,7 +279,7 @@ test('LIVE WITH BROWSER FAULT INJECTION #49: first save503 stays unsaved through
   await expect(page.getByText('Đáp án mới chưa lưu.')).toBeVisible();
   expect((await api<Schema<'Attempt'>>(page.request, 'GET', path)).answers).toHaveLength(0);
   await page.getByRole('button', { name: 'Lưu lại đáp án' }).click();
-  await expect(page.getByText('Đã tải/lưu đáp án từ máy chủ.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Đáp án đã được lưu.', { exact: true })).toBeVisible();
   expect((await api<Schema<'Attempt'>>(page.request, 'GET', path)).answers).toEqual([
     { questionId: fixture.question.questionId, questionType: 'TRUE_FALSE', value: false },
   ]);

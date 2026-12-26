@@ -4,7 +4,7 @@ test('Admin routes, draft CRUD and Learner boundary on desktop/mobile (MOCK)', a
   page,
 }, testInfo) => {
   await page.goto('/login');
-  await expect(page.getByRole('status', { name: 'Chế độ demo' })).toContainText('MOCK / DEMO');
+  await expect(page.getByRole('status', { name: 'Chế độ demo' })).toContainText('Bản xem thử');
   await page.getByLabel('Email', { exact: true }).fill('admin.demo@example.com');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
@@ -18,11 +18,11 @@ test('Admin routes, draft CRUD and Learner boundary on desktop/mobile (MOCK)', a
   await page.getByRole('button', { name: 'Xem / sửa Course browser MOCK' }).click();
   await page.getByLabel('Xuất bản').check();
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
-  await expect(page.getByText('Đã lưu thay đổi trên máy chủ.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
   await expect(page.getByRole('button', { name: /Xóa/i })).toHaveCount(0);
   await page.goto('/admin/import');
   await expect(page.getByLabel('Bài học đích')).toBeVisible();
-  await page.getByRole('button', { name: 'Lesson Word' }).click();
+  await page.getByRole('button', { name: 'Bài học Word' }).click();
   await expect(page.getByLabel('Module đích')).toBeVisible();
   await expect(page.getByLabel('Thứ tự bài học')).toHaveValue('1');
   await page.screenshot({ path: testInfo.outputPath('admin-import.png'), fullPage: true });
