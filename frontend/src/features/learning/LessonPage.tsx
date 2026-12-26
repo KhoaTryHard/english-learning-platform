@@ -1,3 +1,4 @@
+import { useToast } from '../../shared/ui/Primitives';
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -36,6 +37,7 @@ export function LessonPage() {
   const resource = useResource(
     useCallback((signal: AbortSignal) => api.lesson(lessonId, signal), [lessonId]),
   );
+  const toast = useToast();
   const saved = useResource(api.vocabulary);
   const learning = useLearning();
   const enrolled = useCourseEnrollment(resource.data?.lesson.courseId);
@@ -68,10 +70,7 @@ export function LessonPage() {
         <main className="page-content">
           <Empty title="Bạn chưa tham gia khóa học này.">
             <div className="inline-actions">
-              <Link
-                className="button"
-                to={`/courses/${encodeURIComponent(data.lesson.courseId)}`}
-              >
+              <Link className="button" to={`/courses/${encodeURIComponent(data.lesson.courseId)}`}>
                 Xem khóa học
               </Link>
               <Link className="button secondary" to="/courses">
@@ -112,8 +111,20 @@ export function LessonPage() {
     setBusy(true);
     setError(undefined);
     try {
-      if (isSaved) await Promise.all(savedCopies.map((v) => api.removeWord(v.vocabularyId)));
-      else await api.saveWord(word.vocabularyId);
+      if (isSaved) {
+        const results = await Promise.allSettled(
+          savedCopies.map((v) => api.removeWord(v.vocabularyId)),
+        );
+        const failed = results.find((r) => r.status === 'rejected');
+        if (failed) {
+          if (results.some((r) => r.status === 'fulfilled')) saved.retry();
+          throw failed.reason;
+        }
+      } else await api.saveWord(word.vocabularyId);
+      toast.push(
+        isSaved ? 'Đã bỏ lưu từ “' + word.word + '”.' : 'Đã thêm “' + word.word + '” vào sổ từ.',
+        'success',
+      );
       saved.retry();
     } catch (e) {
       setError(e);

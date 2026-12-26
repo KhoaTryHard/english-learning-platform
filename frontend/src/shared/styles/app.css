@@ -1099,27 +1099,48 @@ html:has(.mock-banner) {
 
 .ui-toast-region {
   position: fixed;
+  top: calc(var(--demo-height) + 84px);
   right: 20px;
-  bottom: 20px;
   z-index: 400;
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 10px;
-  max-width: min(380px, calc(100vw - 32px));
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
 }
 
 .ui-toast {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 8px 8px 8px 16px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-elevated);
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+
+.ui-toast .icon-button {
+  height: 40px;
+  width: 40px;
+  color: inherit;
+}
+
+[aria-invalid='true']:is(input, select, textarea) {
+  border-color: var(--error-ink) !important;
+}
+
+.field-feedback {
+  color: var(--error-ink);
   font-size: 0.875rem;
   font-weight: 500;
-  box-shadow: var(--shadow-elevated);
+  line-height: 1.45;
+  margin-top: 4px;
 }
 
 .ui-toast-success {
@@ -4290,55 +4311,6 @@ html:has(.resume-test[open]) {
   border-color: var(--warning-border);
 }
 
-.import-outcome {
-  grid-column: 1 / -1;
-}
-
-.import-outcome.success {
-  border-color: var(--success-border);
-}
-
-.import-outcome.rejected {
-  border-color: var(--error-border);
-}
-
-.outcome-icon.success {
-  color: var(--success-ink);
-}
-
-.outcome-icon.error {
-  color: var(--error-ink);
-}
-
-.outcome-icon.warn {
-  color: var(--warning-ink);
-}
-
-.import-counts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.import-counts > div {
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-}
-
-.import-counts dt {
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-}
-
-.import-counts dd {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin-top: 4px;
-  font-variant-numeric: tabular-nums;
-}
-
 /* ==================== Admin Statistics ==================== */
 .statistics-global-card {
   display: flex;
@@ -4801,10 +4773,6 @@ html:has(.resume-test[open]) {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .import-counts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .button {
     max-width: 100%;
     white-space: normal;
@@ -5028,10 +4996,9 @@ html:has(.resume-test[open]) {
   }
 
   .ui-toast-region {
-    bottom: 74px;
-    right: 12px;
-    left: 12px;
-    max-width: none;
+    top: calc(var(--demo-height) + 64px);
+    inset-inline: 0;
+    margin-inline: auto;
   }
 }
 

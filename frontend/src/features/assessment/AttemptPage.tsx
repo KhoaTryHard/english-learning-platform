@@ -44,6 +44,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
   const [submitting, setSubmitting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState<unknown>();
+  const [submitError, setSubmitError] = useState<UserFacingError>();
   const [syncError, setSyncError] = useState<unknown>();
   const [clock, setClock] = useState(() => {
     const now = performance.now();
@@ -106,6 +107,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
     try {
       accept(await api.attempt(initial.attemptId));
       setSyncError(undefined);
+      setSubmitError(undefined);
     } catch (e) {
       setSyncError(e);
     }
@@ -183,7 +185,17 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
       setError(undefined);
       accept(saved);
       if (!saved.result) {
-        const result = await api.submit(initial.attemptId);
+        let result;
+        try {
+          result = await api.submit(initial.attemptId);
+        } catch {
+          setSubmitError(
+            new UserFacingError(
+              'Đã lưu đáp án nhưng chưa xác nhận được kết quả nộp bài. Chọn “Cập nhật bài làm” để kiểm tra trước khi nộp lại.',
+            ),
+          );
+          return;
+        }
         navigate(`/results/${result.resultId}`, { replace: true });
       }
     } catch (e) {
@@ -349,7 +361,10 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
 
             <QuestionPrompt content={question.content} />
 
-            <fieldset className="answer-options" disabled={submitting || expired || terminal}>
+            <fieldset
+              className="answer-options"
+              disabled={submitting || expired || terminal || !!submitError}
+            >
               <legend className="sr-only">Đáp án câu {index + 1}</legend>
               {question.questionType === 'SINGLE_CHOICE'
                 ? question.options.map((option, i) => {
@@ -414,18 +429,20 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
             </fieldset>
           </motion.section>
 
-          <FormError error={error || syncError} />
+          <FormError error={error || syncError || submitError} />
 
-          {!!(error || syncError) && (
+          {!!(error || syncError || submitError) && (
             <div className="inline-actions">
-              <button
-                type="button"
-                className="button secondary"
-                disabled={submitting || pending > 0 || expired}
-                onClick={() => void persist(answers)}
-              >
-                Lưu lại đáp án
-              </button>
+              {!!error && (
+                <button
+                  type="button"
+                  className="button secondary"
+                  disabled={submitting || pending > 0 || expired}
+                  onClick={() => void persist(answers)}
+                >
+                  Lưu lại đáp án
+                </button>
+              )}
               <button type="button" className="button secondary" onClick={() => void synchronize()}>
                 Cập nhật bài làm
               </button>
@@ -457,7 +474,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
             <button
               type="button"
               className="button"
-              disabled={submitting || terminal || expired}
+              disabled={submitting || terminal || expired || !!submitError}
               onClick={() => setConfirmOpen(true)}
             >
               <Send size={15} aria-hidden="true" />

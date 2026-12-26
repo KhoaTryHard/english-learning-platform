@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Schema } from '../../shared/api/client';
 import { ApiFailure, resetCsrf } from '../../shared/api/client';
 import { api } from '../../shared/api/platform';
+import { useToast } from '../../shared/ui/Primitives';
 import { ErrorState, Loading } from '../../shared/ui/States';
 import { notifySessionChange, restoreSession, watchSession } from './session';
 import { discardLegacyAnkiStore } from '../vocabulary/ankiStore';
@@ -16,6 +17,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(discardLegacyAnkiStore, []);
+  const { push, clear } = useToast();
   const [user, setUser] = useState<Schema<'Profile'> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>();
@@ -44,27 +46,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(
     () =>
       watchSession(() => {
+        clear();
         resetCsrf();
         setUser(null);
         setLoading(true);
         setVersion((v) => v + 1);
       }),
-    [],
+    [clear],
   );
   useEffect(() => {
     const expire = () => {
+      if (user) {
+        clear();
+        push('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để tiếp tục.', 'warning');
+      }
       setUser(null);
       resetCsrf();
       notifySessionChange();
     };
     window.addEventListener('linguatrack:session-expired', expire);
     return () => window.removeEventListener('linguatrack:session-expired', expire);
-  }, [setUser]);
+  }, [user, push, clear]);
   const logout = useCallback(async () => {
     await api.logout();
+    clear();
+    push('Đã đăng xuất.', 'info');
     setUser(null);
     notifySessionChange();
-  }, [setUser]);
+  }, [push, clear]);
   if (loading) return <Loading text="Đang kiểm tra phiên học…" />;
   if (error)
     return (

@@ -1,3 +1,4 @@
+import { ToastProvider } from '../../shared/ui/Primitives';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
@@ -29,14 +30,16 @@ it('keeps the selected editor stable while a write is pending', async () => {
   expect(screen.getByRole('dialog')).toBeVisible();
   expect(screen.getByLabelText('Tên khóa học')).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Đóng chỉnh sửa' })).toBeDisabled();
-  await screen.findByText('Đã lưu thay đổi.');
+  await screen.findByText('Đã cập nhật khóa học.');
   expect(screen.getByRole('button', { name: 'Tạo mới' })).toBeEnabled();
 });
 function show(kind: Parameters<typeof ResourcePage>[0]['kind']) {
   return render(
-    <MemoryRouter>
-      <ResourcePage kind={kind} />
-    </MemoryRouter>,
+    <ToastProvider>
+      <MemoryRouter>
+        <ResourcePage kind={kind} />
+      </MemoryRouter>
+    </ToastProvider>,
   );
 }
 
@@ -50,15 +53,17 @@ it('blocks a Learner before mounting any Admin data request', async () => {
     }),
   );
   render(
-    <MemoryRouter initialEntries={['/admin/users']}>
-      <AuthProvider>
-        <Routes>
-          <Route element={<Protected role="ADMIN" />}>
-            <Route path="/admin/users" element={<ResourcePage kind="users" />} />
-          </Route>
-        </Routes>
-      </AuthProvider>
-    </MemoryRouter>,
+    <ToastProvider>
+      <MemoryRouter initialEntries={['/admin/users']}>
+        <AuthProvider>
+          <Routes>
+            <Route element={<Protected role="ADMIN" />}>
+              <Route path="/admin/users" element={<ResourcePage kind="users" />} />
+            </Route>
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    </ToastProvider>,
   );
   await screen.findByRole('heading', { name: 'Bạn chưa có quyền quản trị.' });
   expect(calls).toBe(0);
@@ -81,7 +86,7 @@ it('reads detail and patches only fullName/status, keeping seeded Admin readonly
   await user.selectOptions(within(form).getByLabelText('Trạng thái tài khoản'), 'BLOCKED');
   expect(within(form).getByLabelText('Email')).toHaveAttribute('readonly');
   await user.click(within(form).getByRole('button', { name: 'Lưu thay đổi' }));
-  await screen.findByText('Đã lưu thay đổi.');
+  await screen.findByText('Đã chặn tài khoản học viên.');
   expect(body).toEqual({ fullName: 'Tên mới', status: 'BLOCKED' });
   await user.click(await screen.findByRole('button', { name: 'Xem / sửa Quản trị viên' }));
   await screen.findByText('Chỉ có thể xem thông tin quản trị viên.');
@@ -118,9 +123,13 @@ it.each([409, 503])(
     await user.clear(title);
     await user.type(title, 'Bản đang chỉnh');
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
-    await screen.findByText('Bài tập chưa sẵn sàng. Hãy kiểm tra lại câu hỏi và đáp án.');
+    await screen.findByText(
+      status === 503
+        ? /Chưa thể xác nhận việc lưu bài học/
+        : 'Bài tập chưa sẵn sàng. Hãy kiểm tra lại câu hỏi và đáp án.',
+    );
     expect(title).toHaveValue('Bản đang chỉnh');
-    expect(screen.queryByText('Đã lưu thay đổi.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Đã cập nhật bài học.')).not.toBeInTheDocument();
     expect(demoStore.adminData.lessons[0]).toMatchObject({ title: lessons[0].title });
   },
 );
@@ -197,7 +206,7 @@ it('requires Grammar/Reading text and sends a whitelisted type-specific create',
   await user.type(within(editor).getByLabelText('Tiêu đề'), 'Ngữ pháp mới');
   await user.type(within(editor).getByLabelText('Nội dung học liệu'), 'Nội dung');
   await user.click(within(editor).getByRole('button', { name: 'Lưu thay đổi' }));
-  await screen.findByText('Đã lưu thay đổi.');
+  await screen.findByText('Đã lưu bản nháp học liệu.');
   expect(body).toEqual({
     lessonId: lessons[0].lessonId,
     type: 'GRAMMAR',
@@ -251,7 +260,7 @@ it('uploads a Listening wav file, previews audio, and submits the returned resou
   expect(audio).not.toBeNull();
   expect(audio).toHaveAttribute('src', expectedUrl);
   await user.click(within(editor).getByRole('button', { name: 'Lưu thay đổi' }));
-  await screen.findByText('Đã lưu thay đổi.');
+  await screen.findByText('Đã lưu bản nháp học liệu.');
   expect(body).toEqual({
     lessonId: lessons[0].lessonId,
     type: 'LISTENING',
@@ -259,4 +268,21 @@ it('uploads a Listening wav file, previews audio, and submits the returned resou
     text: null,
     resourceUrl: expectedUrl,
   });
+});
+
+it('asks to check both name and order on an ambiguous lesson conflict', async () => {
+  const user = userEvent.setup();
+  server.use(
+    http.patch('*/api/v1/admin/lessons/:id', () =>
+      HttpResponse.json(
+        { code: 'RESOURCE_CONFLICT', message: 'Dữ liệu đã tồn tại', errors: [] },
+        { status: 409 },
+      ),
+    ),
+  );
+  show('lessons');
+  await user.click(await screen.findByRole('button', { name: 'Xem / sửa ' + lessons[0].title }));
+  await user.click(await screen.findByRole('button', { name: 'Lưu thay đổi' }));
+  await screen.findByText(/Tên hoặc thứ tự có thể đã được dùng trong chủ đề/);
+  expect(screen.getByLabelText('Tiêu đề')).toHaveValue(lessons[0].title);
 });

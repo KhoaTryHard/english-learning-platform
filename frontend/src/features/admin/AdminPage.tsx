@@ -7,7 +7,6 @@ import {
   ArrowRight,
   BookOpen,
   BookText,
-  CheckCircle2,
   Filter,
   Headphones,
   Layers,
@@ -22,12 +21,20 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { UserFacingError } from '../../shared/ui/messages';
+import { ApiFailure } from '../../shared/api/client';
+import { UserFacingError, writeFailure } from '../../shared/ui/messages';
 import { isLocalTrack, isPlayableAudio, isUploadedAudio } from '../../shared/api/media';
 import { allPages, type Schema } from '../../shared/api/client';
 import { useResource } from '../../shared/hooks/useResource';
-import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
-import { Avatar, Badge } from '../../shared/ui/Primitives';
+import {
+  Empty,
+  ErrorState,
+  FormError,
+  useFieldFeedback,
+  Loading,
+  PageHeading,
+} from '../../shared/ui/States';
+import { Avatar, Badge, useToast } from '../../shared/ui/Primitives';
 import { CourseCoverArt } from '../../shared/ui/Illustrations';
 import { EASE_OUT_QUINT, InlineReveal, SPRING_PILL } from '../../shared/ui/Motion';
 import { AdminFilterBar } from './AdminFilterBar';
@@ -68,7 +75,7 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
   const [applied, setApplied] = useState('');
   const [selection, setSelection] = useState<string>();
   const [open, setOpen] = useState(false);
-  const [success, setSuccess] = useState('');
+
   const [writing, setWriting] = useState(false);
 
   const load = useCallback(
@@ -131,8 +138,6 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
         onPending={setWriting}
         onClose={() => setOpen(false)}
         onSaved={() => {
-          setSuccess('Đã lưu thay đổi.');
-
           setOpen(false);
           list.retry();
           parents.retry();
@@ -164,7 +169,6 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
                 onClick={() => {
                   setSelection(undefined);
                   setOpen(true);
-                  setSuccess('');
                 }}
               >
                 <Plus size={16} aria-hidden="true" />
@@ -333,15 +337,6 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
 
       {!!parents.error && <ErrorState error={parents.error} retry={parents.retry} />}
 
-      {success && (
-        <InlineReveal revealKey={success}>
-          <p className="notice success" role="status">
-            <CheckCircle2 size={17} aria-hidden="true" />
-            <span>{success}</span>
-          </p>
-        </InlineReveal>
-      )}
-
       <div className="ad-stack">
         {editor}
         {list.loading ? (
@@ -363,7 +358,6 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
             select={(id) => {
               setSelection(id);
               setOpen(true);
-              setSuccess('');
             }}
           />
         ) : (
@@ -517,7 +511,6 @@ export function ResourcePage({ kind }: { kind: AdminKind }) {
                           onClick={() => {
                             setSelection(recordId(row));
                             setOpen(true);
-                            setSuccess('');
                           }}
                         >
                           <Pencil size={14} aria-hidden="true" />
@@ -661,6 +654,7 @@ function EditorForm({
   onSaved: () => void;
   onPending: (value: boolean) => void;
 }) {
+  const toast = useToast();
   const [draft, setDraft] = useState<Draft>(() => {
     const base = toDraft(row);
     if (!row && preset)
@@ -672,6 +666,17 @@ function EditorForm({
   const [audioError, setAudioError] = useState<unknown>();
   const [uploadedName, setUploadedName] = useState('');
   const [error, setError] = useState<unknown>();
+  const feedback = useFieldFeedback(
+    error,
+    {
+      users: ['fullName'],
+      courses: ['name'],
+      modules: ['title', 'orderNo'],
+      lessons: ['title', 'orderNo', 'content'],
+      vocabulary: ['word', 'meaning', 'phonetic', 'example'],
+      'learning-contents': ['title', draft.type === 'LISTENING' ? 'resourceUrl' : 'text'],
+    }[kind],
+  );
   const lock = useRef(false);
   const mounted = useRef(true);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -702,7 +707,10 @@ function EditorForm({
       [needsParent, parentKind],
     ),
   );
-  const set = (key: string, value: string) => setDraft((prev) => ({ ...prev, [key]: value }));
+  const set = (key: string, value: string) => {
+    setError(undefined);
+    setDraft((prev) => ({ ...prev, [key]: value }));
+  };
 
   async function onAudioFile(file?: File) {
     if (!file) return;
@@ -746,6 +754,7 @@ function EditorForm({
       {multiline ? (
         <textarea
           name={key}
+          {...feedback.props(key)}
           required={required}
           maxLength={maxLength}
           value={draft[key]}
@@ -755,12 +764,14 @@ function EditorForm({
       ) : (
         <input
           name={key}
+          {...feedback.props(key)}
           required={required}
           maxLength={maxLength}
           value={draft[key]}
           onChange={(e) => set(key, e.target.value)}
         />
       )}
+      {feedback.hint(key)}
     </label>
   );
 
@@ -781,15 +792,16 @@ function EditorForm({
               : kind === 'learning-contents'
                 ? ['title', draft.type === 'LISTENING' ? 'resourceUrl' : 'text']
                 : ['title'];
-    if (requiredText.some((key) => !draft[key]?.trim())) {
-      setError(new UserFacingError('Nội dung bắt buộc không được chỉ chứa khoảng trắng.'));
+    const missing = requiredText.find((key) => !draft[key]?.trim());
+    if (missing) {
+      setError(new UserFacingError('Hãy nhập nội dung, không chỉ nhập khoảng trắng.', missing));
       return;
     }
     if (
       ['modules', 'lessons'].includes(kind) &&
       (!Number.isSafeInteger(Number(draft.orderNo)) || Number(draft.orderNo) < 1)
     ) {
-      setError(new UserFacingError('Thứ tự phải là số nguyên dương.'));
+      setError(new UserFacingError('Nhập số nguyên từ 1 trở lên.', 'orderNo'));
       return;
     }
     lock.current = true;
@@ -797,10 +809,58 @@ function EditorForm({
     onPending(true);
     setError(undefined);
     try {
-      await writeAdmin(kind, id, draft);
-      if (mounted.current) onSaved();
+      const saved = await writeAdmin(kind, id, draft);
+      if (mounted.current) {
+        const name = labels[kind].toLocaleLowerCase('vi');
+        let message = 'Đã cập nhật ' + name + '.';
+        if (!id) message = 'Đã lưu bản nháp ' + name + '.';
+        else if (row && 'status' in row && 'status' in saved && saved.status !== row.status)
+          message =
+            saved.status === 'BLOCKED'
+              ? 'Đã chặn tài khoản học viên.'
+              : 'Đã mở lại tài khoản học viên.';
+        else if (
+          row &&
+          'published' in row &&
+          'published' in saved &&
+          row.published !== saved.published
+        )
+          message = saved.published
+            ? 'Đã xuất bản ' + name + '.'
+            : 'Đã chuyển ' + name + ' về bản nháp.';
+        onSaved();
+        toast.push(message, 'success');
+      }
     } catch (e) {
-      if (mounted.current) setError(e);
+      if (!mounted.current) return;
+      if (e instanceof ApiFailure && e.code === 'RESOURCE_CONFLICT' && !e.fields.length) {
+        const scope = kind === 'lessons' ? 'chủ đề' : 'khóa học';
+        if (kind === 'lessons' || kind === 'modules')
+          setError(
+            new UserFacingError(
+              'Chưa thể lưu ' +
+                labels[kind].toLocaleLowerCase('vi') +
+                '. Tên hoặc thứ tự có thể đã được dùng trong ' +
+                scope +
+                ' này. Hãy kiểm tra lại cả hai mục.',
+            ),
+          );
+        else if (kind === 'courses')
+          setError(
+            new UserFacingError('Tên khóa học có thể đã được dùng. Hãy kiểm tra lại tên.', 'name'),
+          );
+        else if (kind === 'vocabulary')
+          setError(
+            new UserFacingError('Hãy kiểm tra xem từ và nghĩa này đã có trong bài học chưa.'),
+          );
+        else setError(e);
+      } else if (kind === 'lessons' && e instanceof ApiFailure && e.code === 'ASSESSMENT_NOT_READY')
+        setError(
+          new UserFacingError(
+            'Chưa thể xuất bản bài học. Mở Bài tập cuối bài, thêm ít nhất một câu có đáp án đúng và bật Sẵn sàng.',
+          ),
+        );
+      else setError(writeFailure(e, 'việc lưu ' + labels[kind].toLocaleLowerCase('vi')));
     } finally {
       lock.current = false;
       if (mounted.current) {
@@ -838,7 +898,7 @@ function EditorForm({
         ) : null}
 
         {kind === 'lessons' && id && onClose && <LessonSummary lessonId={id} />}
-        <FormError error={error} />
+        <FormError error={feedback.summary} />
         {!!parents.error && <ErrorState error={parents.error} retry={parents.retry} />}
 
         <form onSubmit={(e) => void submit(e)} aria-busy={busy}>
@@ -903,9 +963,11 @@ function EditorForm({
                   min={1}
                   step={1}
                   required
+                  {...feedback.props('orderNo')}
                   value={draft.orderNo}
                   onChange={(e) => set('orderNo', e.target.value)}
                 />
+                {feedback.hint('orderNo')}
               </label>
             )}
             {kind === 'lessons' && text('content', 'Nội dung bài học', 20000, true, true)}
@@ -947,6 +1009,9 @@ function EditorForm({
                         }}
                       />
                     </label>
+                    {uploadedName && !uploadingAudio && (
+                      <small>Chọn Lưu thay đổi để gắn âm thanh vào học liệu.</small>
+                    )}
                     {uploadingAudio && <p className="muted">Đang tải âm thanh…</p>}
                     {!uploadingAudio && uploadedName && (
                       <p className="muted">Đã tải lên: {uploadedName}</p>
@@ -962,6 +1027,7 @@ function EditorForm({
                           pattern="https://.*"
                           maxLength={2048}
                           placeholder="https://…"
+                          {...feedback.props('resourceUrl')}
                           value={draft.resourceUrl}
                           onChange={(e) => {
                             setAudioError(undefined);
@@ -984,6 +1050,7 @@ function EditorForm({
                         Dùng liên kết HTTPS thay cho tệp
                       </button>
                     )}
+                    {feedback.hint('resourceUrl')}
                     {isPlayableAudio(draft.resourceUrl.trim()) && (
                       <div className="audio-player-shell">
                         <div className="audio-player-meta">

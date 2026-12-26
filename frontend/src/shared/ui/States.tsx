@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { AlertCircle, RefreshCw, ShieldAlert, WifiOff } from 'lucide-react';
 import { ApiFailure } from '../api/client';
 import { EmptyIllustration, LinguaTrackLogo } from './Illustrations';
-import { failureText, fieldIssueText } from './messages';
+import { failureText, fieldIssueText, UserFacingError } from './messages';
 import { Breadcrumb } from './Primitives';
 import type { BreadcrumbItem } from './Primitives';
 
@@ -57,14 +57,53 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   );
 }
 
+export function useFieldFeedback(error: unknown, fields: readonly string[]) {
+  const id = useId();
+  const messages = new Map<string, string>();
+  if (error instanceof UserFacingError && error.field && fields.includes(error.field))
+    messages.set(error.field, error.message);
+  if (error instanceof ApiFailure)
+    for (const issue of error.fields) {
+      const text = fieldIssueText(issue);
+      if (text && fields.includes(issue.field)) messages.set(issue.field, text);
+    }
+  const first = fields.find((field) => messages.has(field));
+  useEffect(() => {
+    if (!first) return;
+    const el = document.getElementById(id + first);
+    el?.focus({ preventScroll: true });
+    el?.scrollIntoView?.({ block: 'center' });
+  }, [first, id, error]);
+  return {
+    summary: first ? undefined : error,
+    props: (field: string, hint?: string) => ({
+      id: id + field,
+      'aria-invalid': messages.has(field) || undefined,
+      'aria-describedby':
+        [hint, messages.has(field) ? id + field + '-error' : null].filter(Boolean).join(' ') ||
+        undefined,
+    }),
+    hint: (field: string) =>
+      messages.has(field) ? (
+        <span className="field-feedback" id={id + field + '-error'} role="alert">
+          {messages.get(field)}
+        </span>
+      ) : null,
+  };
+}
+
 export function FormError({ error }: { error: unknown }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) ref.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [error]);
   if (!error) return null;
   const issues =
     error instanceof ApiFailure
       ? [...new Set(error.fields.map(fieldIssueText).filter(Boolean))]
       : [];
   return (
-    <div className="form-error" role="alert">
+    <div className="form-error" role="alert" ref={ref}>
       <div className="form-error-row">
         <AlertCircle size={18} aria-hidden="true" className="form-error-icon" />
         <div className="stack form-error-body">

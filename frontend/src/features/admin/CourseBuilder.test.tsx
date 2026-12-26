@@ -1,3 +1,4 @@
+import { ToastProvider } from '../../shared/ui/Primitives';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -27,11 +28,13 @@ it('CourseDetailPage renders breadcrumb and adds a module without selecting a pa
     }),
   );
   render(
-    <MemoryRouter initialEntries={[`/admin/courses/${courses[0].courseId}`]}>
-      <Routes>
-        <Route path="/admin/courses/:courseId" element={<CourseDetailPage />} />
-      </Routes>
-    </MemoryRouter>,
+    <ToastProvider>
+      <MemoryRouter initialEntries={[`/admin/courses/${courses[0].courseId}`]}>
+        <Routes>
+          <Route path="/admin/courses/:courseId" element={<CourseDetailPage />} />
+        </Routes>
+      </MemoryRouter>
+    </ToastProvider>,
   );
 
   const nav = await screen.findByRole('navigation', { name: 'Breadcrumb' });
@@ -46,7 +49,7 @@ it('CourseDetailPage renders breadcrumb and adds a module without selecting a pa
   expect(within(editor).queryByLabelText('Khóa học')).not.toBeInTheDocument();
   await user.type(within(editor).getByLabelText('Tiêu đề'), 'Module mới từ Builder');
   await user.click(within(editor).getByRole('button', { name: 'Lưu thay đổi' }));
-  await screen.findByText('Đã thêm chủ đề.');
+  await screen.findByText('Đã lưu bản nháp chủ đề.');
   expect(createdBody).toMatchObject({
     courseId: courses[0].courseId,
     title: 'Module mới từ Builder',
@@ -57,11 +60,13 @@ it('ModuleDetailPage shows breadcrumb and pre-binds Bài học (Word) import to 
   const user = userEvent.setup();
   const mod = modules[0];
   render(
-    <MemoryRouter initialEntries={[`/admin/courses/${mod.courseId}/modules/${mod.moduleId}`]}>
-      <Routes>
-        <Route path="/admin/courses/:courseId/modules/:moduleId" element={<ModuleDetailPage />} />
-      </Routes>
-    </MemoryRouter>,
+    <ToastProvider>
+      <MemoryRouter initialEntries={[`/admin/courses/${mod.courseId}/modules/${mod.moduleId}`]}>
+        <Routes>
+          <Route path="/admin/courses/:courseId/modules/:moduleId" element={<ModuleDetailPage />} />
+        </Routes>
+      </MemoryRouter>
+    </ToastProvider>,
   );
 
   const nav = await screen.findByRole('navigation', { name: 'Breadcrumb' });
@@ -97,18 +102,20 @@ it('LessonDetailPage renders 6 tabs and creates Grammar content bound to the les
   );
 
   render(
-    <MemoryRouter
-      initialEntries={[
-        `/admin/courses/${mod.courseId}/modules/${mod.moduleId}/lessons/${lesson.lessonId}`,
-      ]}
-    >
-      <Routes>
-        <Route
-          path="/admin/courses/:courseId/modules/:moduleId/lessons/:lessonId"
-          element={<LessonDetailPage />}
-        />
-      </Routes>
-    </MemoryRouter>,
+    <ToastProvider>
+      <MemoryRouter
+        initialEntries={[
+          `/admin/courses/${mod.courseId}/modules/${mod.moduleId}/lessons/${lesson.lessonId}`,
+        ]}
+      >
+        <Routes>
+          <Route
+            path="/admin/courses/:courseId/modules/:moduleId/lessons/:lessonId"
+            element={<LessonDetailPage />}
+          />
+        </Routes>
+      </MemoryRouter>
+    </ToastProvider>,
   );
 
   const tablist = await screen.findByRole('tablist', { name: 'Thành phần bài học' });

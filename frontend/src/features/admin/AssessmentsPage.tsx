@@ -15,11 +15,18 @@ import {
   X,
 } from 'lucide-react';
 import { assessmentDuration } from '../../shared/ui/learningTitles';
-import { UserFacingError } from '../../shared/ui/messages';
+import { UserFacingError, writeFailure } from '../../shared/ui/messages';
 import { allPages, mutate, request, type Schema } from '../../shared/api/client';
 import { useResource } from '../../shared/hooks/useResource';
-import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
-import { Badge, type BadgeTone } from '../../shared/ui/Primitives';
+import {
+  Empty,
+  ErrorState,
+  FormError,
+  useFieldFeedback,
+  Loading,
+  PageHeading,
+} from '../../shared/ui/States';
+import { Toast, Badge, type BadgeTone } from '../../shared/ui/Primitives';
 import { InlineReveal, SPRING_PILL } from '../../shared/ui/Motion';
 import { AdminFilterBar } from './AdminFilterBar';
 import { AdminDialog } from './AdminDialog';
@@ -85,11 +92,7 @@ export function AdminAssessmentsPage() {
             setSelected(undefined);
           }}
         >
-          {notice && (
-            <p role="status" className="notice success">
-              {notice}
-            </p>
-          )}
+          {notice && <Toast tone="success" message={notice} onClose={() => setNotice('')} />}
           <AssessmentEditor
             key={selected || 'new'}
             id={selected}
@@ -99,6 +102,7 @@ export function AdminAssessmentsPage() {
             }}
             onClose={() => {
               setCreating(false);
+              setNotice('');
               setSelected(undefined);
             }}
             onSaved={(id, message) => {
@@ -430,6 +434,11 @@ function AssessmentForm({
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const [error, setError] = useState<unknown>();
+  const feedback = useFieldFeedback(error, [
+    'title',
+    ...(!initial ? ['courseId', 'lessonId'] : []),
+    ...(type === 'EXERCISE' ? [] : ['timeLimitSeconds']),
+  ]);
 
   const [question, setQuestion] = useState<Question | 'new'>();
 
@@ -477,7 +486,8 @@ function AssessmentForm({
           (!Number.isInteger(configuration.timeLimitSeconds) || Number(seconds) <= 0))
       )
         throw new UserFacingError(
-          'Nhập tên bài. Thời gian Quiz và Test phải là số giây nguyên, lớn hơn 0.',
+          !configuration.title ? 'Hãy nhập tên bài.' : 'Nhập số giây nguyên từ 1 trở lên.',
+          !configuration.title ? 'title' : 'timeLimitSeconds',
         );
       if (!initial && (!courseId || (type === 'EXERCISE' && !lessonId)))
         throw new UserFacingError('Chọn khóa học và bài học liên kết.');
@@ -489,9 +499,18 @@ function AssessmentForm({
         initial ? 'PATCH' : 'POST',
         body,
       );
-      onSaved(result.assessmentId, initial ? 'Đã lưu cấu hình.' : 'Đã tạo bản nháp.');
+      onSaved(
+        result.assessmentId,
+        !initial
+          ? 'Đã tạo bản nháp. Hãy thêm câu hỏi và đáp án.'
+          : initial.ready === ready
+            ? 'Đã lưu cấu hình.'
+            : ready
+              ? 'Bài đã sẵn sàng nhận lượt làm mới.'
+              : 'Đã ngừng nhận lượt làm mới.',
+      );
     } catch (e) {
-      setError(e);
+      setError(writeFailure(e, 'việc lưu cấu hình'));
     } finally {
       lock.current = false;
       setBusy(false);
@@ -518,7 +537,7 @@ function AssessmentForm({
             </button>
           )}
         </div>
-        <form className="stack" onSubmit={(e) => void save(e)}>
+        <form className="stack" onChange={() => setError(undefined)} onSubmit={(e) => void save(e)}>
           <fieldset disabled={busy} className="stack">
             <div className="admin-form-grid">
               <label>
@@ -526,9 +545,11 @@ function AssessmentForm({
                 <input
                   required
                   maxLength={200}
+                  {...feedback.props('title')}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                 />
+                {feedback.hint('title')}
               </label>
               <label>
                 Loại bài
@@ -551,6 +572,7 @@ function AssessmentForm({
                     <select
                       required
                       disabled={!!preset?.courseId}
+                      {...feedback.props('courseId')}
                       value={courseId}
                       onChange={(e) => {
                         setCourseId(e.target.value);
@@ -564,12 +586,14 @@ function AssessmentForm({
                         </option>
                       ))}
                     </select>
+                    {feedback.hint('courseId')}
                   </label>
                   <label>
                     Bài học liên kết
                     <select
                       required={type === 'EXERCISE'}
                       disabled={!!preset?.lessonId}
+                      {...feedback.props('lessonId')}
                       value={lessonId}
                       onChange={(e) => setLessonId(e.target.value)}
                     >
@@ -584,6 +608,7 @@ function AssessmentForm({
                           </option>
                         ))}
                     </select>
+                    {feedback.hint('lessonId')}
                   </label>
                 </>
               )}
@@ -595,9 +620,11 @@ function AssessmentForm({
                     min="1"
                     step="1"
                     required
+                    {...feedback.props('timeLimitSeconds')}
                     value={seconds}
                     onChange={(e) => setSeconds(e.target.value)}
                   />
+                  {feedback.hint('timeLimitSeconds')}
                 </label>
               )}
             </div>
@@ -647,7 +674,7 @@ function AssessmentForm({
               </button>
             </div>
           </fieldset>
-          <FormError error={error} />
+          <FormError error={feedback.summary} />
         </form>
         {initial && (
           <div className="stack ad-questions-section">
@@ -783,13 +810,23 @@ function QuestionForm({
   const lock = useRef(false);
   const [error, setError] = useState<unknown>();
 
+  const feedback = useFieldFeedback(error, [
+    'points',
+    'content',
+    type === 'TRUE_FALSE' ? 'correctAnswer' : 'options',
+  ]);
   async function save(e: FormEvent) {
     e.preventDefault();
     if (lock.current) return;
     setError(undefined);
     const base = { content: content.trim(), points: Number(points) };
     if (!base.content || !Number.isFinite(base.points) || base.points <= 0) {
-      setError(new UserFacingError('Nhập nội dung và số điểm lớn hơn 0.'));
+      setError(
+        new UserFacingError(
+          !base.content ? 'Hãy nhập nội dung câu hỏi.' : 'Số điểm phải lớn hơn 0.',
+          !base.content ? 'content' : 'points',
+        ),
+      );
       return;
     }
     if (
@@ -800,11 +837,13 @@ function QuestionForm({
         new Set(options.map((o) => o.text.trim())).size !== options.length ||
         !options.some((o) => o.optionId === correct))
     ) {
-      setError(new UserFacingError('Cần 2–6 lựa chọn khác nhau và chọn một đáp án đúng.'));
+      setError(
+        new UserFacingError('Cần 2–6 lựa chọn khác nhau và chọn một đáp án đúng.', 'options'),
+      );
       return;
     }
     if (type === 'TRUE_FALSE' && answer === '') {
-      setError(new UserFacingError('Chọn đáp án Đúng hoặc Sai.'));
+      setError(new UserFacingError('Chọn đáp án Đúng hoặc Sai.', 'correctAnswer'));
       return;
     }
     const body: Schema<'QuestionWrite'> =
@@ -827,7 +866,7 @@ function QuestionForm({
       );
       onSaved();
     } catch (e) {
-      setError(e);
+      setError(writeFailure(e, 'việc lưu câu hỏi'));
     } finally {
       lock.current = false;
       setBusy(false);
@@ -841,6 +880,7 @@ function QuestionForm({
         tabIndex={-1}
         ref={focusEditor}
         className="panel question-editor-card stack"
+        onChange={() => setError(undefined)}
         onSubmit={(e) => void save(e)}
       >
         <div className="between admin-editor-header">
@@ -868,27 +908,42 @@ function QuestionForm({
                 type="number"
                 required
                 step="any"
+                {...feedback.props('points')}
                 value={points}
                 onChange={(e) => setPoints(e.target.value)}
               />
+              {feedback.hint('points')}
             </label>
             <label>
               Nội dung câu hỏi
-              <textarea required value={content} onChange={(e) => setContent(e.target.value)} />
+              <textarea
+                required
+                {...feedback.props('content')}
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+              />
+              {feedback.hint('content')}
             </label>
           </div>
           {type === 'TRUE_FALSE' ? (
             <label>
               Đáp án đúng
-              <select required value={answer} onChange={(e) => setAnswer(e.target.value)}>
+              <select
+                required
+                {...feedback.props('correctAnswer')}
+                value={answer}
+                onChange={(e) => setAnswer(e.target.value)}
+              >
                 <option value="">Chọn đáp án</option>
                 <option value="true">Đúng</option>
                 <option value="false">Sai</option>
               </select>
+              {feedback.hint('correctAnswer')}
             </label>
           ) : (
-            <fieldset className="stack">
+            <fieldset className="stack" tabIndex={-1} {...feedback.props('options')}>
               <legend className="question-options-legend">Lựa chọn và đáp án đúng</legend>
+              {feedback.hint('options')}
               {options.map((o, i) => {
                 const isCorrect = correct === o.optionId;
                 return (
@@ -957,7 +1012,7 @@ function QuestionForm({
             </button>
           </div>
         </fieldset>
-        <FormError error={error} />
+        <FormError error={feedback.summary} />
       </form>
     </InlineReveal>
   );

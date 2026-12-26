@@ -69,7 +69,7 @@ test('Admin routes, draft CRUD and Learner boundary on desktop/mobile (MOCK)', a
   await page.getByRole('button', { name: 'Xem / sửa Course browser MOCK' }).click();
   await page.getByLabel('Xuất bản').check();
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByText('Đã xuất bản khóa học.')).toBeVisible();
   await expect(page.getByRole('button', { name: /Xóa/i })).toHaveCount(0);
   await page.goto('/admin/import');
   await expect(page.getByLabel('Bài học đích')).toBeVisible();

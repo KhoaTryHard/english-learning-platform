@@ -1,7 +1,14 @@
 import { ApiFailure, type Schema } from '../api/client';
 
 /** Validation messages authored by the UI, safe to display directly. */
-export class UserFacingError extends Error {}
+export class UserFacingError extends Error {
+  constructor(
+    message: string,
+    readonly field?: string,
+  ) {
+    super(message);
+  }
+}
 
 const errors = new Map<string, string>([
   ['INVALID_CREDENTIALS', 'Email hoặc mật khẩu không chính xác.'],
@@ -37,7 +44,8 @@ export function failureText(error: unknown): string {
   if (status === 403) return 'Tài khoản của bạn chưa có quyền thực hiện thao tác này.';
   if (status === 404) return 'Nội dung này có thể đã bị ẩn hoặc đã bị xóa.';
   if (status === 409) return 'Thông tin có thể đã thay đổi. Hãy tải lại trang và kiểm tra.';
-  if (status === 429 || status >= 500) return 'Vui lòng thử lại sau ít phút.';
+  if (status === 429) return 'Bạn thao tác quá nhanh. Hãy chờ một lát rồi thử lại.';
+  if (status >= 500) return 'Vui lòng thử lại sau ít phút.';
   return 'Vui lòng kiểm tra lại thông tin đã nhập.';
 }
 
@@ -92,7 +100,40 @@ export function fieldIssueText({ field, message }: Schema<'FieldError'>) {
   return name + ' không hợp lệ.';
 }
 
-export function importIssueText(message: string) {
+export function importIssueText(message: string, field?: string, code?: string) {
+  if (code === 'TITLE_STYLE_REQUIRED' || /Tên bài cần kiểu Heading 1/.test(message))
+    return 'Trong Word, chọn tên bài rồi áp dụng kiểu Tiêu đề 1 (Heading 1) hoặc Title.';
+  if (code === 'INVALID' && /Dữ liệu không hợp lệ/.test(message)) {
+    const limits: Record<string, number> = {
+      meaning: 500,
+      word: 128,
+      title: 200,
+      content: 20000,
+      example: 1000,
+      phonetic: 128,
+    };
+    if (field && Object.hasOwn(limits, field))
+      return (
+        (field === 'example' || field === 'phonetic'
+          ? 'Rút ngắn nội dung'
+          : 'Nhập ' + fieldLabel(field).toLocaleLowerCase('vi')) +
+        ', tối đa ' +
+        limits[field] +
+        ' ký tự.'
+      );
+  }
+  message = message.split(' — ').at(-1) ?? '';
+  if (/Từ đã có trong (Lesson|bài học)/i.test(message))
+    return 'Từ và nghĩa này đã có trong bài học. Hãy bỏ dòng trùng rồi nhập lại.';
+  if (/Trùng từ\/nghĩa trong file/i.test(message))
+    return 'Từ và nghĩa bị lặp trong tệp. Chỉ giữ lại một dòng.';
+  const position = message.match(/Trùng tên hoặc thứ tự (\d+) trong Module/i)?.[1];
+  if (position)
+    return 'Kiểm tra tên bài và thứ tự ' + position + ' trong chủ đề. Một trong hai đã được dùng.';
+  if (/Trùng tên hoặc thứ tự/i.test(message))
+    return 'Tên hoặc thứ tự bài đã được dùng trong chủ đề. Kiểm tra lại danh sách bài học.';
+  if (/Trùng tên trong file/i.test(message))
+    return 'Tên bài bị lặp trong tệp. Hãy đổi tên một trong các bài.';
   if (/merged cell/i.test(message)) return 'Bỏ gộp ô trong trang tính.';
   if (/header/i.test(message)) return 'Giữ nguyên tên và thứ tự các cột theo mẫu.';
   if (/sheet VOCABULARY/i.test(message))
@@ -107,15 +148,26 @@ export function importIssueText(message: string) {
     return 'Tạo lại tệp theo mẫu và lưu mà không đặt mật khẩu.';
   if (/^Text quá dài/i.test(message)) return 'Nội dung quá dài. Vui lòng rút ngắn.';
   if (/^Thiếu text/i.test(message)) return 'Cần nhập nội dung.';
-  if (
-    /^(Tối đa|Không thể đọc|Không phải|Không được rỗng|Thiếu |Từ đã có|Trùng |Tên bài cần|Cần từ|Có dữ liệu ngoài|Mục sai|File không có)/i.test(
-      message,
-    )
-  )
-    return message
-      .replace(/File/g, 'Tệp')
-      .replace(/file/g, 'tệp')
-      .replace(/Lesson/g, 'bài học')
-      .replace(/Module/g, 'chủ đề');
+  if (/^Thiếu nghĩa$/.test(message)) return 'Thiếu nghĩa';
+  if (/Không được rỗng/.test(message)) return 'Hãy điền nội dung cho mục này.';
+  if (/File không có nội dung/.test(message)) return 'Tệp trống. Hãy thêm dữ liệu theo mẫu.';
+  if (/Không thể đọc|Không phải/.test(message))
+    return 'Không đọc được tệp. Hãy lưu lại theo đúng định dạng của tệp mẫu.';
+  if (/Có dữ liệu ngoài/.test(message)) return 'Chỉ nhập dữ liệu trong bốn cột của tệp mẫu.';
+  if (/Mục sai hoặc lặp/.test(message))
+    return 'Dùng tiêu đề “Ngữ pháp” hoặc “Bài đọc”, mỗi mục chỉ xuất hiện một lần trong bài.';
+  if (/Cần từ 1 đến 20.000/.test(message)) return 'Nhập từ 1 đến 20.000 ký tự.';
+  if (/Tối đa 1000/.test(message)) return 'Mỗi tệp chỉ được chứa tối đa 1.000 dòng dữ liệu.';
+  if (/Tối đa 100 bài/.test(message)) return 'Chia tệp thành các phần có tối đa 100 bài.';
+  if (/Tối đa 5 MiB|giải nén quá lớn/.test(message))
+    return 'Hãy chia dữ liệu thành các tệp nhỏ hơn.';
   return 'Kiểm tra lại mục này theo tệp mẫu.';
+}
+
+export function writeFailure(error: unknown, subject: string) {
+  if (error instanceof ApiFailure && (error.status === 0 || error.status >= 500))
+    return new UserFacingError(
+      'Chưa thể xác nhận ' + subject + '. Hãy kiểm tra lại dữ liệu trước khi thử lại.',
+    );
+  return error;
 }

@@ -68,7 +68,8 @@ async function create(page: Page, kind: string) {
 }
 async function saved(page: Page) {
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lưu thay đổi', exact: true })).toBeHidden();
+  await expect(page.locator('.ui-toast-success').last()).toBeVisible();
 }
 async function exercise(admin: APIRequestContext, lessonId: string) {
   const a = await api(
@@ -179,18 +180,22 @@ test('LIVE W7: Admin User, hierarchy, resources and atomic XLSX/DOCX import', as
   expect(download.suggestedFilename()).toBe('VocabularyTemplate.xlsx');
   await page.getByLabel('Tệp .xlsx').setInputFiles(fixture('vocabulary-valid.xlsx'));
   await page.getByRole('button', { name: 'Nhập từ vựng', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Đã nhập dữ liệu' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nhập thành công' })).toBeVisible();
+  await page.getByRole('button', { name: 'Đóng kết quả' }).click();
+  await page.getByLabel('Tệp .xlsx').setInputFiles(fixture('vocabulary-valid.xlsx'));
   const words = await api(admin.request, 'GET', `/admin/vocabulary?lessonId=${lesson.lessonId}`);
   expect(words.totalElements).toBe(2);
   await page.getByRole('button', { name: 'Nhập từ vựng', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Tệp đã bị từ chối' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chưa thể nhập từ vựng' })).toBeVisible();
+  await page.getByRole('button', { name: 'Đóng kết quả' }).click();
   expect(
     (await api(admin.request, 'GET', `/admin/vocabulary?lessonId=${lesson.lessonId}`))
       .totalElements,
   ).toBe(2);
   await page.getByLabel('Tệp .xlsx').setInputFiles(fixture('vocabulary-invalid.xlsx'));
   await page.getByRole('button', { name: 'Nhập từ vựng', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Tệp đã bị từ chối' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chưa thể nhập từ vựng' })).toBeVisible();
+  await page.getByRole('button', { name: 'Đóng kết quả' }).click();
   await page.getByRole('button', { name: 'Bài học (Word)' }).click();
   await page.getByRole('combobox', { name: 'Khóa học', exact: true }).selectOption(module.courseId);
   await page
@@ -198,11 +203,12 @@ test('LIVE W7: Admin User, hierarchy, resources and atomic XLSX/DOCX import', as
     .selectOption(module.moduleId);
   await page.getByLabel('Tệp .docx').setInputFiles(fixture('lesson-missing-title.docx'));
   await page.getByRole('button', { name: 'Xem trước', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Tệp đã bị từ chối' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chưa thể xem trước bài học' })).toBeVisible();
+  await page.getByRole('button', { name: 'Đóng kết quả' }).click();
   await page.getByLabel('Tệp .docx').setInputFiles(fixture('lesson-leading-empty.docx'));
   await page.getByRole('button', { name: 'Xem trước', exact: true }).click();
   await page.getByRole('button', { name: 'Xác nhận nhập', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Đã nhập dữ liệu' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nhập thành công' })).toBeVisible();
   expect(
     (await api(admin.request, 'GET', `/admin/lessons?moduleId=${module.moduleId}`)).totalElements,
   ).toBe(2);
@@ -323,8 +329,12 @@ for (const assessmentType of ['QUIZ', 'TEST'] as const) {
     await expect(page.getByRole('heading', { name: 'Bạn chưa có quyền quản trị.' })).toBeVisible();
     await api(page.request, 'GET', '/admin/users', undefined, 403);
     await page.goto('/setup');
-  await page.getByRole('article').filter({ hasText: 'Demo English' }).getByRole('button', { name: 'Đăng ký học' }).click();
-  await expect(page).toHaveURL(/\/courses\/[^/]+$/);
+    await page
+      .getByRole('article')
+      .filter({ hasText: 'Demo English' })
+      .getByRole('button', { name: 'Đăng ký học' })
+      .click();
+    await expect(page).toHaveURL(/\/courses\/[^/]+$/);
     await page.goto(`/lessons/${lesson.lessonId}`);
     await page.getByRole('button', { name: 'Lưu từ', exact: true }).first().click();
     await expect(page.getByRole('button', { name: 'Bỏ lưu từ', exact: true })).toBeVisible();
@@ -347,8 +357,12 @@ for (const assessmentType of ['QUIZ', 'TEST'] as const) {
       page.getByRole('heading', { name: `source-${suffix}`, exact: true }),
     ).toBeVisible();
     await page.goto('/setup');
-  await page.getByRole('article').filter({ hasText: 'Backlog Course change TEST' }).getByRole('button', { name: 'Đăng ký học' }).click();
-  await expect(page).toHaveURL(/\/courses\/[^/]+$/);
+    await page
+      .getByRole('article')
+      .filter({ hasText: 'Backlog Course change TEST' })
+      .getByRole('button', { name: 'Đăng ký học' })
+      .click();
+    await expect(page).toHaveURL(/\/courses\/[^/]+$/);
     await page.goto('/vocabulary');
     await expect(
       page.getByRole('heading', { name: `source-${suffix}`, exact: true }),

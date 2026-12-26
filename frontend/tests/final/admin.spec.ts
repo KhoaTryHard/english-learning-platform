@@ -29,16 +29,20 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   await page.getByLabel('Tìm người dùng').fill(account.email);
   await page.getByRole('button', { name: 'Áp dụng', exact: true }).click();
   await page.getByRole('button', { name: `Xem / sửa Target ${suffix}`, exact: true }).click();
-  await page.getByRole('combobox', { name: 'Trạng thái tài khoản', exact: true }).selectOption('BLOCKED');
+  await page
+    .getByRole('combobox', { name: 'Trạng thái tài khoản', exact: true })
+    .selectOption('BLOCKED');
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByText('Đã chặn tài khoản học viên.')).toBeVisible();
   expect(
     (await api<Schema<'Profile'>>(admin, 'GET', `/admin/users/${account.profile.userId}`)).status,
   ).toBe('BLOCKED');
   await page.getByRole('button', { name: `Xem / sửa Target ${suffix}`, exact: true }).click();
-  await page.getByRole('combobox', { name: 'Trạng thái tài khoản', exact: true }).selectOption('ACTIVE');
+  await page
+    .getByRole('combobox', { name: 'Trạng thái tài khoản', exact: true })
+    .selectOption('ACTIVE');
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByText('Đã mở lại tài khoản học viên.')).toBeVisible();
   expect(
     (await api<Schema<'Profile'>>(admin, 'GET', `/admin/users/${account.profile.userId}`)).status,
   ).toBe('ACTIVE');
@@ -50,7 +54,7 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   await page.getByRole('button', { name: `Xem / sửa Final course ${suffix}`, exact: true }).click();
   await page.getByLabel('Xuất bản', { exact: true }).check();
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByText('Đã xuất bản khóa học.')).toBeVisible();
   const created = (await all<Schema<'Course'>>(admin, '/admin/courses')).find(
     (row) => row.name === `Final course ${suffix}`,
   );
@@ -63,12 +67,16 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   await page
     .getByRole('button', { name: `Xem / sửa ${fixture.lesson.title}`, exact: true })
     .click();
-  await page.getByRole('textbox', { name: 'Nội dung bài học', exact: true }).fill(`Updated live content ${suffix}`);
-  await expect(page.getByRole('textbox', { name: 'Nội dung bài học', exact: true }))
-    .toHaveValue(`Updated live content ${suffix}`);
+  await page
+    .getByRole('textbox', { name: 'Nội dung bài học', exact: true })
+    .fill(`Updated live content ${suffix}`);
+  await expect(page.getByRole('textbox', { name: 'Nội dung bài học', exact: true })).toHaveValue(
+    `Updated live content ${suffix}`,
+  );
   const lessonSaved = page.waitForResponse(
-    (response) => response.request().method() === 'PATCH'
-      && new URL(response.url()).pathname === `/api/v1/admin/lessons/${fixture.lesson.lessonId}`,
+    (response) =>
+      response.request().method() === 'PATCH' &&
+      new URL(response.url()).pathname === `/api/v1/admin/lessons/${fixture.lesson.lessonId}`,
   );
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
   const lessonResponse = await lessonSaved;
@@ -80,7 +88,7 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
     lessonId: fixture.lesson.lessonId,
     content: `Updated live content ${suffix}`,
   });
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByText('Đã cập nhật bài học.')).toBeVisible();
   expect(
     (await api<Schema<'Lesson'>>(admin, 'GET', `/admin/lessons/${fixture.lesson.lessonId}`))
       .content,
@@ -94,7 +102,9 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
     .getByRole('button', { name: `Sửa câu hỏi ${fixture.question.content}`, exact: true })
     .click();
   await page.getByLabel('Điểm', { exact: true }).fill('0.001');
-  await page.getByRole('textbox', { name: 'Nội dung câu hỏi', exact: true }).fill(`Fractional edit ${suffix}`);
+  await page
+    .getByRole('textbox', { name: 'Nội dung câu hỏi', exact: true })
+    .fill(`Fractional edit ${suffix}`);
   await page.getByRole('combobox', { name: 'Đáp án đúng', exact: true }).selectOption('false');
   const questionSaved = page.waitForResponse(
     (r) =>
@@ -139,7 +149,9 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
     .getByLabel('Tệp .xlsx', { exact: true })
     .setInputFiles(fixturePath('vocabulary-valid.xlsx'));
   await page.getByRole('button', { name: 'Nhập từ vựng', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Đã nhập dữ liệu', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nhập thành công', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Đóng kết quả' }).click();
+  await page.getByLabel('Tệp .xlsx').setInputFiles(fixturePath('vocabulary-valid.xlsx'));
   const words = await all<Schema<'Vocabulary'>>(
     admin,
     `/admin/vocabulary?lessonId=${fixture.lesson.lessonId}`,
@@ -147,8 +159,9 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
   expect(words).toHaveLength(2);
   await page.getByRole('button', { name: 'Nhập từ vựng', exact: true }).click();
   await expect(
-    page.getByRole('heading', { name: 'Tệp đã bị từ chối', exact: true }),
+    page.getByRole('heading', { name: 'Chưa thể nhập từ vựng', exact: true }),
   ).toBeVisible();
+  await page.getByRole('button', { name: 'Đóng kết quả' }).click();
   expect(
     (
       await all<Schema<'Vocabulary'>>(
@@ -171,8 +184,9 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
     .setInputFiles(fixturePath('lesson-missing-title.docx'));
   await page.getByRole('button', { name: 'Xem trước', exact: true }).click();
   await expect(
-    page.getByRole('heading', { name: 'Tệp đã bị từ chối', exact: true }),
+    page.getByRole('heading', { name: 'Chưa thể xem trước bài học', exact: true }),
   ).toBeVisible();
+  await page.getByRole('button', { name: 'Đóng kết quả' }).click();
   expect(
     await all<Schema<'Lesson'>>(admin, `/admin/lessons?moduleId=${fixture.module.moduleId}`),
   ).toHaveLength(1);
@@ -181,7 +195,7 @@ test('LIVE Admin: User block/unblock, Content create/edit/publish, Assessment fr
     .setInputFiles(fixturePath('lesson-leading-empty.docx'));
   await page.getByRole('button', { name: 'Xem trước', exact: true }).click();
   await page.getByRole('button', { name: 'Xác nhận nhập', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Đã nhập dữ liệu', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nhập thành công', exact: true })).toBeVisible();
   expect(
     await all<Schema<'Lesson'>>(admin, `/admin/lessons?moduleId=${fixture.module.moduleId}`),
   ).toHaveLength(2);

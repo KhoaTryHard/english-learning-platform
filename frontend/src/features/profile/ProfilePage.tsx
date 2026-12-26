@@ -5,9 +5,9 @@ import { motion } from 'motion/react';
 import { Compass, Mail, Save, User } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { useLearning } from '../learning-setup/LearningProvider';
-import { UserFacingError } from '../../shared/ui/messages';
+import { UserFacingError, writeFailure } from '../../shared/ui/messages';
 import { api } from '../../shared/api/platform';
-import { FormError, PageHeading } from '../../shared/ui/States';
+import { FormError, PageHeading, useFieldFeedback } from '../../shared/ui/States';
 import { Avatar, Badge, useToast } from '../../shared/ui/Primitives';
 import { EASE_OUT_QUINT } from '../../shared/ui/Motion';
 
@@ -17,13 +17,14 @@ export function ProfilePage() {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
+  const feedback = useFieldFeedback(error, ['fullName']);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     const fullName = String(new FormData(event.currentTarget).get('fullName') || '').trim();
     if ([...fullName].length > 100) {
-      setError(new UserFacingError('Họ tên không được vượt quá 100 ký tự.'));
+      setError(new UserFacingError('Họ tên không được vượt quá 100 ký tự.', 'fullName'));
       return;
     }
     setBusy(true);
@@ -34,7 +35,7 @@ export function ProfilePage() {
 
       toast.push('Đã cập nhật hồ sơ.', 'success');
     } catch (e) {
-      setError(e);
+      setError(writeFailure(e, 'việc cập nhật hồ sơ'));
     } finally {
       setBusy(false);
     }
@@ -70,13 +71,13 @@ export function ProfilePage() {
           transition={{ duration: 0.22, delay: 0.05, ease: EASE_OUT_QUINT }}
         >
           <h2>Thông tin cơ bản</h2>
-          <form onSubmit={save} className="stack">
+          <form onChange={() => setError(undefined)} onSubmit={save} className="stack">
             <div className="field-group">
-              <label htmlFor="profile-fullname">Họ tên</label>
+              <label htmlFor={feedback.props('fullName').id}>Họ tên</label>
               <div className="input-shell">
                 <User size={17} className="input-icon" aria-hidden="true" />
                 <input
-                  id="profile-fullname"
+                  {...feedback.props('fullName')}
                   name="fullName"
                   defaultValue={user?.fullName || ''}
                   autoComplete="name"
@@ -84,6 +85,7 @@ export function ProfilePage() {
                   maxLength={100}
                 />
               </div>
+              {feedback.hint('fullName')}
             </div>
 
             <div className="field-group">
@@ -94,7 +96,7 @@ export function ProfilePage() {
               </div>
             </div>
 
-            <FormError error={error} />
+            <FormError error={feedback.summary} />
 
             <button type="submit" disabled={busy} className="button">
               <Save size={16} aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { useToast } from '../../shared/ui/Primitives';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -5,7 +6,6 @@ import { LayoutGroup, motion } from 'motion/react';
 import {
   ArrowLeft,
   BookOpen,
-  Check,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -281,7 +281,7 @@ function VocabularyCollection({ userId }: { userId: string }) {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState<string>();
   const [importing, setImporting] = useState(false);
-  const [importNotice, setImportNotice] = useState('');
+  const toast = useToast();
   const [error, setError] = useState<unknown>();
 
   const [studying, setStudying] = useState(false);
@@ -324,8 +324,16 @@ function VocabularyCollection({ userId }: { userId: string }) {
     setBusy(id);
     setError(undefined);
     try {
-      await Promise.all(copies.map((w) => removeWord(w.vocabularyId, signal)));
+      const results = await Promise.allSettled(
+        copies.map((w) => removeWord(w.vocabularyId, signal)),
+      );
       signal.throwIfAborted();
+      const failed = results.find((r) => r.status === 'rejected');
+      if (failed) {
+        list.retry();
+        throw failed.reason;
+      }
+      toast.push('Đã bỏ lưu từ khỏi sổ từ.', 'success');
       list.retry();
     } catch (e) {
       if (!signal.aborted) setError(e);
@@ -339,12 +347,12 @@ function VocabularyCollection({ userId }: { userId: string }) {
     if (!signal || signal.aborted || importing || !list.data) return;
     setImporting(true);
     setError(undefined);
-    setImportNotice('');
+
     try {
       if (learning.error) throw learning.error;
       const courseId = learning.course?.courseId;
       if (!courseId) {
-        setImportNotice('Chọn khóa học để thêm từ vựng.');
+        toast.push('Chọn khóa học để thêm từ vựng.');
         return;
       }
       const existing = new Set(list.data.map(savedWordKey));
@@ -363,17 +371,32 @@ function VocabularyCollection({ userId }: { userId: string }) {
         }
       }
       if (!toSave.size) {
-        setImportNotice(`Sổ từ đã có đủ từ vựng của khóa ${learning.course?.name}.`);
+        toast.push(`Sổ từ đã có đủ từ vựng của khóa ${learning.course?.name}.`);
         return;
       }
-      await Promise.all([...toSave.values()].map((id) => saveWord(id, signal)));
+      const results = await Promise.allSettled(
+        [...toSave.values()].map((id) => saveWord(id, signal)),
+      );
       signal.throwIfAborted();
+      const added = results.filter((r) => r.status === 'fulfilled').length;
+      if (added !== results.length) {
+        list.retry();
+        toast.push(
+          'Đã xác nhận lưu ' +
+            added +
+            '/' +
+            results.length +
+            ' từ. Hãy kiểm tra sổ từ trước khi thử lại.',
+          'warning',
+        );
+        return;
+      }
       setRoundIds(null);
       setSingleWordId(undefined);
       setCursor(0);
       setFlipped(false);
       setRoundStats({ learning: 0, remembered: 0 });
-      setImportNotice(`Đã thêm ${toSave.size} từ của khóa ${learning.course?.name}.`);
+      toast.push(`Đã thêm ${toSave.size} từ của khóa ${learning.course?.name}.`, 'success');
       list.retry();
     } catch (e) {
       if (!signal.aborted) setError(e);
@@ -519,13 +542,6 @@ function VocabularyCollection({ userId }: { userId: string }) {
       {!studying && <PageHeading title="Từ vựng của tôi" />}
 
       <FormError error={error} />
-      {!studying && importNotice && (
-        <p className="notice success" role="status">
-          <Check size={17} aria-hidden="true" />
-          <span>{importNotice}</span>
-        </p>
-      )}
-
       {allSaved.length > 0 && !studying && (
         <section className="panel vocab-hub stack" aria-label="Bộ từ">
           <div className="between vocab-hub-bar">

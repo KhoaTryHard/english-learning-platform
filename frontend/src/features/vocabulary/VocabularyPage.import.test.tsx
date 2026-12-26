@@ -1,3 +1,4 @@
+import { ToastProvider } from '../../shared/ui/Primitives';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -40,11 +41,13 @@ function AccountCollection() {
 
 function show() {
   return render(
-    <MemoryRouter>
-      <AuthProvider>
-        <AccountCollection />
-      </AuthProvider>
-    </MemoryRouter>,
+    <ToastProvider>
+      <MemoryRouter>
+        <AuthProvider>
+          <AccountCollection />
+        </AuthProvider>
+      </MemoryRouter>
+    </ToastProvider>,
   );
 }
 
@@ -202,7 +205,7 @@ it('imports the current account course normally and skips its existing saved wor
     .sort();
   expect(demoStore.saved[a].map((entry) => entry.vocabularyId).sort()).toEqual(expected);
   expect(demoStore.saved[b]).toEqual([]);
-  await user.click(screen.getByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
+  await user.click(await screen.findByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
   await screen.findByText('Sổ từ đã có đủ từ vựng của khóa Tiếng Anh B1.');
 });
 
@@ -234,7 +237,30 @@ it('imports a word repeated across lessons once and skips one already saved from
   const words = demoStore.saved[a].map((entry) => entry.content!.word.toLowerCase());
   expect(words).toHaveLength(7);
   expect(new Set(words).size).toBe(7);
-  await user.click(screen.getByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
+  await user.click(await screen.findByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
   await screen.findByText('Sổ từ đã có đủ từ vựng của khóa Tiếng Anh B1.');
   expect(demoStore.saved[a]).toHaveLength(7);
+});
+
+it('reports the confirmed count when only some words could be saved', async () => {
+  accounts();
+  let calls = 0;
+  server.use(
+    http.put('*/api/v1/me/vocabulary/:id', ({ params }) => {
+      if (++calls === 1) return HttpResponse.error();
+      return HttpResponse.json({
+        vocabularyId: params.id,
+        availability: 'UNAVAILABLE',
+        addedAt: new Date().toISOString(),
+        content: null,
+      });
+    }),
+  );
+  show();
+  await userEvent
+    .setup()
+    .click(await screen.findByRole('button', { name: 'Lấy từ vựng từ khóa học' }));
+  await screen.findByText(/Đã xác nhận lưu 6\/7 từ/);
+  expect(calls).toBe(7);
+  expect(screen.queryByText(/Đã thêm/)).not.toBeInTheDocument();
 });

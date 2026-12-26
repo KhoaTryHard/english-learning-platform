@@ -130,3 +130,25 @@ it('handles a terminal attempt returned by answer-save (200 TIMEOUT)', async () 
   await waitFor(() => expect(Object.values(demoStore.results)[0].data.status).toBe('TIMEOUT'));
   expect(Object.values(demoStore.results)[0].data.earnedPoints).toBe(0);
 });
+
+it('keeps acknowledged answers separate from an unconfirmed submission', async () => {
+  const attempt = await api.startAttempt(demoId(501), crypto.randomUUID());
+  const user = userEvent.setup();
+  let posts = 0;
+  server.use(
+    http.post('*/api/v1/attempts/:id/submit', () => {
+      posts++;
+      return HttpResponse.error();
+    }),
+  );
+  renderAttempt(attempt.attemptId);
+  await user.click(await screen.findByRole('radio', { name: /Could I have the menu/ }));
+  await user.click(screen.getByRole('button', { name: 'Nộp bài' }));
+  await user.click(await screen.findByRole('button', { name: 'Xác nhận nộp bài' }));
+  await screen.findByText(/chưa xác nhận được kết quả nộp bài/);
+  expect(screen.queryByText('Đáp án mới chưa lưu.')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Nộp bài' })).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: 'Cập nhật bài làm' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Nộp bài' })).toBeEnabled());
+  expect(posts).toBe(1);
+});

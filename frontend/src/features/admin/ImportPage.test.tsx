@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { demoStore } from '../../../tests/setup';
 import { courses, demoId, lessons, modules } from '../../mocks/data';
-import { ImportPage } from './ImportPage';
+import { ImportPage, ImportForm } from './ImportPage';
 import { ApiFailure } from '../../shared/api/client';
 import type { Schema } from '../../shared/api/client';
 import { previewLessons, uploadImport } from './api';
@@ -69,12 +69,14 @@ it('passes the selected vocabulary file/target and presents atomic 422 row error
   render(<ImportPage />);
   const file = await chooseFile(user);
   await user.click(screen.getByRole('button', { name: 'Nhập từ vựng' }));
-  await screen.findByRole('heading', { name: 'Tệp đã bị từ chối' });
+  await screen.findByRole('heading', { name: 'Chưa thể nhập từ vựng' });
   expect(upload).toHaveBeenCalledWith('vocabulary', file, lessons[0].lessonId, '1');
   expect(screen.getByText('Dòng 3')).toBeVisible();
   expect(screen.getByText('Thiếu nghĩa')).toBeVisible();
-  expect(screen.getByText('Chưa thêm dữ liệu. Sửa các mục dưới đây rồi thử lại.')).toBeVisible();
-  expect(screen.queryByText('Đã nhập dữ liệu')).not.toBeInTheDocument();
+  expect(
+    screen.getByText('Chưa thêm dữ liệu. Hãy sửa tệp theo hướng dẫn rồi chọn lại tệp.'),
+  ).toBeVisible();
+  expect(screen.queryByText('Nhập thành công')).not.toBeInTheDocument();
 });
 it('passes Lesson module/order and prevents switching or duplicate upload while pending', async () => {
   let complete!: (value: Schema<'ImportOutcome'>) => void;
@@ -98,7 +100,12 @@ it('passes Lesson module/order and prevents switching or duplicate upload while 
   expect(upload).toHaveBeenCalledTimes(1);
   expect(upload).toHaveBeenCalledWith('lessons', file, modules[0].moduleId, '4');
   complete(accepted);
-  await screen.findByText('Đã nhập dữ liệu');
+  await screen.findByText('Nhập thành công');
+  await user.click(screen.getByRole('button', { name: 'Hoàn tất' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Tệp .docx')).toHaveValue('');
+  expect(screen.getByLabelText('Chủ đề đích')).toHaveValue(modules[0].moduleId);
+  expect(screen.getByRole('button', { name: 'Xem trước' })).toBeDisabled();
 });
 it('does not claim rollback or automatically retry when the result is unknown', async () => {
   upload.mockRejectedValue(new ApiFailure(0, 'NETWORK_ERROR', 'Mất kết nối'));
@@ -108,7 +115,7 @@ it('does not claim rollback or automatically retry when the result is unknown', 
   await user.click(screen.getByRole('button', { name: 'Nhập từ vựng' }));
   await screen.findByText(/Chưa xác định được kết quả nhập/);
   expect(upload).toHaveBeenCalledTimes(1);
-  expect(screen.queryByText('Đã nhập dữ liệu')).not.toBeInTheDocument();
+  expect(screen.queryByText('Nhập thành công')).not.toBeInTheDocument();
   expect(screen.queryByText(/Không tạo bản ghi nào/)).not.toBeInTheDocument();
 });
 it.each([409, 413, 415])('preserves file-level rejection details on HTTP %s', async (status) => {
@@ -133,10 +140,10 @@ it.each([409, 413, 415])('preserves file-level rejection details on HTTP %s', as
   render(<ImportPage />);
   await chooseFile(user);
   await user.click(screen.getByRole('button', { name: 'Nhập từ vựng' }));
-  await screen.findByText('Tệp đã bị từ chối');
+  await screen.findByText('Chưa thể nhập từ vựng');
   expect(screen.getByText('Kiểm tra lại mục này theo tệp mẫu.')).toBeVisible();
   expect(
-    within(screen.getByRole('status', { name: 'Kết quả nhập' })).getByText('Không đọc được'),
+    within(screen.getByRole('dialog', { name: 'Kết quả nhập' })).getByText('Không đọc được'),
   ).toBeVisible();
 });
 it('flags a response violating rejection atomicity instead of claiming success', async () => {
@@ -146,7 +153,7 @@ it('flags a response violating rejection atomicity instead of claiming success',
   await chooseFile(user);
   await user.click(screen.getByRole('button', { name: 'Nhập từ vựng' }));
   await screen.findByText('Kết quả cần kiểm tra lại');
-  expect(screen.queryByText('Đã nhập dữ liệu')).not.toBeInTheDocument();
+  expect(screen.queryByText('Nhập thành công')).not.toBeInTheDocument();
 });
 
 it('requires selecting a course before enabling target lessons/modules and resets on change', async () => {
@@ -195,4 +202,28 @@ it('requires selecting a course before enabling target lessons/modules and reset
   expect(
     within(moduleSelect).queryByRole('option', { name: modInCourse2.title }),
   ).not.toBeInTheDocument();
+});
+
+it('reuses the embedded dialog and refreshes only after success is dismissed', async () => {
+  const done = vi.fn(),
+    user = userEvent.setup();
+  upload.mockResolvedValue(accepted);
+  render(
+    <ImportForm
+      kind="vocabulary"
+      fixedTarget={{ id: lessons[0].lessonId, label: lessons[0].title }}
+      onClose={vi.fn()}
+      onPending={vi.fn()}
+      onImported={done}
+    />,
+  );
+  const input = (await screen.findByLabelText('Tệp .xlsx')) as HTMLInputElement;
+  input.form!.noValidate = true;
+  await user.upload(input, new File(['demo'], 'demo.xlsx'));
+  await user.click(screen.getByRole('button', { name: 'Nhập từ vựng' }));
+  await screen.findByRole('dialog', { name: 'Kết quả nhập' });
+  expect(screen.getAllByRole('dialog')).toHaveLength(1);
+  expect(done).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: 'Hoàn tất' }));
+  expect(done).toHaveBeenCalledTimes(1);
 });

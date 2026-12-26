@@ -367,66 +367,84 @@ interface ToastItem {
 }
 
 interface ToastContextValue {
+  clear: () => void;
   push: (message: string, tone?: ToastTone) => void;
 }
 
 const ToastContext = createContext<ToastContextValue>({
   push: () => {},
+  clear: () => {},
 });
+
+const durations = { success: 4000, info: 5000, warning: 8000, error: 0 };
+const icons = { success: CheckCircle2, info: Info, warning: AlertTriangle, error: XCircle };
+
+export function Toast({
+  message,
+  tone,
+  onClose,
+}: {
+  message: string;
+  tone: ToastTone;
+  onClose: () => void;
+}) {
+  const [hover, setHover] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const remaining = useRef(durations[tone]);
+  const paused = hover || focus;
+  useEffect(() => {
+    if (paused || tone === 'error') return;
+    const start = performance.now();
+    const timer = window.setTimeout(onClose, remaining.current);
+    return () => {
+      clearTimeout(timer);
+      remaining.current = Math.max(0, remaining.current - (performance.now() - start));
+    };
+  }, [paused, tone, onClose]);
+  const Icon = icons[tone];
+  return (
+    <motion.div
+      className={'ui-toast ui-toast-' + tone}
+      initial={{ opacity: 0, y: -6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.16 }}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      onFocus={() => setFocus(true)}
+      onBlur={() => setFocus(false)}
+    >
+      <Icon size={19} aria-hidden="true" />
+      <span role={tone === 'error' ? 'alert' : 'status'}>{message}</span>
+      <button type="button" className="icon-button" aria-label="Đóng thông báo" onClick={onClose}>
+        <X size={16} aria-hidden="true" />
+      </button>
+    </motion.div>
+  );
+}
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const nextId = useRef(1);
-
-  const dismiss = useCallback((id: number) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  const clear = useCallback(() => setItems([]), []);
+  const push = useCallback((message: string, tone: ToastTone = 'info') => {
+    const id = nextId.current++;
+    setItems((prev) => [
+      ...prev.filter((item) => item.message !== message || item.tone !== tone).slice(-2),
+      { id, message, tone },
+    ]);
   }, []);
-
-  const push = useCallback(
-    (message: string, tone: ToastTone = 'info') => {
-      const id = nextId.current++;
-      setItems((prev) => [...prev.slice(-3), { id, message, tone }]);
-      window.setTimeout(() => dismiss(id), 4000);
-    },
-    [dismiss],
-  );
-
   return (
-    <ToastContext value={{ push }}>
+    <ToastContext value={{ push, clear }}>
       {children}
-      <div className="ui-toast-region" aria-live="polite" aria-atomic="false">
-        <AnimatePresence>
-          {items.map((item) => (
-            <motion.div
-              key={item.id}
-              role="status"
-              className={`ui-toast ui-toast-${item.tone}`}
-              initial={{ opacity: 0, y: 12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
-            >
-              {item.tone === 'success' ? (
-                <CheckCircle2 size={18} aria-hidden="true" />
-              ) : item.tone === 'error' ? (
-                <XCircle size={18} aria-hidden="true" />
-              ) : item.tone === 'warning' ? (
-                <AlertTriangle size={18} aria-hidden="true" />
-              ) : (
-                <Info size={18} aria-hidden="true" />
-              )}
-              <span>{item.message}</span>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Đóng thông báo"
-                onClick={() => dismiss(item.id)}
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
-            </motion.div>
-          ))}
-        </AnimatePresence>
+      <div className="ui-toast-region">
+        {items.map((item) => (
+          <Toast
+            key={item.id}
+            message={item.message}
+            tone={item.tone}
+            onClose={() => setItems((prev) => prev.filter((t) => t.id !== item.id))}
+          />
+        ))}
       </div>
     </ToastContext>
   );

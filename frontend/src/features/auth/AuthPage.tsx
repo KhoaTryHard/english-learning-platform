@@ -5,13 +5,13 @@ import { motion } from 'motion/react';
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { UserFacingError } from '../../shared/ui/messages';
 import { api } from '../../shared/api/platform';
-import { FormError } from '../../shared/ui/States';
+import { FormError, useFieldFeedback } from '../../shared/ui/States';
 import { AuthHeroIllustration, LinguaTrackLogo } from '../../shared/ui/Illustrations';
 import { EASE_OUT_QUINT } from '../../shared/ui/Motion';
 import { notifySessionChange } from './session';
 import { useAuth } from './AuthProvider';
 import {
-  validateRegistration,
+  registrationIssue,
   MIN_PASSWORD_LENGTH,
   MAX_PASSWORD_BYTES,
   PASSWORD_HINT,
@@ -21,6 +21,10 @@ import {
 export function AuthPage({ register = false }: { register?: boolean }) {
   const { user, setUser } = useAuth();
   const [error, setError] = useState<unknown>();
+  const feedback = useFieldFeedback(
+    error,
+    register ? ['fullName', 'email', 'password', 'confirmation'] : ['email', 'password'],
+  );
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -56,10 +60,10 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     const password = String(form.get('password'));
     const fullName = String(form.get('fullName') || '').trim();
     const validation = register
-      ? validateRegistration(email, password, String(form.get('confirmation')), fullName)
+      ? registrationIssue(email, password, String(form.get('confirmation')), fullName)
       : undefined;
     if (validation) {
-      setError(new UserFacingError(validation));
+      setError(new UserFacingError(validation.message, validation.field));
       return;
     }
     setBusy(true);
@@ -122,29 +126,35 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             </p>
           )}
 
-          <form onSubmit={submit} aria-busy={busy} className="auth-form">
+          <form
+            onChange={() => setError(undefined)}
+            onSubmit={submit}
+            aria-busy={busy}
+            className="auth-form"
+          >
             {register && (
               <div className="field-group">
-                <label htmlFor="auth-fullname">Họ tên (không bắt buộc)</label>
+                <label htmlFor={feedback.props('fullName').id}>Họ tên (không bắt buộc)</label>
                 <div className="input-shell">
                   <User size={17} className="input-icon" aria-hidden="true" />
                   <input
-                    id="auth-fullname"
+                    {...feedback.props('fullName')}
                     name="fullName"
                     autoComplete="name"
                     placeholder="Nguyễn Văn A"
                     maxLength={100}
                   />
                 </div>
+                {feedback.hint('fullName')}
               </div>
             )}
 
             <div className="field-group">
-              <label htmlFor="auth-email">Email</label>
+              <label htmlFor={feedback.props('email').id}>Email</label>
               <div className="input-shell">
                 <Mail size={17} className="input-icon" aria-hidden="true" />
                 <input
-                  id="auth-email"
+                  {...feedback.props('email')}
                   name="email"
                   type="email"
                   required
@@ -153,14 +163,15 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                   placeholder="ban@example.com"
                 />
               </div>
+              {feedback.hint('email')}
             </div>
 
             <div className="field-group">
-              <label htmlFor="auth-password">Mật khẩu</label>
+              <label htmlFor={feedback.props('password').id}>Mật khẩu</label>
               <div className="input-shell has-trailing">
                 <Lock size={17} className="input-icon" aria-hidden="true" />
                 <input
-                  id="auth-password"
+                  {...feedback.props('password', register ? 'password-help' : undefined)}
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   required
@@ -168,7 +179,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                   placeholder={
                     register ? `Tối thiểu ${MIN_PASSWORD_LENGTH} ký tự` : 'Nhập mật khẩu'
                   }
-                  aria-describedby={register ? 'password-help' : undefined}
+
                   onChange={register ? (e) => setPasswordDraft(e.target.value) : undefined}
                 />
                 <button
@@ -184,6 +195,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                   )}
                 </button>
               </div>
+              {feedback.hint('password')}
               {register && (
                 <div className="password-meter-wrap">
                   {passwordDraft.length > 0 && (
@@ -211,11 +223,11 @@ export function AuthPage({ register = false }: { register?: boolean }) {
 
             {register && (
               <div className="field-group">
-                <label htmlFor="auth-confirmation">Xác nhận mật khẩu</label>
+                <label htmlFor={feedback.props('confirmation').id}>Xác nhận mật khẩu</label>
                 <div className="input-shell has-trailing">
                   <Lock size={17} className="input-icon" aria-hidden="true" />
                   <input
-                    id="auth-confirmation"
+                    {...feedback.props('confirmation')}
                     name="confirmation"
                     type={showConfirm ? 'text' : 'password'}
                     required
@@ -235,10 +247,11 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                     )}
                   </button>
                 </div>
+                {feedback.hint('confirmation')}
               </div>
             )}
 
-            <FormError error={error} />
+            <FormError error={feedback.summary} />
 
             <button className="button auth-submit" type="submit" disabled={busy}>
               {busy ? (

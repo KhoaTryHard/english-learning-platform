@@ -630,10 +630,6 @@
   color: var(--text-secondary);
 }
 
-.import-outcome.warn {
-  border-color: var(--warning-border);
-}
-
 /* ==================== Statistics Specifics ==================== */
 .ad-sync-bar {
   display: flex;
@@ -696,8 +692,7 @@ html:has(.ad-dialog[open]),
   width: min(1020px, calc(100% - 24px));
 }
 
-.admin-shell .ad-dialog:has(> .admin-import-grid),
-.admin-shell .ad-dialog:has(> .ad-dialog-toolbar) {
+.admin-shell .ad-dialog:has(> .import-embedded:not([hidden])) {
   padding: 20px;
   background: var(--bg);
 }
@@ -888,8 +883,7 @@ html:has(.ad-dialog[open]),
     height: 26px;
   }
 
-  .admin-shell .ad-dialog:has(> .admin-import-grid),
-  .admin-shell .ad-dialog:has(> .ad-dialog-toolbar) {
+  .admin-shell .ad-dialog:has(> .import-embedded:not([hidden])) {
     padding: 12px;
   }
 
@@ -904,5 +898,132 @@ html:has(.ad-dialog[open]),
 
   .admin-shell .ad-dialog form button[type='submit'] {
     width: 100%;
+  }
+}
+
+.ad-dialog > .ui-toast {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  margin: 10px 14px;
+}
+
+.admin-shell .ad-dialog:has(> .import-result) {
+  width: min(560px, calc(100% - 24px));
+  max-height: 85dvh;
+  background: var(--surface);
+}
+.admin-shell .ad-dialog:has(.import-issues li:nth-child(2)) {
+  width: min(720px, calc(100% - 24px));
+}
+.import-result {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(85dvh - 2px);
+  overflow-wrap: anywhere;
+  --tone: var(--error-ink);
+  --tint: var(--error-soft);
+}
+.import-result.success {
+  --tone: var(--success-ink);
+  --tint: var(--success-soft);
+}
+.import-result.warn {
+  --tone: var(--warning-ink);
+  --tint: var(--warning-soft);
+}
+.import-result > header,
+.import-result > footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+}
+.import-result > header {
+  color: var(--tone);
+  background: var(--tint);
+}
+.import-result h2 {
+  font-size: 1.15rem;
+  line-height: 1.35;
+  color: inherit;
+  flex: 1;
+}
+.import-result > header svg,
+.import-result > header button {
+  flex: none;
+}
+.import-result > footer {
+  border-top: 1px solid var(--border);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.import-result-body {
+  padding: 20px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.import-result-body > * {
+  flex: none;
+}
+.import-context,
+.import-counts {
+  display: grid;
+  gap: 8px 14px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.import-context {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.import-context dt,
+.import-counts dt {
+  color: var(--text-secondary);
+}
+.import-context dd,
+.import-counts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.import-counts {
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  background: var(--surface-muted);
+  padding: 12px;
+  border-radius: var(--radius-md);
+}
+.import-counts dd {
+  font-size: 1.05rem;
+}
+.import-issues {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.import-issues li {
+  border-left: 3px solid var(--tone);
+  padding: 4px 12px;
+  font-size: 0.9rem;
+}
+.import-issues strong {
+  color: var(--tone);
+}
+@media (max-width: 540px), (max-height: 480px) {
+  .import-result > header,
+  .import-result > footer,
+  .import-result-body {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .import-result > footer .button {
+    padding-inline: 12px;
+    flex: 1 1 auto;
+  }
+  .import-result h2 {
+    font-size: 1rem;
   }
 }

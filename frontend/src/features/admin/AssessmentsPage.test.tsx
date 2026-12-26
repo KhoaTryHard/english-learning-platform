@@ -86,6 +86,8 @@ it('preserves false answer and server-generated question identity with POST then
   await user.clear(screen.getByLabelText('Điểm'));
   await user.type(screen.getByLabelText('Điểm'), '0.001');
   await user.click(screen.getByRole('button', { name: 'Lưu câu hỏi' }));
+  await screen.findByText('Đã lưu câu hỏi.');
+  await screen.findByText('0.001 điểm');
   await waitFor(() => expect(writes).toHaveLength(2));
   expect(writes[0]).toMatchObject({ method: 'POST', body: { correctAnswer: false, points: 1 } });
   expect(writes[1]).toMatchObject({

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
 import {
   AlertTriangle,
+  X,
   CheckCircle2,
   CloudUpload,
   Download,
@@ -11,13 +12,19 @@ import {
   Headphones,
   XCircle,
 } from 'lucide-react';
-import { fieldLabel, importIssueText, UserFacingError } from '../../shared/ui/messages';
+import {
+  failureText,
+  fieldLabel,
+  importIssueText,
+  UserFacingError,
+} from '../../shared/ui/messages';
 import { ApiFailure } from '../../shared/api/client';
 import type { Schema } from '../../shared/api/client';
 import { useResource } from '../../shared/hooks/useResource';
 import { ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
+import { AdminDialog } from './AdminDialog';
 import { Badge } from '../../shared/ui/Primitives';
-import { EASE_OUT_QUINT, InlineReveal, SPRING_PILL } from '../../shared/ui/Motion';
+import { InlineReveal, SPRING_PILL } from '../../shared/ui/Motion';
 import {
   downloadTemplate,
   listAdmin,
@@ -84,10 +91,12 @@ export function ImportForm({
   onPending,
   fixedTarget,
   onImported,
+  onClose,
 }: {
   kind: ImportKind;
   onPending: (value: boolean) => void;
   fixedTarget?: { id: string; label: string };
+  onClose?: () => void;
   onImported?: () => void;
 }) {
   const targets = useResource(
@@ -110,21 +119,23 @@ export function ImportForm({
   const [courseId, setCourseId] = useState('');
   const [target, setTarget] = useState(fixedTarget?.id ?? '');
   const [preview, setPreview] = useState<LessonPreview[]>([]);
+  const [audioError, setAudioError] = useState<unknown>();
   const [tracks, setTracks] = useState<File[]>([]);
   const [choices, setChoices] = useState<string[]>([]);
   const [dragActive, setDragActive] = useState(false);
   const uploaded = useRef(new WeakMap<File, string>());
 
   function resetPreview() {
+    setAudioError(undefined);
     setPreview([]);
     setTracks([]);
     setChoices([]);
   }
 
   const [file, setFile] = useState<File>();
-  const [outcome, setOutcome] = useState<Schema<'ImportOutcome'>>();
+  const [report, setReport] = useState<ImportReport>();
+  const fileInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<unknown>();
-  const [uncertain, setUncertain] = useState(false);
   const [busy, setBusy] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [templateError, setTemplateError] = useState<unknown>();
@@ -166,8 +177,6 @@ export function ImportForm({
     e.preventDefault();
     if (lock.current) return;
     setError(undefined);
-    setUncertain(false);
-    setOutcome(undefined);
     if (!file || !file.name.toLowerCase().endsWith(extension)) {
       setError(new UserFacingError(`Chọn đúng tệp ${extension}.`));
       return;
@@ -183,6 +192,7 @@ export function ImportForm({
     lock.current = true;
     setBusy(true);
     onPending(true);
+    let stage: ImportStage = kind === 'lessons' && !preview.length ? 'preview' : 'upload';
     try {
       if (kind === 'lessons' && !preview.length) {
         const existing = (await listAdmin('lessons', target)) as Schema<'Lesson'>[];
@@ -210,24 +220,17 @@ export function ImportForm({
         }
         ids.push(id);
       }
+      stage = 'import';
       const result = ids.some(Boolean)
         ? await uploadImport(kind, file, target, orderNo, ids)
         : await uploadImport(kind, file, target, orderNo);
       if (kind === 'lessons') resetPreview();
+      if (mounted.current) setReport({ stage, outcome: result });
+    } catch (cause) {
       if (mounted.current) {
-        setOutcome(result);
-        if (result.status === 'SUCCESS') {
-          onImported?.();
-        }
-      }
-    } catch (e) {
-      if (mounted.current) {
-        setError(e);
-        if (e instanceof ApiFailure) {
-          setOutcome(e.importOutcome);
-          if (e.importOutcome) resetPreview();
-        }
-        setUncertain(!(e instanceof ApiFailure) || e.status === 0 || e.status >= 500);
+        const outcome = cause instanceof ApiFailure ? cause.importOutcome : undefined;
+        if (outcome) resetPreview();
+        setReport({ stage, outcome, cause });
       }
     } finally {
       lock.current = false;
@@ -238,7 +241,34 @@ export function ImportForm({
     }
   }
 
-  return (
+  const success = report && classify(report) === 'success';
+  function dismiss(choose = false) {
+    setReport(undefined);
+    if (success) {
+      setFile(undefined);
+      if (fileInput.current) fileInput.current.value = '';
+      if (onImported) {
+        onImported();
+        return;
+      }
+    }
+    if (choose) fileInput.current?.click();
+    if (choose || success || fixedTarget) requestAnimationFrame(() => fileInput.current?.focus());
+  }
+  const destination =
+    fixedTarget?.label ?? targets.data?.items.find((item) => recordId(item) === target);
+  const result = report && (
+    <ImportResult
+      report={report}
+      kind={kind}
+      fileName={file?.name ?? ''}
+      destination={
+        typeof destination === 'string' ? destination : destination ? recordTitle(destination) : ''
+      }
+      dismiss={dismiss}
+    />
+  );
+  const form = (
     <InlineReveal revealKey={kind} className="admin-import-grid">
       <section className="panel admin-editor stack">
         <div className="between admin-editor-header">
@@ -288,9 +318,7 @@ export function ImportForm({
                             setCourseId(e.target.value);
                             resetPreview();
                             setTarget('');
-                            setOutcome(undefined);
                             setError(undefined);
-                            setUncertain(false);
                           }}
                         >
                           <option value="">Chọn khóa học</option>
@@ -310,9 +338,7 @@ export function ImportForm({
                           onChange={(e) => {
                             resetPreview();
                             setTarget(e.target.value);
-                            setOutcome(undefined);
                             setError(undefined);
-                            setUncertain(false);
                           }}
                         >
                           <option value="">
@@ -372,6 +398,7 @@ export function ImportForm({
                 <input
                   aria-label={'Tệp ' + extension}
                   className="sr-only"
+                  ref={fileInput}
                   name="importFile"
                   type="file"
                   required
@@ -379,9 +406,7 @@ export function ImportForm({
                   onChange={(e) => {
                     resetPreview();
                     setFile(e.target.files?.[0]);
-                    setOutcome(undefined);
                     setError(undefined);
-                    setUncertain(false);
                   }}
                 />
                 {file && (
@@ -397,6 +422,7 @@ export function ImportForm({
                 )}
               </label>
 
+              <FormError error={error} />
               {preview.length > 0 && (
                 <section className="admin-preview-box stack" aria-label="Xem trước bài học">
                   <div className="between">
@@ -413,7 +439,7 @@ export function ImportForm({
                       multiple
                       onChange={(e) => {
                         const files = Array.from(e.target.files ?? []);
-                        setError(undefined);
+                        setAudioError(undefined);
                         if (
                           files.some(
                             (f) =>
@@ -423,7 +449,7 @@ export function ImportForm({
                           e.target.value = '';
                           setTracks([]);
                           setChoices(preview.map(() => ''));
-                          setError(
+                          setAudioError(
                             new UserFacingError(
                               'Chỉ chọn MP3 hoặc WAV có dữ liệu, tối đa 5 MiB mỗi tệp.',
                             ),
@@ -446,6 +472,7 @@ export function ImportForm({
                       }}
                     />
                   </label>
+                  <FormError error={audioError} />
                   <small className="muted">
                     Chọn nhiều MP3 hoặc WAV, tối đa 5 MiB mỗi tệp. Tệp trùng tên bài sẽ được ghép tự
                     động.
@@ -505,16 +532,12 @@ export function ImportForm({
               )}
             </fieldset>
 
-            {!outcome && !uncertain && <FormError error={error} />}
-
-            {uncertain && !outcome && (
-              <p className="notice warning">
-                Chưa xác định được kết quả nhập. Kiểm tra danh sách trước khi gửi lại.
-              </p>
-            )}
-
             <div>
-              <button className="button" disabled={busy || !file || !target} type="submit">
+              <button
+                className="button"
+                disabled={busy || !file || !target || !!audioError}
+                type="submit"
+              >
                 {busy
                   ? 'Đang xử lý…'
                   : kind === 'vocabulary'
@@ -565,121 +588,204 @@ export function ImportForm({
           </a>
         )}
       </aside>
-
-      {outcome && <ImportOutcome outcome={outcome} />}
     </InlineReveal>
+  );
+  if (onClose)
+    return (
+      <AdminDialog
+        title={report ? 'Kết quả nhập' : 'Nhập dữ liệu'}
+        wide
+        busy={busy}
+        onClose={report ? () => dismiss() : onClose}
+      >
+        <div hidden={!!report} className="import-embedded">
+          <div className="ad-dialog-toolbar">
+            <button type="button" className="text-button" disabled={busy} onClick={onClose}>
+              <X size={16} aria-hidden="true" />
+              Đóng
+            </button>
+          </div>
+          {form}
+        </div>
+        {result}
+      </AdminDialog>
+    );
+  return (
+    <>
+      {form}
+      {result && (
+        <AdminDialog title="Kết quả nhập" busy={false} onClose={() => dismiss()}>
+          {result}
+        </AdminDialog>
+      )}
+    </>
   );
 }
 
-export function ImportOutcome({ outcome }: { outcome: Schema<'ImportOutcome'> }) {
-  const rejected = outcome.status === 'REJECTED';
-  const consistent = rejected
-    ? outcome.createdCount === 0 && outcome.createdIds.length === 0
-    : outcome.invalidCount === 0 &&
-      outcome.errors.length === 0 &&
-      outcome.createdCount === outcome.createdIds.length;
+type ImportStage = 'preview' | 'upload' | 'import';
+type ImportReport = { stage: ImportStage; outcome?: Schema<'ImportOutcome'>; cause?: unknown };
 
-  const toneClass = !consistent ? 'warn' : rejected ? 'rejected' : 'success';
+function classify({ stage, outcome: o, cause }: ImportReport) {
+  if (!o)
+    return stage === 'import' &&
+      (!(cause instanceof ApiFailure) || cause.status === 0 || cause.status >= 500)
+      ? 'unknown'
+      : 'failed';
+  if (!Array.isArray(o.createdIds) || !Array.isArray(o.errors)) return 'unknown';
+  const counts =
+    [o.totalItems, o.validCount, o.invalidCount].every(
+      (n) => n !== null && Number.isInteger(n) && n >= 0,
+    ) &&
+    o.totalItems !== null &&
+    o.validCount !== null &&
+    o.invalidCount !== null &&
+    o.validCount + o.invalidCount === o.totalItems;
+  if (
+    o.status === 'REJECTED' &&
+    o.createdCount === 0 &&
+    !o.createdIds.length &&
+    (counts || (o.totalItems === null && o.validCount === null && o.invalidCount === null))
+  )
+    return 'rejected';
+  if (
+    !cause &&
+    stage === 'import' &&
+    o.status === 'SUCCESS' &&
+    counts &&
+    o.invalidCount === 0 &&
+    !o.errors.length &&
+    o.createdCount > 0 &&
+    o.createdCount === o.totalItems &&
+    o.createdCount === o.createdIds.length
+  )
+    return 'success';
+  return 'unknown';
+}
 
+function ImportResult({
+  report,
+  kind,
+  fileName,
+  destination,
+  dismiss,
+}: {
+  report: ImportReport;
+  kind: ImportKind;
+  fileName: string;
+  destination: string;
+  dismiss: (choose?: boolean) => void;
+}) {
+  const { outcome, stage, cause } = report;
+  const state = classify(report);
+  const success = state === 'success',
+    uncertain = state === 'unknown';
+  const word = kind === 'vocabulary';
+  const subject = word ? 'từ vựng' : 'bài học';
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+  const title = success
+    ? 'Nhập thành công'
+    : uncertain
+      ? 'Kết quả cần kiểm tra lại'
+      : stage === 'preview'
+        ? 'Chưa thể xem trước bài học'
+        : stage === 'upload'
+          ? 'Chưa tải được tệp nghe'
+          : 'Chưa thể nhập ' + subject;
+  const detail = success
+    ? word
+      ? 'Đã thêm ' + outcome?.createdCount + ' từ vựng vào bài học.'
+      : 'Đã thêm ' + outcome?.createdCount + ' bài học dưới dạng bản nháp.'
+    : uncertain
+      ? 'Chưa xác định được kết quả nhập. Hãy kiểm tra danh sách trước khi gửi lại.'
+      : state === 'rejected'
+        ? 'Chưa thêm dữ liệu. Hãy sửa tệp theo hướng dẫn rồi chọn lại tệp.'
+        : stage === 'upload'
+          ? 'Chưa nhập bài học. Kiểm tra tệp nghe và chọn lại âm thanh.'
+          : failureText(cause);
+  const Icon = success ? CheckCircle2 : uncertain ? AlertTriangle : XCircle;
   return (
-    <motion.section
-      className={`panel import-outcome stack ${toneClass}`}
-      aria-label="Kết quả nhập"
-      role="status"
-      initial={{ opacity: 0.92, y: -6, scale: 0.992 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
-    >
-      <div className="inline-actions">
-        {!consistent ? (
-          <AlertTriangle size={22} className="outcome-icon warn" aria-hidden="true" />
-        ) : rejected ? (
-          <XCircle size={22} className="outcome-icon error" aria-hidden="true" />
-        ) : (
-          <CheckCircle2 size={22} className="outcome-icon success" aria-hidden="true" />
-        )}
-        <h2>
-          {!consistent
-            ? 'Kết quả cần kiểm tra lại'
-            : rejected
-              ? 'Tệp đã bị từ chối'
-              : 'Đã nhập dữ liệu'}
+    <section className={'import-result ' + (success ? 'success' : uncertain ? 'warn' : 'rejected')}>
+      <header>
+        <Icon size={25} aria-hidden="true" />
+        <h2 ref={heading} tabIndex={-1}>
+          {title}
         </h2>
-      </div>
-
-      {!consistent && (
-        <p className="notice warning">Số liệu chưa khớp. Kiểm tra danh sách trước khi gửi lại.</p>
-      )}
-
-      <dl className="import-counts">
-        <div>
-          <dt>Tổng mục</dt>
-          <dd>{outcome.totalItems ?? 'Không đọc được'}</dd>
-        </div>
-        <div>
-          <dt>Hợp lệ</dt>
-          <dd>{outcome.validCount ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>Không hợp lệ</dt>
-          <dd>{outcome.invalidCount ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>Đã tạo</dt>
-          <dd>{outcome.createdCount}</dd>
-        </div>
-      </dl>
-
-      {consistent && rejected && (
-        <p className="muted">Chưa thêm dữ liệu. Sửa các mục dưới đây rồi thử lại.</p>
-      )}
-
-      {outcome.errors.length > 0 && (
-        <div
-          className="admin-table-wrap"
-          role="region"
-          aria-labelledby="admin-import-issues"
-          tabIndex={0}
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Đóng kết quả"
+          onClick={() => dismiss()}
         >
-          <table className="admin-table">
-            <caption id="admin-import-issues">Chi tiết lỗi trong tệp</caption>
-            <thead>
-              <tr>
-                <th scope="col">Vị trí</th>
-                <th scope="col">Trường</th>
-                <th scope="col">Vấn đề</th>
-                <th scope="col">Nội dung</th>
-              </tr>
-            </thead>
-            <tbody>
-              {outcome.errors.map((e, i) => (
-                <tr key={i}>
-                  <td>{e.row ? `Dòng ${e.row}` : e.paragraph ? `Đoạn ${e.paragraph}` : 'Tệp'}</td>
-                  <td>{e.field === 'title' ? 'Tên bài' : fieldLabel(e.field)}</td>
-                  <td>
-                    <Badge
-                      tone={
-                        e.code === 'IMPORT_DUPLICATE'
-                          ? 'warning'
-                          : e.code === 'REQUIRED'
-                            ? 'error'
-                            : 'neutral'
-                      }
-                    >
-                      {e.code === 'IMPORT_DUPLICATE'
-                        ? 'Trùng dữ liệu'
-                        : e.code === 'REQUIRED'
-                          ? 'Thiếu thông tin'
-                          : 'Cần kiểm tra'}
-                    </Badge>
-                  </td>
-                  <td>{importIssueText(e.message)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </motion.section>
+          <X size={19} aria-hidden="true" />
+        </button>
+      </header>
+      <div className="import-result-body" tabIndex={0}>
+        <p>{detail}</p>
+        <dl className="import-context">
+          <dt>Tệp</dt>
+          <dd>{fileName}</dd>
+          <dt>{word ? 'Bài học' : 'Chủ đề'}</dt>
+          <dd>{destination}</dd>
+        </dl>
+        {outcome && !uncertain && (
+          <>
+            <dl className="import-counts">
+              <div>
+                <dt>Tổng số</dt>
+                <dd>{outcome.totalItems ?? 'Không đọc được'}</dd>
+              </div>
+              <div>
+                <dt>Hợp lệ</dt>
+                <dd>{outcome.validCount ?? '—'}</dd>
+              </div>
+              <div>
+                <dt>Cần sửa</dt>
+                <dd>{outcome.invalidCount ?? '—'}</dd>
+              </div>
+              <div>
+                <dt>Đã thêm</dt>
+                <dd>{outcome.createdCount}</dd>
+              </div>
+            </dl>
+            {!!outcome.errors.length && (
+              <ul className="import-issues" aria-label="Chi tiết lỗi trong tệp">
+                {outcome.errors.map((issue, index) => (
+                  <li key={index}>
+                    <strong>
+                      <span>
+                        {issue.row
+                          ? 'Dòng ' + issue.row
+                          : issue.paragraph
+                            ? 'Đoạn ' + issue.paragraph
+                            : 'Tệp'}
+                      </span>{' '}
+                      · {issue.field === 'title' ? 'Tên bài' : fieldLabel(issue.field)}
+                    </strong>
+                    <p>{importIssueText(issue.message, issue.field, issue.code)}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </div>
+      <footer>
+        <button
+          type="button"
+          className={success || uncertain ? 'button' : 'button secondary'}
+          onClick={() => dismiss()}
+        >
+          {success ? 'Hoàn tất' : 'Đóng'}
+        </button>
+        {!success && !uncertain && stage !== 'upload' && (
+          <button type="button" className="button" onClick={() => dismiss(true)}>
+            Chọn lại tệp
+          </button>
+        )}
+      </footer>
+    </section>
   );
 }

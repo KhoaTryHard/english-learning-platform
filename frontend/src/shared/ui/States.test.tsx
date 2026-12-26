@@ -52,7 +52,8 @@ it.each([
   ['Không hỗ trợ merged cell', 'Bỏ gộp ô'],
   ['Header phải đúng thứ tự', 'thứ tự các cột'],
   ['Trùng tên hoặc thứ tự 42 trong Module', 'thứ tự 42 trong chủ đề'],
-  ['Từ đã có trong Lesson', 'Từ đã có trong bài học'],
+  ['Từ đã có trong Lesson', 'Từ và nghĩa này đã có trong bài học'],
+  ['Greetings — Tên bài cần kiểu Heading 1 hoặc Title', 'Tiêu đề 1'],
   ['Transaction đã rollback', 'Chưa lưu thay đổi'],
   ['ZIP entry không hợp lệ', 'Tạo lại tệp theo mẫu'],
 ])('explains the import problem %s', (message, expected) => {

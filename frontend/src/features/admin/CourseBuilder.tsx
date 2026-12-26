@@ -1,3 +1,4 @@
+import { useToast } from '../../shared/ui/Primitives';
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LayoutGroup, motion } from 'motion/react';
@@ -17,7 +18,6 @@ import {
   Plus,
   RefreshCw,
   Volume2,
-  X,
 } from 'lucide-react';
 import { UserFacingError } from '../../shared/ui/messages';
 import { isPlayableAudio } from '../../shared/api/media';
@@ -80,7 +80,6 @@ export function CourseDetailPage() {
   const { courseId = '' } = useParams();
   const [editing, setEditing] = useState<'course' | 'new-module' | string>();
   const [busy, setBusy] = useState(false);
-  const [success, setSuccess] = useState('');
 
   const data = useResource(
     useCallback(
@@ -157,7 +156,6 @@ export function CourseDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => {
-                setSuccess('');
                 setEditing('course');
               }}
             >
@@ -169,7 +167,6 @@ export function CourseDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => {
-                setSuccess('');
                 setEditing('new-module');
               }}
             >
@@ -180,15 +177,6 @@ export function CourseDetailPage() {
         </div>
       </motion.section>
 
-      {success && (
-        <InlineReveal revealKey={success}>
-          <p className="notice success" role="status">
-            <CheckCircle2 size={17} aria-hidden="true" />
-            <span>{success}</span>
-          </p>
-        </InlineReveal>
-      )}
-
       {editing === 'course' && (
         <AdminDialog title="Soạn nội dung" busy={busy} onClose={() => setEditing(undefined)}>
           <AdminEditor
@@ -198,8 +186,6 @@ export function CourseDetailPage() {
             onPending={setBusy}
             onClose={() => setEditing(undefined)}
             onSaved={() => {
-              setSuccess('Đã lưu khóa học.');
-
               setEditing(undefined);
               data.retry();
             }}
@@ -216,8 +202,6 @@ export function CourseDetailPage() {
             onPending={setBusy}
             onClose={() => setEditing(undefined)}
             onSaved={() => {
-              setSuccess('Đã thêm chủ đề.');
-
               setEditing(undefined);
               data.retry();
             }}
@@ -234,8 +218,6 @@ export function CourseDetailPage() {
             onPending={setBusy}
             onClose={() => setEditing(undefined)}
             onSaved={() => {
-              setSuccess('Đã lưu chủ đề.');
-
               setEditing(undefined);
               data.retry();
             }}
@@ -281,7 +263,6 @@ export function CourseDetailPage() {
                     disabled={busy}
                     aria-label={`Sửa ${m.title}`}
                     onClick={() => {
-                      setSuccess('');
                       setEditing(m.moduleId);
                     }}
                   >
@@ -309,7 +290,6 @@ export function ModuleDetailPage() {
   const { courseId = '', moduleId = '' } = useParams();
   const [panel, setPanel] = useState<'module' | 'new-lesson' | 'import' | string>();
   const [busy, setBusy] = useState(false);
-  const [success, setSuccess] = useState('');
 
   const data = useResource(
     useCallback(
@@ -399,7 +379,6 @@ export function ModuleDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => {
-                setSuccess('');
                 setPanel('module');
               }}
             >
@@ -411,7 +390,6 @@ export function ModuleDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => {
-                setSuccess('');
                 setPanel(panel === 'import' ? undefined : 'import');
               }}
             >
@@ -423,7 +401,6 @@ export function ModuleDetailPage() {
               type="button"
               disabled={busy}
               onClick={() => {
-                setSuccess('');
                 setPanel('new-lesson');
               }}
             >
@@ -434,15 +411,6 @@ export function ModuleDetailPage() {
         </div>
       </motion.section>
 
-      {success && (
-        <InlineReveal revealKey={success}>
-          <p className="notice success" role="status">
-            <CheckCircle2 size={17} aria-hidden="true" />
-            <span>{success}</span>
-          </p>
-        </InlineReveal>
-      )}
-
       {panel === 'module' && (
         <AdminDialog title="Soạn nội dung" busy={busy} onClose={() => setPanel(undefined)}>
           <AdminEditor
@@ -452,8 +420,6 @@ export function ModuleDetailPage() {
             onPending={setBusy}
             onClose={() => setPanel(undefined)}
             onSaved={() => {
-              setSuccess('Đã lưu chủ đề.');
-
               setPanel(undefined);
               data.retry();
             }}
@@ -470,8 +436,6 @@ export function ModuleDetailPage() {
             onPending={setBusy}
             onClose={() => setPanel(undefined)}
             onSaved={() => {
-              setSuccess('Đã thêm bài học.');
-
               setPanel(undefined);
               data.retry();
             }}
@@ -480,31 +444,17 @@ export function ModuleDetailPage() {
       )}
 
       {panel === 'import' && (
-        <AdminDialog wide title="Nhập dữ liệu" busy={busy} onClose={() => setPanel(undefined)}>
-          <div className="ad-dialog-toolbar">
-            <button
-              className="text-button"
-              type="button"
-              disabled={busy}
-              onClick={() => setPanel(undefined)}
-            >
-              <X size={15} aria-hidden="true" />
-              Đóng
-            </button>
-          </div>
-          <ImportForm
-            key={`import-lesson-${moduleId}-${nextOrderNo}`}
-            kind="lessons"
-            fixedTarget={{ id: moduleId, label: mod.title }}
-            onPending={setBusy}
-            onImported={() => {
-              setPanel(undefined);
-              setSuccess('Đã nhập bài học từ Word.');
-
-              data.retry();
-            }}
-          />
-        </AdminDialog>
+        <ImportForm
+          key={`import-lesson-${moduleId}-${nextOrderNo}`}
+          kind="lessons"
+          fixedTarget={{ id: moduleId, label: mod.title }}
+          onPending={setBusy}
+          onClose={() => setPanel(undefined)}
+          onImported={() => {
+            setPanel(undefined);
+            data.retry();
+          }}
+        />
       )}
 
       {panel && panel !== 'module' && panel !== 'new-lesson' && panel !== 'import' && (
@@ -516,8 +466,6 @@ export function ModuleDetailPage() {
             onPending={setBusy}
             onClose={() => setPanel(undefined)}
             onSaved={() => {
-              setSuccess('Đã lưu bài học.');
-
               setPanel(undefined);
               data.retry();
             }}
@@ -571,7 +519,6 @@ export function ModuleDetailPage() {
                     disabled={busy}
                     aria-label={`Sửa ${l.title}`}
                     onClick={() => {
-                      setSuccess('');
                       setPanel(l.lessonId);
                     }}
                   >
@@ -601,7 +548,7 @@ export function LessonDetailPage() {
   const { courseId = '', moduleId = '', lessonId = '' } = useParams();
   const [tab, setTab] = useState<LessonTab>('info');
   const [busy, setBusy] = useState(false);
-  const [success, setSuccess] = useState('');
+  const toast = useToast();
   const [showImport, setShowImport] = useState(false);
   const [editingWord, setEditingWord] = useState<string>();
   const [editingContent, setEditingContent] = useState<'new' | string>();
@@ -708,15 +655,6 @@ export function LessonDetailPage() {
         </div>
       </motion.section>
 
-      {success && (
-        <InlineReveal revealKey={success}>
-          <p className="notice success" role="status">
-            <CheckCircle2 size={17} aria-hidden="true" />
-            <span>{success}</span>
-          </p>
-        </InlineReveal>
-      )}
-
       <LayoutGroup id="admin-lesson-tabs">
         <div
           className="segmented-group ad-lesson-tabs"
@@ -737,7 +675,6 @@ export function LessonDetailPage() {
                   if (key === tab) return;
                   setEditingContent(undefined);
                   setTab(key);
-                  setSuccess('');
                 }}
               >
                 {active && (
@@ -763,8 +700,6 @@ export function LessonDetailPage() {
             id={lessonId}
             onPending={setBusy}
             onSaved={() => {
-              setSuccess('Đã lưu bài học.');
-
               data.retry();
             }}
           />
@@ -779,7 +714,6 @@ export function LessonDetailPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => {
-                  setSuccess('');
                   setEditingWord(undefined);
                   setShowImport((v) => !v);
                 }}
@@ -789,36 +723,17 @@ export function LessonDetailPage() {
               </button>
             </div>
             {showImport && (
-              <AdminDialog
-                wide
-                title="Nhập dữ liệu"
-                busy={busy}
+              <ImportForm
+                key={`vocab-import-${lessonId}`}
+                kind="vocabulary"
+                fixedTarget={{ id: lessonId, label: lesson.title }}
+                onPending={setBusy}
                 onClose={() => setShowImport(false)}
-              >
-                <div className="ad-dialog-toolbar">
-                  <button
-                    className="text-button"
-                    type="button"
-                    disabled={busy}
-                    onClick={() => setShowImport(false)}
-                  >
-                    <X size={15} aria-hidden="true" />
-                    Đóng
-                  </button>
-                </div>
-                <ImportForm
-                  key={`vocab-import-${lessonId}`}
-                  kind="vocabulary"
-                  fixedTarget={{ id: lessonId, label: lesson.title }}
-                  onPending={setBusy}
-                  onImported={() => {
-                    setShowImport(false);
-                    setSuccess('Đã nhập từ vựng.');
-
-                    data.retry();
-                  }}
-                />
-              </AdminDialog>
+                onImported={() => {
+                  setShowImport(false);
+                  data.retry();
+                }}
+              />
             )}
             {editingWord && (
               <AdminDialog
@@ -833,8 +748,6 @@ export function LessonDetailPage() {
                   onPending={setBusy}
                   onClose={() => setEditingWord(undefined)}
                   onSaved={() => {
-                    setSuccess('Đã cập nhật từ vựng.');
-
                     setEditingWord(undefined);
                     data.retry();
                   }}
@@ -903,7 +816,6 @@ export function LessonDetailPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => {
-                  setSuccess('');
                   setEditingContent('new');
                 }}
               >
@@ -928,8 +840,6 @@ export function LessonDetailPage() {
                   onPending={setBusy}
                   onClose={() => setEditingContent(undefined)}
                   onSaved={() => {
-                    setSuccess('Đã lưu bản nháp. Chọn Sửa để xuất bản.');
-
                     setEditingContent(undefined);
                     data.retry();
                   }}
@@ -949,8 +859,6 @@ export function LessonDetailPage() {
                   onPending={setBusy}
                   onClose={() => setEditingContent(undefined)}
                   onSaved={() => {
-                    setSuccess('Đã lưu thay đổi học liệu.');
-
                     setEditingContent(undefined);
                     data.retry();
                   }}
@@ -1054,7 +962,7 @@ export function LessonDetailPage() {
                   id={exercise.assessmentId}
                   onPending={setBusy}
                   onSaved={(_, message) => {
-                    setSuccess(message);
+                    toast.push(message, 'success');
 
                     data.retry();
                   }}
@@ -1072,7 +980,10 @@ export function LessonDetailPage() {
                   onPending={setBusy}
                   onClose={() => setCreatingExercise(false)}
                   onSaved={() => {
-                    setSuccess('Đã tạo bài tập. Thêm câu hỏi để mở bài cho học viên.');
+                    toast.push(
+                      'Đã tạo bài tập. Thêm câu hỏi và bật Sẵn sàng để xuất bản bài học.',
+                      'success',
+                    );
 
                     setCreatingExercise(false);
                     data.retry();
@@ -1089,7 +1000,6 @@ export function LessonDetailPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => {
-                      setSuccess('');
                       setCreatingExercise(true);
                     }}
                   >

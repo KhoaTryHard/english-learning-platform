@@ -1,3 +1,5 @@
+import { writeFailure } from '../../shared/ui/messages';
+import { useToast } from '../../shared/ui/Primitives';
 import { useCallback, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -22,7 +24,8 @@ import { EASE_OUT_QUINT, MotionProgress, ProgressRing } from '../../shared/ui/Mo
 import { loadCourseTree } from './courseTree';
 import { lessonDisplay, moduleTitle } from '../../shared/ui/learningTitles';
 
-function EnrollButton({ courseId }: { courseId: string }) {
+function EnrollButton({ courseId, name }: { courseId: string; name?: string }) {
+  const toast = useToast();
   const { saveEnrollment } = useLearning();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -34,9 +37,15 @@ function EnrollButton({ courseId }: { courseId: string }) {
     setError(undefined);
     try {
       await saveEnrollment({ courseId });
+      toast.push(
+        name
+          ? 'Đã đăng ký khóa học “' + name + '”.'
+          : 'Đã đăng ký khóa học. Bạn có thể bắt đầu học ngay.',
+        'success',
+      );
       navigate(`/courses/${courseId}`);
     } catch (cause) {
-      setError(cause);
+      setError(writeFailure(cause, 'việc đăng ký khóa học'));
       setBusy(false);
     }
   }
@@ -109,7 +118,7 @@ function CourseCard({ course, index }: { course: Schema<'Course'>; index: number
               Tiếp tục học <ArrowRight size={16} aria-hidden="true" />
             </Link>
           ) : (
-            <EnrollButton courseId={courseId} />
+            <EnrollButton courseId={courseId} name={name} />
           )}
         </div>
       </div>
