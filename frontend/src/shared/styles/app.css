@@ -3173,7 +3173,7 @@ html:has(.resume-test[open]) {
   margin-top: 7px;
 }
 
-.open-test-row .timer {
+.open-test-row .badge {
   align-self: center;
   white-space: nowrap;
 }
@@ -3190,7 +3190,7 @@ html:has(.resume-test[open]) {
     gap: 12px 18px;
   }
 
-  .open-test-row .timer {
+  .open-test-row .badge {
     grid-area: 1 / 2;
     justify-self: end;
   }
@@ -3202,7 +3202,7 @@ html:has(.resume-test[open]) {
     grid-column: 1 / -1;
   }
 
-  .open-test-row .timer {
+  .open-test-row .badge {
     grid-area: 2 / 2;
     padding: 6px 9px;
     font-size: 0.8125rem;

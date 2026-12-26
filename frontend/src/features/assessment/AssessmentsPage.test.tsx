@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { http, HttpResponse } from 'msw';
@@ -71,4 +71,36 @@ it('sorts TOEIC lessons numerically before quizzes and tests, regardless of resp
     items[2].title,
     items[0].title,
   ]);
+});
+
+it('lists untimed attempts after timed ones without a countdown or a resume dialog', async () => {
+  // jsdom has no modal dialogs; the timed attempt below opens one.
+  const showModal = vi.fn();
+  Object.assign(HTMLDialogElement.prototype, { showModal, close: vi.fn() });
+  const exercise = assessments.find((item) => item.type === 'EXERCISE')!;
+  const quiz = assessments.find((item) => item.type === 'QUIZ' && item.courseId === demoId(1))!;
+  const untimed = await api.startAttempt(exercise.assessmentId, 'untimed');
+  show();
+  const panel = await screen.findByRole('region', { name: 'Bài đang làm dở' });
+  const row = within(panel).getByRole('article');
+  expect(within(row).getByText('Không giới hạn')).toBeVisible();
+  expect(within(row).queryByRole('timer')).not.toBeInTheDocument();
+  expect(within(row).getByRole('link', { name: /Tiếp tục làm bài/ })).toHaveAttribute(
+    'href',
+    `/attempts/${untimed.attemptId}`,
+  );
+  expect(showModal).not.toHaveBeenCalled();
+
+  cleanup();
+  const timed = await api.startAttempt(quiz.assessmentId, 'timed');
+  for (let i = 0; i < 5; i++) await api.startAttempt(exercise.assessmentId, `more-${i}`);
+  show();
+  const mixed = await screen.findByRole('region', { name: 'Bài đang làm dở' });
+  expect(within(mixed).getByText('7 lượt')).toBeInTheDocument();
+  const rows = within(mixed).getAllByRole('article');
+  expect(rows).toHaveLength(5);
+  expect(within(rows[0]).getByRole('timer')).toBeInTheDocument();
+  expect(within(rows[0]).getByRole('link')).toHaveAttribute('href', `/attempts/${timed.attemptId}`);
+  await userEvent.click(within(mixed).getByRole('button', { name: 'Xem tất cả 7 lượt' }));
+  expect(within(mixed).getAllByRole('article')).toHaveLength(7);
 });

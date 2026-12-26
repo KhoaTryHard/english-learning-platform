@@ -43,7 +43,7 @@ function OpenTestRow({
   assessment,
 }: {
   attempt: Schema<'Attempt'>;
-  seconds: number;
+  seconds: number | null;
   assessment?: Schema<'Assessment'>;
 }) {
   const { courses } = useLearning();
@@ -55,9 +55,12 @@ function OpenTestRow({
     ),
   );
   const info = assessment ?? metadata.data;
-  const title = info ? assessmentTitle(info.title) : 'Bài kiểm tra';
+  const title = info ? assessmentTitle(info.title) : 'Bài đang làm';
   const course = courses?.find((c) => c.courseId === attempt.courseId);
-  const started = new Date(attempt.startedAt).toLocaleTimeString('vi-VN');
+  const startedAt = new Date(attempt.startedAt);
+  // An untimed attempt can stay open for days, so its time alone would be ambiguous.
+  const started =
+    seconds === null ? startedAt.toLocaleString('vi-VN') : startedAt.toLocaleTimeString('vi-VN');
   return (
     <article className="open-test-row">
       <div className="open-test-title">
@@ -79,10 +82,17 @@ function OpenTestRow({
           ariaLabel={`Tiến độ ${title}`}
         />
       </div>
-      <span className={`badge timer${seconds < 60 ? ' urgent' : ''}`} role="timer">
-        <Clock size={15} aria-hidden="true" />
-        Còn {formatTime(seconds)}
-      </span>
+      {seconds === null ? (
+        <span className="badge neutral">
+          <Clock size={15} aria-hidden="true" />
+          {assessmentDuration(null)}
+        </span>
+      ) : (
+        <span className={`badge timer${seconds < 60 ? ' urgent' : ''}`} role="timer">
+          <Clock size={15} aria-hidden="true" />
+          Còn {formatTime(seconds)}
+        </span>
+      )}
       <Link
         className="button"
         to={`/attempts/${attempt.attemptId}`}
@@ -94,22 +104,29 @@ function OpenTestRow({
   );
 }
 
+const OPEN_TESTS_PREVIEW = 5;
+
 function OpenTests({ assessments }: { assessments: Schema<'Assessment'>[] }) {
   const { data: attempts, error, retry } = useOpenAttempts();
+  const [showAll, setShowAll] = useState(false);
   const byId = new Map(assessments.map((item) => [item.assessmentId, item]));
-  const tests = (attempts ?? [])
-    .flatMap(({ attempt, seconds }) => {
-      const assessment = byId.get(attempt.assessmentId);
-      return seconds === null || assessment?.type === 'EXERCISE'
-        ? []
-        : [{ attempt, seconds, assessment }];
-    })
-    .sort((a, b) => a.seconds - b.seconds);
+  const open = (attempts ?? []).map(({ attempt, seconds }) => ({
+    attempt,
+    seconds,
+    assessment: byId.get(attempt.assessmentId),
+  }));
+  // Soonest deadline first; untimed attempts follow in the server's newest-first order.
+  const timed = open
+    .filter(({ seconds }) => seconds !== null)
+    .sort((a, b) => a.seconds! - b.seconds!);
+  const tests = [...timed, ...open.filter(({ seconds }) => seconds === null)];
+  // Untimed attempts never expire and can pile up; running clocks are never hidden.
+  const visible = showAll ? tests : tests.slice(0, Math.max(OPEN_TESTS_PREVIEW, timed.length));
 
   if (error)
     return (
       <div className="notice between" role="alert">
-        Chưa tải được các bài kiểm tra đang làm.
+        Chưa tải được các bài đang làm dở.
         <button type="button" className="text-button" onClick={retry}>
           Thử lại
         </button>
@@ -122,9 +139,14 @@ function OpenTests({ assessments }: { assessments: Schema<'Assessment'>[] }) {
         <h2 id="open-tests-title">Bài đang làm dở</h2>
         <Badge tone="primary">{tests.length} lượt</Badge>
       </div>
-      {tests.map((test) => (
+      {visible.map((test) => (
         <OpenTestRow key={test.attempt.attemptId} {...test} />
       ))}
+      {visible.length < tests.length && (
+        <button type="button" className="text-link-action" onClick={() => setShowAll(true)}>
+          Xem tất cả {tests.length} lượt
+        </button>
+      )}
     </section>
   );
 }
