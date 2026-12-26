@@ -1,0 +1,73 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-12-26T09:33:34.716331+00:00",
+  "kind": "STATISTICS_SOURCE_OUTAGES",
+  "checks": [
+    {
+      "case": "Statistics source outage content",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "content recovers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics source recovery content",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics source outage assessment-live",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "assessment-live recovers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics source recovery assessment-live",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics source outage user",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "user recovers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics source recovery user",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics DB outage assessment",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics DB recovery assessment",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics DB outage progress",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics DB recovery progress",
+      "expected": true,
+      "actual": true
+    }
+  ],
+  "finishedAt": "2026-12-26T09:36:17.795819+00:00"
+}

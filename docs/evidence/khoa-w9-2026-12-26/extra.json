@@ -1,0 +1,5382 @@
+{
+  "status": "PASS",
+  "environment": "ISOLATED_DOCKER_TEST",
+  "startedAt": "2026-12-26T09:36:18.880542+00:00",
+  "checks": [
+    {
+      "case": "Baseline Admin Users stable total page 0",
+      "expected": 11,
+      "actual": 11
+    },
+    {
+      "case": "Baseline Admin Users page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Baseline Admin Users page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Baseline Admin Users complete page 0",
+      "expected": 11,
+      "actual": 11
+    },
+    {
+      "case": "Baseline Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Users all rows read",
+      "expected": 11,
+      "actual": 11
+    },
+    {
+      "case": "Baseline Admin Courses stable total page 0",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "case": "Baseline Admin Courses page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Baseline Admin Courses page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Baseline Admin Courses complete page 0",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "case": "Baseline Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline Admin Courses all rows read",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "case": "Signed Progress -> user /internal/v1/learners/cohort",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "Baseline owner cohort stable total page 0",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "case": "Baseline owner cohort page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Baseline owner cohort page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Baseline owner cohort complete page 0",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "case": "Baseline owner cohort stable global page 0",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "case": "Baseline owner cohort unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline owner cohort unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline owner cohort unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline owner cohort unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline owner cohort unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline owner cohort unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline owner cohort unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline owner cohort unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline owner cohort unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline owner cohort unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Baseline owner cohort all rows read",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "case": "Baseline cohort matches independent Admin Learners",
+      "expected": [
+        "074cf26c-1534-4331-b40c-286933e9cec6",
+        "0c57d863-cbab-40de-8d8a-db76efb95940",
+        "28b0f09f-c7be-4ec7-8991-ee2185f6103f",
+        "2ecfd6cc-f711-4465-a173-1bef224063eb",
+        "3238b2c8-2318-426b-b494-c2476ad6e923",
+        "404a9d35-6552-4eb4-b830-dab67862de6c",
+        "70893590-5bd7-426e-bb7b-cc98322ccdae",
+        "71168b30-cd3f-41e7-82d6-82059462017a",
+        "7a3c62b0-c69a-4eab-bbba-8814a13ccf7f",
+        "bcbbbcd3-85fc-4d2a-ab40-4f3de0d8ce15"
+      ],
+      "actual": [
+        "074cf26c-1534-4331-b40c-286933e9cec6",
+        "0c57d863-cbab-40de-8d8a-db76efb95940",
+        "28b0f09f-c7be-4ec7-8991-ee2185f6103f",
+        "2ecfd6cc-f711-4465-a173-1bef224063eb",
+        "3238b2c8-2318-426b-b494-c2476ad6e923",
+        "404a9d35-6552-4eb4-b830-dab67862de6c",
+        "70893590-5bd7-426e-bb7b-cc98322ccdae",
+        "71168b30-cd3f-41e7-82d6-82059462017a",
+        "7a3c62b0-c69a-4eab-bbba-8814a13ccf7f",
+        "bcbbbcd3-85fc-4d2a-ab40-4f3de0d8ce15"
+      ]
+    },
+    {
+      "case": "Baseline global equals independent Learner count",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Registered fixture is Learner",
+      "expected": "LEARNER",
+      "actual": "LEARNER"
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Created Course remains hidden",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Import parent Lessons stable total page 0",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "case": "Import parent Lessons page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Import parent Lessons page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Import parent Lessons complete page 0",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "case": "Import parent Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Import parent Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Import parent Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Import parent Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Import parent Lessons all rows read",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "case": "Admin Vocabulary stable total page 0",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "case": "Admin Vocabulary page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Admin Vocabulary page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Admin Vocabulary complete page 0",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary all rows read",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "case": "Fresh import Lesson has no Vocabulary",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "Macro has unsupported-type error",
+      "expected": "UNSUPPORTED_FILE_TYPE",
+      "actual": "UNSUPPORTED_FILE_TYPE"
+    },
+    {
+      "case": "Macro disguised as XLSX REJECTED",
+      "expected": "REJECTED",
+      "actual": "REJECTED"
+    },
+    {
+      "case": "Macro disguised as XLSX createdCount",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Macro disguised as XLSX createdIds",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "case": "Admin Vocabulary stable total page 0",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "case": "Admin Vocabulary page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Admin Vocabulary page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Admin Vocabulary complete page 0",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary all rows read",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "case": "Macro rejection preserves all Vocabulary rows",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Original XLSX accepted",
+      "expected": "SUCCESS",
+      "actual": "SUCCESS"
+    },
+    {
+      "case": "Original XLSX imports two fixture rows",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "case": "Original XLSX has two distinct IDs",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "case": "Admin Vocabulary stable total page 0",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "case": "Admin Vocabulary page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Admin Vocabulary page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Admin Vocabulary complete page 0",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary all rows read",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "case": "Valid import adds exactly returned IDs",
+      "expected": [
+        "bb323762-1c5b-4d7b-a45a-6d74be4fa751",
+        "be80ee8a-c1b3-40ff-a584-8bf1264a97d6"
+      ],
+      "actual": [
+        "bb323762-1c5b-4d7b-a45a-6d74be4fa751",
+        "be80ee8a-c1b3-40ff-a584-8bf1264a97d6"
+      ]
+    },
+    {
+      "case": "Valid import preserves existing rows",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Valid import rows belong to target Lesson",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Imported content matches the checked-in XLSX cells",
+      "expected": [
+        [
+          "book",
+          "sách",
+          null,
+          null
+        ],
+        [
+          "hello",
+          "xin chào",
+          "Hello, Khoa!",
+          "həˈləʊ"
+        ]
+      ],
+      "actual": [
+        [
+          "book",
+          "sách",
+          null,
+          null
+        ],
+        [
+          "hello",
+          "xin chào",
+          "Hello, Khoa!",
+          "həˈləʊ"
+        ]
+      ]
+    },
+    {
+      "case": "Invalid XLSX REJECTED",
+      "expected": "REJECTED",
+      "actual": "REJECTED"
+    },
+    {
+      "case": "Invalid XLSX createdCount",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Invalid XLSX createdIds",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "case": "Invalid XLSX has validation errors",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary stable total page 0",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "case": "Admin Vocabulary page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Admin Vocabulary page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Admin Vocabulary complete page 0",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin Vocabulary all rows read",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "case": "Invalid XLSX atomic: full Vocabulary snapshot unchanged",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users stable total page 0",
+      "expected": 102,
+      "actual": 102
+    },
+    {
+      "case": "Final Admin Users page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Final Admin Users page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Final Admin Users complete page 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users stable total page 1",
+      "expected": 102,
+      "actual": 102
+    },
+    {
+      "case": "Final Admin Users page index 1",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": "Final Admin Users page size 1",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Final Admin Users complete page 1",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Users all rows read",
+      "expected": 102,
+      "actual": 102
+    },
+    {
+      "case": "All registered fixture Learners are unique",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Independent Admin Learner set equals baseline plus registrations",
+      "expected": [
+        "0313668e-af8f-40f5-ade1-98e3d27e2872",
+        "074cf26c-1534-4331-b40c-286933e9cec6",
+        "07c67b2e-fc0e-4842-9e04-6ba7e49be833",
+        "07d4b238-7fdf-4c7f-a71a-9610f12b7556",
+        "0c57d863-cbab-40de-8d8a-db76efb95940",
+        "0e6f28a9-8835-4a9d-953b-27f931925d20",
+        "0ecbc83f-af45-4b89-ad7d-dcb893acd395",
+        "1be11af0-30e2-4fdc-8cf3-22b66834a01b",
+        "20edd72f-33e3-4205-8213-9ce637ec1a13",
+        "2366c6ca-b072-4bdf-90ad-04c561cc1176",
+        "2502e894-109a-4a58-9432-b8cdec076cf0",
+        "257f2b2c-2fe6-4d63-86ed-49365fae46b0",
+        "28b0f09f-c7be-4ec7-8991-ee2185f6103f",
+        "28ef3f23-4763-42f2-a00f-719eb3593559",
+        "291b9cc2-bee9-4d21-8409-0f5e846122d6",
+        "2d9cfbc9-f687-40ae-8e6b-637283046457",
+        "2ecfd6cc-f711-4465-a173-1bef224063eb",
+        "31c57637-6344-47f1-a5f5-f4d7b3121fe2",
+        "3238b2c8-2318-426b-b494-c2476ad6e923",
+        "335e9f5c-2eb3-47c6-b2c0-9495f0b3eca7",
+        "397d12a4-195b-41c3-bcda-76ac4196c333",
+        "3ba89114-afbb-41c1-aba8-33c380ac1cca",
+        "3bd19d6e-3310-47b0-b6a7-ed2a389c301a",
+        "3d4c4a84-0fe2-4bc5-9e4a-7873226bb51e",
+        "3e079d8a-ff76-48b1-bb91-d51bebf539c6",
+        "3f2a62e7-3447-48f2-9fc5-779861641475",
+        "404a9d35-6552-4eb4-b830-dab67862de6c",
+        "4297269f-0896-4803-b322-b1dbb73488f2",
+        "445e67d4-c009-46e0-95d4-a1c37ca2c591",
+        "464974e3-dcea-435c-b029-a0db7296aeb3",
+        "4dd255aa-3f4f-46c9-81fe-5d82d6334047",
+        "5562354e-1c36-432f-a29b-d7994d9ca7bf",
+        "55d9ac4b-7c83-400e-a4f7-616491c2048d",
+        "59e6c288-e967-4067-bb64-455690efd30b",
+        "5a510b8a-4972-4b67-a632-bd98c298d0ff",
+        "5d71d00b-3f05-4a02-aaf4-dedd626e430a",
+        "60e0f2e0-17f8-4d79-a181-52711ee750d0",
+        "64ff2972-e57b-4596-91e3-f2140a54c2f7",
+        "6502984c-1408-431b-8916-c543e97f2cde",
+        "6a8a832e-ab2f-4a3f-821c-c52c8de9aaa3",
+        "6aeaa2e7-a831-4948-a87c-5a74f41abdbb",
+        "70893590-5bd7-426e-bb7b-cc98322ccdae",
+        "71168b30-cd3f-41e7-82d6-82059462017a",
+        "765ed72a-3e97-4f52-9d7d-fc494bfe3213",
+        "7a3c62b0-c69a-4eab-bbba-8814a13ccf7f",
+        "7a52fa81-f0bc-4129-9cab-668b67c34d29",
+        "7fff453e-d877-4571-9c8b-6a4c3bb8185c",
+        "81358d22-2d55-4f85-bb50-2f392064dc98",
+        "81984a54-de15-4243-ba7f-e5071a2a2e9e",
+        "85ad02c6-d003-4e56-8f1f-d5af37def43e",
+        "895db2cd-281d-4682-a036-5eb472209e43",
+        "8ad4c21a-e37e-416d-91b2-952435f24c47",
+        "92078200-bdc3-4ef9-9501-dab3c865cbb6",
+        "92c3e6e0-516c-4350-8e3b-5b6d5ad184a0",
+        "988ad8f6-6a8d-4bf8-8d87-79e1c0842232",
+        "9920a800-55fe-4b86-bcd5-7f5f64f0cb32",
+        "9a1f7a4e-7591-4c97-98c2-362713b6030a",
+        "9d7e2adf-e2dc-4e5f-9991-57a983943029",
+        "9fb71ffc-c1d9-43c6-9c49-09617ee85bb9",
+        "a2ca34ac-c915-45c6-a324-6ef234a26320",
+        "a3621340-d05d-46fa-9d45-6140a65ac5e9",
+        "a64defe9-0b8b-46d8-978e-cb96e7b7c9c0",
+        "a659d285-7b76-4051-ba11-86fa1021d05a",
+        "a84749b5-f53e-4db8-8d09-a7739831f1ec",
+        "a88b605d-d7d1-4913-9f77-5f69438f7290",
+        "a9f67fa3-6c9a-424d-a226-5bbd2895d7c3",
+        "aeb8bd60-23b3-42ca-bdf5-dc068d7c8022",
+        "af4d5b85-af1d-4b36-b078-69da62672f67",
+        "b087b966-c11e-4a36-bca7-5e1b2b4678dc",
+        "b7efbe0d-1599-4387-9f60-1a0e10543ffe",
+        "bcbbbcd3-85fc-4d2a-ab40-4f3de0d8ce15",
+        "bff9e3e6-ad11-43ac-89ad-b0c612bcd975",
+        "c388cf89-42a7-46c1-894d-442d3b6ef684",
+        "c3d4df0c-849c-4552-9d5b-919ca613e74e",
+        "c3e5f5f9-1f10-474e-b9d3-91d685ca4906",
+        "c4583799-ba6a-4338-bfc9-4cf23b478fb0",
+        "c516112f-2333-497a-a8a4-4315af62cff5",
+        "c689a4fe-a2f8-4bf3-8308-ed48fd568ac8",
+        "c82b9adf-6214-4f7f-a48b-6c954a1c73e4",
+        "ce923976-a227-460b-83df-69d12b5f063e",
+        "d0a2a5d6-0ebf-415a-a0c0-c94802818589",
+        "d600181b-0a48-4e92-9968-9688f5d9656d",
+        "db524244-07f9-4cb8-8d7a-216762c7066d",
+        "e0476df9-0c67-4680-9ae3-94c35977d7d6",
+        "e16ff787-23c0-4082-9333-65d5fd46668b",
+        "e25c9add-ca00-43fc-9ea6-c0d5a0375efa",
+        "e2ca625e-944b-4080-82e9-e393abfa11ae",
+        "e3615cde-e3b0-4f21-8595-f7d961f29453",
+        "e3f93aa2-47a1-4153-af89-9cc7452c04e1",
+        "e7181f18-4064-45f9-b71e-f95a0c4caa8e",
+        "e7ff696a-e508-4611-8b8f-198358fc0d0f",
+        "e882e339-1880-47be-9cbe-8511381e5eda",
+        "f3034fb7-bcbd-43c2-b89a-3cb5ae30dffc",
+        "f4c895dc-2005-4978-9a69-664a68f8d5d7",
+        "f61a717c-dfae-4539-a543-1c0dd36362de",
+        "f68f362e-1191-419e-bc4d-dcaef9a3e968",
+        "f8b9b6c3-2a91-4563-ae2e-de1415f16603",
+        "fafe7989-6e12-4f61-8bad-40d93b627a84",
+        "fb37a970-7a82-4802-a7fd-937cf6c3aff1",
+        "fec26f04-28ce-4f7a-bf8a-b75bfa672fb2",
+        "ff69eb44-ac18-404b-98af-aac68ba773e9"
+      ],
+      "actual": [
+        "0313668e-af8f-40f5-ade1-98e3d27e2872",
+        "074cf26c-1534-4331-b40c-286933e9cec6",
+        "07c67b2e-fc0e-4842-9e04-6ba7e49be833",
+        "07d4b238-7fdf-4c7f-a71a-9610f12b7556",
+        "0c57d863-cbab-40de-8d8a-db76efb95940",
+        "0e6f28a9-8835-4a9d-953b-27f931925d20",
+        "0ecbc83f-af45-4b89-ad7d-dcb893acd395",
+        "1be11af0-30e2-4fdc-8cf3-22b66834a01b",
+        "20edd72f-33e3-4205-8213-9ce637ec1a13",
+        "2366c6ca-b072-4bdf-90ad-04c561cc1176",
+        "2502e894-109a-4a58-9432-b8cdec076cf0",
+        "257f2b2c-2fe6-4d63-86ed-49365fae46b0",
+        "28b0f09f-c7be-4ec7-8991-ee2185f6103f",
+        "28ef3f23-4763-42f2-a00f-719eb3593559",
+        "291b9cc2-bee9-4d21-8409-0f5e846122d6",
+        "2d9cfbc9-f687-40ae-8e6b-637283046457",
+        "2ecfd6cc-f711-4465-a173-1bef224063eb",
+        "31c57637-6344-47f1-a5f5-f4d7b3121fe2",
+        "3238b2c8-2318-426b-b494-c2476ad6e923",
+        "335e9f5c-2eb3-47c6-b2c0-9495f0b3eca7",
+        "397d12a4-195b-41c3-bcda-76ac4196c333",
+        "3ba89114-afbb-41c1-aba8-33c380ac1cca",
+        "3bd19d6e-3310-47b0-b6a7-ed2a389c301a",
+        "3d4c4a84-0fe2-4bc5-9e4a-7873226bb51e",
+        "3e079d8a-ff76-48b1-bb91-d51bebf539c6",
+        "3f2a62e7-3447-48f2-9fc5-779861641475",
+        "404a9d35-6552-4eb4-b830-dab67862de6c",
+        "4297269f-0896-4803-b322-b1dbb73488f2",
+        "445e67d4-c009-46e0-95d4-a1c37ca2c591",
+        "464974e3-dcea-435c-b029-a0db7296aeb3",
+        "4dd255aa-3f4f-46c9-81fe-5d82d6334047",
+        "5562354e-1c36-432f-a29b-d7994d9ca7bf",
+        "55d9ac4b-7c83-400e-a4f7-616491c2048d",
+        "59e6c288-e967-4067-bb64-455690efd30b",
+        "5a510b8a-4972-4b67-a632-bd98c298d0ff",
+        "5d71d00b-3f05-4a02-aaf4-dedd626e430a",
+        "60e0f2e0-17f8-4d79-a181-52711ee750d0",
+        "64ff2972-e57b-4596-91e3-f2140a54c2f7",
+        "6502984c-1408-431b-8916-c543e97f2cde",
+        "6a8a832e-ab2f-4a3f-821c-c52c8de9aaa3",
+        "6aeaa2e7-a831-4948-a87c-5a74f41abdbb",
+        "70893590-5bd7-426e-bb7b-cc98322ccdae",
+        "71168b30-cd3f-41e7-82d6-82059462017a",
+        "765ed72a-3e97-4f52-9d7d-fc494bfe3213",
+        "7a3c62b0-c69a-4eab-bbba-8814a13ccf7f",
+        "7a52fa81-f0bc-4129-9cab-668b67c34d29",
+        "7fff453e-d877-4571-9c8b-6a4c3bb8185c",
+        "81358d22-2d55-4f85-bb50-2f392064dc98",
+        "81984a54-de15-4243-ba7f-e5071a2a2e9e",
+        "85ad02c6-d003-4e56-8f1f-d5af37def43e",
+        "895db2cd-281d-4682-a036-5eb472209e43",
+        "8ad4c21a-e37e-416d-91b2-952435f24c47",
+        "92078200-bdc3-4ef9-9501-dab3c865cbb6",
+        "92c3e6e0-516c-4350-8e3b-5b6d5ad184a0",
+        "988ad8f6-6a8d-4bf8-8d87-79e1c0842232",
+        "9920a800-55fe-4b86-bcd5-7f5f64f0cb32",
+        "9a1f7a4e-7591-4c97-98c2-362713b6030a",
+        "9d7e2adf-e2dc-4e5f-9991-57a983943029",
+        "9fb71ffc-c1d9-43c6-9c49-09617ee85bb9",
+        "a2ca34ac-c915-45c6-a324-6ef234a26320",
+        "a3621340-d05d-46fa-9d45-6140a65ac5e9",
+        "a64defe9-0b8b-46d8-978e-cb96e7b7c9c0",
+        "a659d285-7b76-4051-ba11-86fa1021d05a",
+        "a84749b5-f53e-4db8-8d09-a7739831f1ec",
+        "a88b605d-d7d1-4913-9f77-5f69438f7290",
+        "a9f67fa3-6c9a-424d-a226-5bbd2895d7c3",
+        "aeb8bd60-23b3-42ca-bdf5-dc068d7c8022",
+        "af4d5b85-af1d-4b36-b078-69da62672f67",
+        "b087b966-c11e-4a36-bca7-5e1b2b4678dc",
+        "b7efbe0d-1599-4387-9f60-1a0e10543ffe",
+        "bcbbbcd3-85fc-4d2a-ab40-4f3de0d8ce15",
+        "bff9e3e6-ad11-43ac-89ad-b0c612bcd975",
+        "c388cf89-42a7-46c1-894d-442d3b6ef684",
+        "c3d4df0c-849c-4552-9d5b-919ca613e74e",
+        "c3e5f5f9-1f10-474e-b9d3-91d685ca4906",
+        "c4583799-ba6a-4338-bfc9-4cf23b478fb0",
+        "c516112f-2333-497a-a8a4-4315af62cff5",
+        "c689a4fe-a2f8-4bf3-8308-ed48fd568ac8",
+        "c82b9adf-6214-4f7f-a48b-6c954a1c73e4",
+        "ce923976-a227-460b-83df-69d12b5f063e",
+        "d0a2a5d6-0ebf-415a-a0c0-c94802818589",
+        "d600181b-0a48-4e92-9968-9688f5d9656d",
+        "db524244-07f9-4cb8-8d7a-216762c7066d",
+        "e0476df9-0c67-4680-9ae3-94c35977d7d6",
+        "e16ff787-23c0-4082-9333-65d5fd46668b",
+        "e25c9add-ca00-43fc-9ea6-c0d5a0375efa",
+        "e2ca625e-944b-4080-82e9-e393abfa11ae",
+        "e3615cde-e3b0-4f21-8595-f7d961f29453",
+        "e3f93aa2-47a1-4153-af89-9cc7452c04e1",
+        "e7181f18-4064-45f9-b71e-f95a0c4caa8e",
+        "e7ff696a-e508-4611-8b8f-198358fc0d0f",
+        "e882e339-1880-47be-9cbe-8511381e5eda",
+        "f3034fb7-bcbd-43c2-b89a-3cb5ae30dffc",
+        "f4c895dc-2005-4978-9a69-664a68f8d5d7",
+        "f61a717c-dfae-4539-a543-1c0dd36362de",
+        "f68f362e-1191-419e-bc4d-dcaef9a3e968",
+        "f8b9b6c3-2a91-4563-ae2e-de1415f16603",
+        "fafe7989-6e12-4f61-8bad-40d93b627a84",
+        "fb37a970-7a82-4802-a7fd-937cf6c3aff1",
+        "fec26f04-28ce-4f7a-bf8a-b75bfa672fb2",
+        "ff69eb44-ac18-404b-98af-aac68ba773e9"
+      ]
+    },
+    {
+      "case": "Signed Progress -> user /internal/v1/learners/cohort",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "Owner cohort >100 stable total page 0",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Owner cohort >100 page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Owner cohort >100 page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Owner cohort >100 complete page 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Owner cohort >100 stable global page 0",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Signed Progress -> user /internal/v1/learners/cohort",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "Owner cohort >100 stable total page 1",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Owner cohort >100 page index 1",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": "Owner cohort >100 page size 1",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Owner cohort >100 complete page 1",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": "Owner cohort >100 stable global page 1",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Owner cohort >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort >100 all rows read",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Owner cohort requires multiple size100 pages",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort has more than100 Learners",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner cohort includes every Learner exactly once",
+      "expected": [
+        "0313668e-af8f-40f5-ade1-98e3d27e2872",
+        "074cf26c-1534-4331-b40c-286933e9cec6",
+        "07c67b2e-fc0e-4842-9e04-6ba7e49be833",
+        "07d4b238-7fdf-4c7f-a71a-9610f12b7556",
+        "0c57d863-cbab-40de-8d8a-db76efb95940",
+        "0e6f28a9-8835-4a9d-953b-27f931925d20",
+        "0ecbc83f-af45-4b89-ad7d-dcb893acd395",
+        "1be11af0-30e2-4fdc-8cf3-22b66834a01b",
+        "20edd72f-33e3-4205-8213-9ce637ec1a13",
+        "2366c6ca-b072-4bdf-90ad-04c561cc1176",
+        "2502e894-109a-4a58-9432-b8cdec076cf0",
+        "257f2b2c-2fe6-4d63-86ed-49365fae46b0",
+        "28b0f09f-c7be-4ec7-8991-ee2185f6103f",
+        "28ef3f23-4763-42f2-a00f-719eb3593559",
+        "291b9cc2-bee9-4d21-8409-0f5e846122d6",
+        "2d9cfbc9-f687-40ae-8e6b-637283046457",
+        "2ecfd6cc-f711-4465-a173-1bef224063eb",
+        "31c57637-6344-47f1-a5f5-f4d7b3121fe2",
+        "3238b2c8-2318-426b-b494-c2476ad6e923",
+        "335e9f5c-2eb3-47c6-b2c0-9495f0b3eca7",
+        "397d12a4-195b-41c3-bcda-76ac4196c333",
+        "3ba89114-afbb-41c1-aba8-33c380ac1cca",
+        "3bd19d6e-3310-47b0-b6a7-ed2a389c301a",
+        "3d4c4a84-0fe2-4bc5-9e4a-7873226bb51e",
+        "3e079d8a-ff76-48b1-bb91-d51bebf539c6",
+        "3f2a62e7-3447-48f2-9fc5-779861641475",
+        "404a9d35-6552-4eb4-b830-dab67862de6c",
+        "4297269f-0896-4803-b322-b1dbb73488f2",
+        "445e67d4-c009-46e0-95d4-a1c37ca2c591",
+        "464974e3-dcea-435c-b029-a0db7296aeb3",
+        "4dd255aa-3f4f-46c9-81fe-5d82d6334047",
+        "5562354e-1c36-432f-a29b-d7994d9ca7bf",
+        "55d9ac4b-7c83-400e-a4f7-616491c2048d",
+        "59e6c288-e967-4067-bb64-455690efd30b",
+        "5a510b8a-4972-4b67-a632-bd98c298d0ff",
+        "5d71d00b-3f05-4a02-aaf4-dedd626e430a",
+        "60e0f2e0-17f8-4d79-a181-52711ee750d0",
+        "64ff2972-e57b-4596-91e3-f2140a54c2f7",
+        "6502984c-1408-431b-8916-c543e97f2cde",
+        "6a8a832e-ab2f-4a3f-821c-c52c8de9aaa3",
+        "6aeaa2e7-a831-4948-a87c-5a74f41abdbb",
+        "70893590-5bd7-426e-bb7b-cc98322ccdae",
+        "71168b30-cd3f-41e7-82d6-82059462017a",
+        "765ed72a-3e97-4f52-9d7d-fc494bfe3213",
+        "7a3c62b0-c69a-4eab-bbba-8814a13ccf7f",
+        "7a52fa81-f0bc-4129-9cab-668b67c34d29",
+        "7fff453e-d877-4571-9c8b-6a4c3bb8185c",
+        "81358d22-2d55-4f85-bb50-2f392064dc98",
+        "81984a54-de15-4243-ba7f-e5071a2a2e9e",
+        "85ad02c6-d003-4e56-8f1f-d5af37def43e",
+        "895db2cd-281d-4682-a036-5eb472209e43",
+        "8ad4c21a-e37e-416d-91b2-952435f24c47",
+        "92078200-bdc3-4ef9-9501-dab3c865cbb6",
+        "92c3e6e0-516c-4350-8e3b-5b6d5ad184a0",
+        "988ad8f6-6a8d-4bf8-8d87-79e1c0842232",
+        "9920a800-55fe-4b86-bcd5-7f5f64f0cb32",
+        "9a1f7a4e-7591-4c97-98c2-362713b6030a",
+        "9d7e2adf-e2dc-4e5f-9991-57a983943029",
+        "9fb71ffc-c1d9-43c6-9c49-09617ee85bb9",
+        "a2ca34ac-c915-45c6-a324-6ef234a26320",
+        "a3621340-d05d-46fa-9d45-6140a65ac5e9",
+        "a64defe9-0b8b-46d8-978e-cb96e7b7c9c0",
+        "a659d285-7b76-4051-ba11-86fa1021d05a",
+        "a84749b5-f53e-4db8-8d09-a7739831f1ec",
+        "a88b605d-d7d1-4913-9f77-5f69438f7290",
+        "a9f67fa3-6c9a-424d-a226-5bbd2895d7c3",
+        "aeb8bd60-23b3-42ca-bdf5-dc068d7c8022",
+        "af4d5b85-af1d-4b36-b078-69da62672f67",
+        "b087b966-c11e-4a36-bca7-5e1b2b4678dc",
+        "b7efbe0d-1599-4387-9f60-1a0e10543ffe",
+        "bcbbbcd3-85fc-4d2a-ab40-4f3de0d8ce15",
+        "bff9e3e6-ad11-43ac-89ad-b0c612bcd975",
+        "c388cf89-42a7-46c1-894d-442d3b6ef684",
+        "c3d4df0c-849c-4552-9d5b-919ca613e74e",
+        "c3e5f5f9-1f10-474e-b9d3-91d685ca4906",
+        "c4583799-ba6a-4338-bfc9-4cf23b478fb0",
+        "c516112f-2333-497a-a8a4-4315af62cff5",
+        "c689a4fe-a2f8-4bf3-8308-ed48fd568ac8",
+        "c82b9adf-6214-4f7f-a48b-6c954a1c73e4",
+        "ce923976-a227-460b-83df-69d12b5f063e",
+        "d0a2a5d6-0ebf-415a-a0c0-c94802818589",
+        "d600181b-0a48-4e92-9968-9688f5d9656d",
+        "db524244-07f9-4cb8-8d7a-216762c7066d",
+        "e0476df9-0c67-4680-9ae3-94c35977d7d6",
+        "e16ff787-23c0-4082-9333-65d5fd46668b",
+        "e25c9add-ca00-43fc-9ea6-c0d5a0375efa",
+        "e2ca625e-944b-4080-82e9-e393abfa11ae",
+        "e3615cde-e3b0-4f21-8595-f7d961f29453",
+        "e3f93aa2-47a1-4153-af89-9cc7452c04e1",
+        "e7181f18-4064-45f9-b71e-f95a0c4caa8e",
+        "e7ff696a-e508-4611-8b8f-198358fc0d0f",
+        "e882e339-1880-47be-9cbe-8511381e5eda",
+        "f3034fb7-bcbd-43c2-b89a-3cb5ae30dffc",
+        "f4c895dc-2005-4978-9a69-664a68f8d5d7",
+        "f61a717c-dfae-4539-a543-1c0dd36362de",
+        "f68f362e-1191-419e-bc4d-dcaef9a3e968",
+        "f8b9b6c3-2a91-4563-ae2e-de1415f16603",
+        "fafe7989-6e12-4f61-8bad-40d93b627a84",
+        "fb37a970-7a82-4802-a7fd-937cf6c3aff1",
+        "fec26f04-28ce-4f7a-bf8a-b75bfa672fb2",
+        "ff69eb44-ac18-404b-98af-aac68ba773e9"
+      ],
+      "actual": [
+        "0313668e-af8f-40f5-ade1-98e3d27e2872",
+        "074cf26c-1534-4331-b40c-286933e9cec6",
+        "07c67b2e-fc0e-4842-9e04-6ba7e49be833",
+        "07d4b238-7fdf-4c7f-a71a-9610f12b7556",
+        "0c57d863-cbab-40de-8d8a-db76efb95940",
+        "0e6f28a9-8835-4a9d-953b-27f931925d20",
+        "0ecbc83f-af45-4b89-ad7d-dcb893acd395",
+        "1be11af0-30e2-4fdc-8cf3-22b66834a01b",
+        "20edd72f-33e3-4205-8213-9ce637ec1a13",
+        "2366c6ca-b072-4bdf-90ad-04c561cc1176",
+        "2502e894-109a-4a58-9432-b8cdec076cf0",
+        "257f2b2c-2fe6-4d63-86ed-49365fae46b0",
+        "28b0f09f-c7be-4ec7-8991-ee2185f6103f",
+        "28ef3f23-4763-42f2-a00f-719eb3593559",
+        "291b9cc2-bee9-4d21-8409-0f5e846122d6",
+        "2d9cfbc9-f687-40ae-8e6b-637283046457",
+        "2ecfd6cc-f711-4465-a173-1bef224063eb",
+        "31c57637-6344-47f1-a5f5-f4d7b3121fe2",
+        "3238b2c8-2318-426b-b494-c2476ad6e923",
+        "335e9f5c-2eb3-47c6-b2c0-9495f0b3eca7",
+        "397d12a4-195b-41c3-bcda-76ac4196c333",
+        "3ba89114-afbb-41c1-aba8-33c380ac1cca",
+        "3bd19d6e-3310-47b0-b6a7-ed2a389c301a",
+        "3d4c4a84-0fe2-4bc5-9e4a-7873226bb51e",
+        "3e079d8a-ff76-48b1-bb91-d51bebf539c6",
+        "3f2a62e7-3447-48f2-9fc5-779861641475",
+        "404a9d35-6552-4eb4-b830-dab67862de6c",
+        "4297269f-0896-4803-b322-b1dbb73488f2",
+        "445e67d4-c009-46e0-95d4-a1c37ca2c591",
+        "464974e3-dcea-435c-b029-a0db7296aeb3",
+        "4dd255aa-3f4f-46c9-81fe-5d82d6334047",
+        "5562354e-1c36-432f-a29b-d7994d9ca7bf",
+        "55d9ac4b-7c83-400e-a4f7-616491c2048d",
+        "59e6c288-e967-4067-bb64-455690efd30b",
+        "5a510b8a-4972-4b67-a632-bd98c298d0ff",
+        "5d71d00b-3f05-4a02-aaf4-dedd626e430a",
+        "60e0f2e0-17f8-4d79-a181-52711ee750d0",
+        "64ff2972-e57b-4596-91e3-f2140a54c2f7",
+        "6502984c-1408-431b-8916-c543e97f2cde",
+        "6a8a832e-ab2f-4a3f-821c-c52c8de9aaa3",
+        "6aeaa2e7-a831-4948-a87c-5a74f41abdbb",
+        "70893590-5bd7-426e-bb7b-cc98322ccdae",
+        "71168b30-cd3f-41e7-82d6-82059462017a",
+        "765ed72a-3e97-4f52-9d7d-fc494bfe3213",
+        "7a3c62b0-c69a-4eab-bbba-8814a13ccf7f",
+        "7a52fa81-f0bc-4129-9cab-668b67c34d29",
+        "7fff453e-d877-4571-9c8b-6a4c3bb8185c",
+        "81358d22-2d55-4f85-bb50-2f392064dc98",
+        "81984a54-de15-4243-ba7f-e5071a2a2e9e",
+        "85ad02c6-d003-4e56-8f1f-d5af37def43e",
+        "895db2cd-281d-4682-a036-5eb472209e43",
+        "8ad4c21a-e37e-416d-91b2-952435f24c47",
+        "92078200-bdc3-4ef9-9501-dab3c865cbb6",
+        "92c3e6e0-516c-4350-8e3b-5b6d5ad184a0",
+        "988ad8f6-6a8d-4bf8-8d87-79e1c0842232",
+        "9920a800-55fe-4b86-bcd5-7f5f64f0cb32",
+        "9a1f7a4e-7591-4c97-98c2-362713b6030a",
+        "9d7e2adf-e2dc-4e5f-9991-57a983943029",
+        "9fb71ffc-c1d9-43c6-9c49-09617ee85bb9",
+        "a2ca34ac-c915-45c6-a324-6ef234a26320",
+        "a3621340-d05d-46fa-9d45-6140a65ac5e9",
+        "a64defe9-0b8b-46d8-978e-cb96e7b7c9c0",
+        "a659d285-7b76-4051-ba11-86fa1021d05a",
+        "a84749b5-f53e-4db8-8d09-a7739831f1ec",
+        "a88b605d-d7d1-4913-9f77-5f69438f7290",
+        "a9f67fa3-6c9a-424d-a226-5bbd2895d7c3",
+        "aeb8bd60-23b3-42ca-bdf5-dc068d7c8022",
+        "af4d5b85-af1d-4b36-b078-69da62672f67",
+        "b087b966-c11e-4a36-bca7-5e1b2b4678dc",
+        "b7efbe0d-1599-4387-9f60-1a0e10543ffe",
+        "bcbbbcd3-85fc-4d2a-ab40-4f3de0d8ce15",
+        "bff9e3e6-ad11-43ac-89ad-b0c612bcd975",
+        "c388cf89-42a7-46c1-894d-442d3b6ef684",
+        "c3d4df0c-849c-4552-9d5b-919ca613e74e",
+        "c3e5f5f9-1f10-474e-b9d3-91d685ca4906",
+        "c4583799-ba6a-4338-bfc9-4cf23b478fb0",
+        "c516112f-2333-497a-a8a4-4315af62cff5",
+        "c689a4fe-a2f8-4bf3-8308-ed48fd568ac8",
+        "c82b9adf-6214-4f7f-a48b-6c954a1c73e4",
+        "ce923976-a227-460b-83df-69d12b5f063e",
+        "d0a2a5d6-0ebf-415a-a0c0-c94802818589",
+        "d600181b-0a48-4e92-9968-9688f5d9656d",
+        "db524244-07f9-4cb8-8d7a-216762c7066d",
+        "e0476df9-0c67-4680-9ae3-94c35977d7d6",
+        "e16ff787-23c0-4082-9333-65d5fd46668b",
+        "e25c9add-ca00-43fc-9ea6-c0d5a0375efa",
+        "e2ca625e-944b-4080-82e9-e393abfa11ae",
+        "e3615cde-e3b0-4f21-8595-f7d961f29453",
+        "e3f93aa2-47a1-4153-af89-9cc7452c04e1",
+        "e7181f18-4064-45f9-b71e-f95a0c4caa8e",
+        "e7ff696a-e508-4611-8b8f-198358fc0d0f",
+        "e882e339-1880-47be-9cbe-8511381e5eda",
+        "f3034fb7-bcbd-43c2-b89a-3cb5ae30dffc",
+        "f4c895dc-2005-4978-9a69-664a68f8d5d7",
+        "f61a717c-dfae-4539-a543-1c0dd36362de",
+        "f68f362e-1191-419e-bc4d-dcaef9a3e968",
+        "f8b9b6c3-2a91-4563-ae2e-de1415f16603",
+        "fafe7989-6e12-4f61-8bad-40d93b627a84",
+        "fb37a970-7a82-4802-a7fd-937cf6c3aff1",
+        "fec26f04-28ce-4f7a-bf8a-b75bfa672fb2",
+        "ff69eb44-ac18-404b-98af-aac68ba773e9"
+      ]
+    },
+    {
+      "case": "Owner global equals baseline plus registrations",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Owner cohort includes BLOCKED fixture Learner",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "New cohort members have null setup",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses stable total page 0",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Final Admin Courses page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Final Admin Courses page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Final Admin Courses complete page 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses stable total page 1",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Final Admin Courses page index 1",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": "Final Admin Courses page size 1",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Final Admin Courses complete page 1",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": "Final Admin Courses unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Final Admin Courses all rows read",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Independent Course set equals baseline plus creations",
+      "expected": [
+        "01f27cfc-9c92-46b7-b0ab-d01d37c49f9b",
+        "048f2672-56af-4036-813c-4fc444771969",
+        "04d1eba2-70f9-4fa5-a982-123e60526808",
+        "07658b63-cbfc-4d08-9982-6dd63183fbd8",
+        "0771e2c6-6eef-4333-8b53-39516b10c08b",
+        "07bb040f-85c9-450a-84c6-978731a55d79",
+        "0bc400fd-3ced-481f-82a5-1db62374a10e",
+        "0cfb6324-3cd3-48ec-bddf-b32c3721c546",
+        "0dfd4cee-77f3-4bde-b5aa-4700d372e0dc",
+        "10000000-0000-4000-8000-000000000001",
+        "1050ab01-01aa-41ea-8d02-aacaefc06eda",
+        "117393f9-5ae7-477f-afb6-d4378af9fbc4",
+        "13b4eee4-600a-4919-bb3f-e207c05d5543",
+        "13e53367-8028-44d1-ae65-82420a117aa3",
+        "1649d815-57e5-469d-adac-fdf9f7307392",
+        "16f6f1f2-90d9-4fd4-9265-9f3fa17e8127",
+        "19c405bf-c6aa-4f90-a1f9-8e51ad0030e7",
+        "1ca0fd97-f6c0-4dff-abbf-448b78d140fe",
+        "1ddff10f-1f13-4c1b-a7c3-89c9fbf594aa",
+        "1ebe1d2b-db42-48be-971a-75bf87fa5916",
+        "20000000-0000-4000-8000-000000000001",
+        "219cfbe1-890b-43c7-8d39-61fb5da5cf72",
+        "2352c3f5-d336-4cbb-ab13-2eafa6c6791c",
+        "2723f8b4-6d34-4440-be60-acbceb69e1f5",
+        "2a34d519-f31e-4bc8-b0db-f6f7d652891f",
+        "2b20267f-0629-4591-82de-64fe77f3d7ef",
+        "345e76dd-804b-4e45-b4cc-1c8e7b32ac4a",
+        "3863f557-2462-4611-8c23-7227ad0b15bd",
+        "38a3c7bc-b43d-450c-bfb4-2a07c2c71d9f",
+        "3d5e177f-a2ac-4b0b-8820-0a56061c7e92",
+        "3f8b392a-fdb8-4257-801f-730b3e90b629",
+        "45aadbac-9078-4ffe-8ed5-6ae3fa080f1a",
+        "49251867-85ab-48f8-ae1b-88dbce4ec0ae",
+        "4dc67c87-3bb3-47a4-aad9-4a9d3ed64ff0",
+        "4f997b62-555b-4415-b48e-4dc9cefa2c2f",
+        "52260c55-c287-4440-8571-e3e6d39903d7",
+        "548d8c1f-98c2-4450-b4e8-44d9d656d515",
+        "578cbeb8-c19c-4ff0-8dc9-ef50080622d3",
+        "5ff35237-e0bc-422f-9d32-f3bac36f649c",
+        "606b9d74-81fc-43bf-89ef-96daffff65ee",
+        "6112da91-6cab-4061-a100-1008cb5c239d",
+        "622888f9-e546-42c2-8916-61b104578a68",
+        "6a69d0ac-162a-41d5-a6bb-0497644fd116",
+        "6b179b80-1b54-49e5-a569-56fcec8d22bf",
+        "6e2821e9-b52c-4501-b6a9-34bad9954675",
+        "6e77021e-1ce2-4bf5-9c28-11217898b789",
+        "72adda38-4d40-4887-aff0-dd3fe8090622",
+        "74e9c3c7-03d0-4f12-9e21-4a2a83afb101",
+        "755e759b-bbb8-4dac-861f-58df519274df",
+        "7bb8526c-518f-4c05-8b48-3626c95866a9",
+        "7bd5054a-d719-4519-9e19-ee92f46fcf3c",
+        "7c0943ae-043d-4aa2-812d-3a9042903796",
+        "82609ce9-a461-415c-a23f-996765b22a28",
+        "82903868-7192-4d4e-92fb-6a6a29cef147",
+        "829e678f-7c1a-4920-9009-9802e2103826",
+        "84ab758f-6c62-4ee0-8ba1-8c9b51851055",
+        "85079cf0-b268-40db-9cbb-2f88cd0e1e95",
+        "85886b8a-3e9d-4849-b6b5-7598d8f56cbb",
+        "87bd6578-06e0-435b-960f-92f2323d37b4",
+        "89478e73-fb35-4ba6-851d-b5d7f17fb2e4",
+        "8a8e403e-dcf4-4024-8348-881cddecae63",
+        "8b847360-df27-4335-8a72-1bc5b4bb1f36",
+        "8d5bc030-cfa4-4287-ad6a-cfdc858706f2",
+        "9eaced44-cddf-425e-a837-08c49511b849",
+        "a08626f2-81d4-4725-b428-b5b0b17102cc",
+        "a258e968-a946-4735-b46b-660d977924e2",
+        "a3239216-0573-41e5-a4d2-6b4295eb388e",
+        "ae43bf34-eb1d-4d30-8595-241e81d206c7",
+        "b3bbe560-bf25-444d-8af3-cd970c6cbf4b",
+        "b84e78a7-86f9-4a94-8695-510f1491fd18",
+        "b862b509-f39c-4a4a-bf01-dd052fe41ae1",
+        "ba15c9cf-0b43-492b-aadb-feeee327fd97",
+        "bb9badd8-c65f-4e79-b78e-40839177cd17",
+        "bec40dcf-5191-470e-aae6-882c8feede00",
+        "bf704e5e-63f8-40e7-9b3c-e8af98ba72d2",
+        "c0244047-b9c2-4151-9407-3e3160b780c3",
+        "c39ef094-9a2e-41a8-968a-b02ebf2698b7",
+        "c560d6b5-a56e-41b7-9256-2ad0ad5373c2",
+        "c8d0c4ee-2e91-4d42-843b-da6698486f40",
+        "cbfe6589-9e1c-46f5-a9f4-a21a90fa0031",
+        "cd950822-91bc-4ff2-8d5e-bfe370345e2e",
+        "ce770a6c-13d0-4425-8fcb-914404c5620a",
+        "ce7ca040-24b5-41d6-874e-299812757580",
+        "cf872694-dd90-40a2-a717-74e20bfb07a1",
+        "d0955d5c-8a02-452c-ad68-d68725d19c92",
+        "d3e234e2-a6a1-46ac-b7c8-6307f1b4f677",
+        "d6f36211-7b76-4de2-8ec9-4b1ff455ade2",
+        "da03ed3d-ac10-4bb8-bf3b-8a0d55b54030",
+        "dbd78629-e1c1-44df-865d-dd1040e4be19",
+        "dee1a237-ba80-4b95-81c1-29347ab453cf",
+        "e1d1e31c-29f6-45f2-9c1e-cdd66f6de61e",
+        "e2311789-dd88-4bdc-8677-3dd8403c32c0",
+        "e66e592f-10bd-4037-a290-ef9e9cc676eb",
+        "f27e90f9-e0b2-48ab-9fd6-fa445f9ce50d",
+        "f442306e-846c-42c8-b4f3-1175dc39f28d",
+        "f4979f2e-98b7-4505-8bf3-74db23bade8d",
+        "f51368cc-2072-45aa-9179-4f057065d315",
+        "fa758ee7-5852-4323-ad31-655c96ae33ae",
+        "fb3fbf91-7db4-41a4-8473-163b12e98515",
+        "fe2b574e-f649-4865-8dc7-8a4f33ce03bb",
+        "ff870797-2a72-4267-95ce-1dda75cdd3a9"
+      ],
+      "actual": [
+        "01f27cfc-9c92-46b7-b0ab-d01d37c49f9b",
+        "048f2672-56af-4036-813c-4fc444771969",
+        "04d1eba2-70f9-4fa5-a982-123e60526808",
+        "07658b63-cbfc-4d08-9982-6dd63183fbd8",
+        "0771e2c6-6eef-4333-8b53-39516b10c08b",
+        "07bb040f-85c9-450a-84c6-978731a55d79",
+        "0bc400fd-3ced-481f-82a5-1db62374a10e",
+        "0cfb6324-3cd3-48ec-bddf-b32c3721c546",
+        "0dfd4cee-77f3-4bde-b5aa-4700d372e0dc",
+        "10000000-0000-4000-8000-000000000001",
+        "1050ab01-01aa-41ea-8d02-aacaefc06eda",
+        "117393f9-5ae7-477f-afb6-d4378af9fbc4",
+        "13b4eee4-600a-4919-bb3f-e207c05d5543",
+        "13e53367-8028-44d1-ae65-82420a117aa3",
+        "1649d815-57e5-469d-adac-fdf9f7307392",
+        "16f6f1f2-90d9-4fd4-9265-9f3fa17e8127",
+        "19c405bf-c6aa-4f90-a1f9-8e51ad0030e7",
+        "1ca0fd97-f6c0-4dff-abbf-448b78d140fe",
+        "1ddff10f-1f13-4c1b-a7c3-89c9fbf594aa",
+        "1ebe1d2b-db42-48be-971a-75bf87fa5916",
+        "20000000-0000-4000-8000-000000000001",
+        "219cfbe1-890b-43c7-8d39-61fb5da5cf72",
+        "2352c3f5-d336-4cbb-ab13-2eafa6c6791c",
+        "2723f8b4-6d34-4440-be60-acbceb69e1f5",
+        "2a34d519-f31e-4bc8-b0db-f6f7d652891f",
+        "2b20267f-0629-4591-82de-64fe77f3d7ef",
+        "345e76dd-804b-4e45-b4cc-1c8e7b32ac4a",
+        "3863f557-2462-4611-8c23-7227ad0b15bd",
+        "38a3c7bc-b43d-450c-bfb4-2a07c2c71d9f",
+        "3d5e177f-a2ac-4b0b-8820-0a56061c7e92",
+        "3f8b392a-fdb8-4257-801f-730b3e90b629",
+        "45aadbac-9078-4ffe-8ed5-6ae3fa080f1a",
+        "49251867-85ab-48f8-ae1b-88dbce4ec0ae",
+        "4dc67c87-3bb3-47a4-aad9-4a9d3ed64ff0",
+        "4f997b62-555b-4415-b48e-4dc9cefa2c2f",
+        "52260c55-c287-4440-8571-e3e6d39903d7",
+        "548d8c1f-98c2-4450-b4e8-44d9d656d515",
+        "578cbeb8-c19c-4ff0-8dc9-ef50080622d3",
+        "5ff35237-e0bc-422f-9d32-f3bac36f649c",
+        "606b9d74-81fc-43bf-89ef-96daffff65ee",
+        "6112da91-6cab-4061-a100-1008cb5c239d",
+        "622888f9-e546-42c2-8916-61b104578a68",
+        "6a69d0ac-162a-41d5-a6bb-0497644fd116",
+        "6b179b80-1b54-49e5-a569-56fcec8d22bf",
+        "6e2821e9-b52c-4501-b6a9-34bad9954675",
+        "6e77021e-1ce2-4bf5-9c28-11217898b789",
+        "72adda38-4d40-4887-aff0-dd3fe8090622",
+        "74e9c3c7-03d0-4f12-9e21-4a2a83afb101",
+        "755e759b-bbb8-4dac-861f-58df519274df",
+        "7bb8526c-518f-4c05-8b48-3626c95866a9",
+        "7bd5054a-d719-4519-9e19-ee92f46fcf3c",
+        "7c0943ae-043d-4aa2-812d-3a9042903796",
+        "82609ce9-a461-415c-a23f-996765b22a28",
+        "82903868-7192-4d4e-92fb-6a6a29cef147",
+        "829e678f-7c1a-4920-9009-9802e2103826",
+        "84ab758f-6c62-4ee0-8ba1-8c9b51851055",
+        "85079cf0-b268-40db-9cbb-2f88cd0e1e95",
+        "85886b8a-3e9d-4849-b6b5-7598d8f56cbb",
+        "87bd6578-06e0-435b-960f-92f2323d37b4",
+        "89478e73-fb35-4ba6-851d-b5d7f17fb2e4",
+        "8a8e403e-dcf4-4024-8348-881cddecae63",
+        "8b847360-df27-4335-8a72-1bc5b4bb1f36",
+        "8d5bc030-cfa4-4287-ad6a-cfdc858706f2",
+        "9eaced44-cddf-425e-a837-08c49511b849",
+        "a08626f2-81d4-4725-b428-b5b0b17102cc",
+        "a258e968-a946-4735-b46b-660d977924e2",
+        "a3239216-0573-41e5-a4d2-6b4295eb388e",
+        "ae43bf34-eb1d-4d30-8595-241e81d206c7",
+        "b3bbe560-bf25-444d-8af3-cd970c6cbf4b",
+        "b84e78a7-86f9-4a94-8695-510f1491fd18",
+        "b862b509-f39c-4a4a-bf01-dd052fe41ae1",
+        "ba15c9cf-0b43-492b-aadb-feeee327fd97",
+        "bb9badd8-c65f-4e79-b78e-40839177cd17",
+        "bec40dcf-5191-470e-aae6-882c8feede00",
+        "bf704e5e-63f8-40e7-9b3c-e8af98ba72d2",
+        "c0244047-b9c2-4151-9407-3e3160b780c3",
+        "c39ef094-9a2e-41a8-968a-b02ebf2698b7",
+        "c560d6b5-a56e-41b7-9256-2ad0ad5373c2",
+        "c8d0c4ee-2e91-4d42-843b-da6698486f40",
+        "cbfe6589-9e1c-46f5-a9f4-a21a90fa0031",
+        "cd950822-91bc-4ff2-8d5e-bfe370345e2e",
+        "ce770a6c-13d0-4425-8fcb-914404c5620a",
+        "ce7ca040-24b5-41d6-874e-299812757580",
+        "cf872694-dd90-40a2-a717-74e20bfb07a1",
+        "d0955d5c-8a02-452c-ad68-d68725d19c92",
+        "d3e234e2-a6a1-46ac-b7c8-6307f1b4f677",
+        "d6f36211-7b76-4de2-8ec9-4b1ff455ade2",
+        "da03ed3d-ac10-4bb8-bf3b-8a0d55b54030",
+        "dbd78629-e1c1-44df-865d-dd1040e4be19",
+        "dee1a237-ba80-4b95-81c1-29347ab453cf",
+        "e1d1e31c-29f6-45f2-9c1e-cdd66f6de61e",
+        "e2311789-dd88-4bdc-8677-3dd8403c32c0",
+        "e66e592f-10bd-4037-a290-ef9e9cc676eb",
+        "f27e90f9-e0b2-48ab-9fd6-fa445f9ce50d",
+        "f442306e-846c-42c8-b4f3-1175dc39f28d",
+        "f4979f2e-98b7-4505-8bf3-74db23bade8d",
+        "f51368cc-2072-45aa-9179-4f057065d315",
+        "fa758ee7-5852-4323-ad31-655c96ae33ae",
+        "fb3fbf91-7db4-41a4-8473-163b12e98515",
+        "fe2b574e-f649-4865-8dc7-8a4f33ce03bb",
+        "ff870797-2a72-4267-95ce-1dda75cdd3a9"
+      ]
+    },
+    {
+      "case": "Admin Courses require multiple size100 pages",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Signed Progress -> content /internal/v1/courses/contexts",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "Owner Content contexts >100 stable total page 0",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Owner Content contexts >100 page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Owner Content contexts >100 page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Owner Content contexts >100 complete page 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Signed Progress -> content /internal/v1/courses/contexts",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "Owner Content contexts >100 stable total page 1",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Owner Content contexts >100 page index 1",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": "Owner Content contexts >100 page size 1",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Owner Content contexts >100 complete page 1",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": "Owner Content contexts >100 unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner Content contexts >100 all rows read",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Content contexts require multiple size100 pages",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Owner contexts equal every Admin Course ID",
+      "expected": [
+        "01f27cfc-9c92-46b7-b0ab-d01d37c49f9b",
+        "048f2672-56af-4036-813c-4fc444771969",
+        "04d1eba2-70f9-4fa5-a982-123e60526808",
+        "07658b63-cbfc-4d08-9982-6dd63183fbd8",
+        "0771e2c6-6eef-4333-8b53-39516b10c08b",
+        "07bb040f-85c9-450a-84c6-978731a55d79",
+        "0bc400fd-3ced-481f-82a5-1db62374a10e",
+        "0cfb6324-3cd3-48ec-bddf-b32c3721c546",
+        "0dfd4cee-77f3-4bde-b5aa-4700d372e0dc",
+        "10000000-0000-4000-8000-000000000001",
+        "1050ab01-01aa-41ea-8d02-aacaefc06eda",
+        "117393f9-5ae7-477f-afb6-d4378af9fbc4",
+        "13b4eee4-600a-4919-bb3f-e207c05d5543",
+        "13e53367-8028-44d1-ae65-82420a117aa3",
+        "1649d815-57e5-469d-adac-fdf9f7307392",
+        "16f6f1f2-90d9-4fd4-9265-9f3fa17e8127",
+        "19c405bf-c6aa-4f90-a1f9-8e51ad0030e7",
+        "1ca0fd97-f6c0-4dff-abbf-448b78d140fe",
+        "1ddff10f-1f13-4c1b-a7c3-89c9fbf594aa",
+        "1ebe1d2b-db42-48be-971a-75bf87fa5916",
+        "20000000-0000-4000-8000-000000000001",
+        "219cfbe1-890b-43c7-8d39-61fb5da5cf72",
+        "2352c3f5-d336-4cbb-ab13-2eafa6c6791c",
+        "2723f8b4-6d34-4440-be60-acbceb69e1f5",
+        "2a34d519-f31e-4bc8-b0db-f6f7d652891f",
+        "2b20267f-0629-4591-82de-64fe77f3d7ef",
+        "345e76dd-804b-4e45-b4cc-1c8e7b32ac4a",
+        "3863f557-2462-4611-8c23-7227ad0b15bd",
+        "38a3c7bc-b43d-450c-bfb4-2a07c2c71d9f",
+        "3d5e177f-a2ac-4b0b-8820-0a56061c7e92",
+        "3f8b392a-fdb8-4257-801f-730b3e90b629",
+        "45aadbac-9078-4ffe-8ed5-6ae3fa080f1a",
+        "49251867-85ab-48f8-ae1b-88dbce4ec0ae",
+        "4dc67c87-3bb3-47a4-aad9-4a9d3ed64ff0",
+        "4f997b62-555b-4415-b48e-4dc9cefa2c2f",
+        "52260c55-c287-4440-8571-e3e6d39903d7",
+        "548d8c1f-98c2-4450-b4e8-44d9d656d515",
+        "578cbeb8-c19c-4ff0-8dc9-ef50080622d3",
+        "5ff35237-e0bc-422f-9d32-f3bac36f649c",
+        "606b9d74-81fc-43bf-89ef-96daffff65ee",
+        "6112da91-6cab-4061-a100-1008cb5c239d",
+        "622888f9-e546-42c2-8916-61b104578a68",
+        "6a69d0ac-162a-41d5-a6bb-0497644fd116",
+        "6b179b80-1b54-49e5-a569-56fcec8d22bf",
+        "6e2821e9-b52c-4501-b6a9-34bad9954675",
+        "6e77021e-1ce2-4bf5-9c28-11217898b789",
+        "72adda38-4d40-4887-aff0-dd3fe8090622",
+        "74e9c3c7-03d0-4f12-9e21-4a2a83afb101",
+        "755e759b-bbb8-4dac-861f-58df519274df",
+        "7bb8526c-518f-4c05-8b48-3626c95866a9",
+        "7bd5054a-d719-4519-9e19-ee92f46fcf3c",
+        "7c0943ae-043d-4aa2-812d-3a9042903796",
+        "82609ce9-a461-415c-a23f-996765b22a28",
+        "82903868-7192-4d4e-92fb-6a6a29cef147",
+        "829e678f-7c1a-4920-9009-9802e2103826",
+        "84ab758f-6c62-4ee0-8ba1-8c9b51851055",
+        "85079cf0-b268-40db-9cbb-2f88cd0e1e95",
+        "85886b8a-3e9d-4849-b6b5-7598d8f56cbb",
+        "87bd6578-06e0-435b-960f-92f2323d37b4",
+        "89478e73-fb35-4ba6-851d-b5d7f17fb2e4",
+        "8a8e403e-dcf4-4024-8348-881cddecae63",
+        "8b847360-df27-4335-8a72-1bc5b4bb1f36",
+        "8d5bc030-cfa4-4287-ad6a-cfdc858706f2",
+        "9eaced44-cddf-425e-a837-08c49511b849",
+        "a08626f2-81d4-4725-b428-b5b0b17102cc",
+        "a258e968-a946-4735-b46b-660d977924e2",
+        "a3239216-0573-41e5-a4d2-6b4295eb388e",
+        "ae43bf34-eb1d-4d30-8595-241e81d206c7",
+        "b3bbe560-bf25-444d-8af3-cd970c6cbf4b",
+        "b84e78a7-86f9-4a94-8695-510f1491fd18",
+        "b862b509-f39c-4a4a-bf01-dd052fe41ae1",
+        "ba15c9cf-0b43-492b-aadb-feeee327fd97",
+        "bb9badd8-c65f-4e79-b78e-40839177cd17",
+        "bec40dcf-5191-470e-aae6-882c8feede00",
+        "bf704e5e-63f8-40e7-9b3c-e8af98ba72d2",
+        "c0244047-b9c2-4151-9407-3e3160b780c3",
+        "c39ef094-9a2e-41a8-968a-b02ebf2698b7",
+        "c560d6b5-a56e-41b7-9256-2ad0ad5373c2",
+        "c8d0c4ee-2e91-4d42-843b-da6698486f40",
+        "cbfe6589-9e1c-46f5-a9f4-a21a90fa0031",
+        "cd950822-91bc-4ff2-8d5e-bfe370345e2e",
+        "ce770a6c-13d0-4425-8fcb-914404c5620a",
+        "ce7ca040-24b5-41d6-874e-299812757580",
+        "cf872694-dd90-40a2-a717-74e20bfb07a1",
+        "d0955d5c-8a02-452c-ad68-d68725d19c92",
+        "d3e234e2-a6a1-46ac-b7c8-6307f1b4f677",
+        "d6f36211-7b76-4de2-8ec9-4b1ff455ade2",
+        "da03ed3d-ac10-4bb8-bf3b-8a0d55b54030",
+        "dbd78629-e1c1-44df-865d-dd1040e4be19",
+        "dee1a237-ba80-4b95-81c1-29347ab453cf",
+        "e1d1e31c-29f6-45f2-9c1e-cdd66f6de61e",
+        "e2311789-dd88-4bdc-8677-3dd8403c32c0",
+        "e66e592f-10bd-4037-a290-ef9e9cc676eb",
+        "f27e90f9-e0b2-48ab-9fd6-fa445f9ce50d",
+        "f442306e-846c-42c8-b4f3-1175dc39f28d",
+        "f4979f2e-98b7-4505-8bf3-74db23bade8d",
+        "f51368cc-2072-45aa-9179-4f057065d315",
+        "fa758ee7-5852-4323-ad31-655c96ae33ae",
+        "fb3fbf91-7db4-41a4-8473-163b12e98515",
+        "fe2b574e-f649-4865-8dc7-8a4f33ce03bb",
+        "ff870797-2a72-4267-95ce-1dda75cdd3a9"
+      ],
+      "actual": [
+        "01f27cfc-9c92-46b7-b0ab-d01d37c49f9b",
+        "048f2672-56af-4036-813c-4fc444771969",
+        "04d1eba2-70f9-4fa5-a982-123e60526808",
+        "07658b63-cbfc-4d08-9982-6dd63183fbd8",
+        "0771e2c6-6eef-4333-8b53-39516b10c08b",
+        "07bb040f-85c9-450a-84c6-978731a55d79",
+        "0bc400fd-3ced-481f-82a5-1db62374a10e",
+        "0cfb6324-3cd3-48ec-bddf-b32c3721c546",
+        "0dfd4cee-77f3-4bde-b5aa-4700d372e0dc",
+        "10000000-0000-4000-8000-000000000001",
+        "1050ab01-01aa-41ea-8d02-aacaefc06eda",
+        "117393f9-5ae7-477f-afb6-d4378af9fbc4",
+        "13b4eee4-600a-4919-bb3f-e207c05d5543",
+        "13e53367-8028-44d1-ae65-82420a117aa3",
+        "1649d815-57e5-469d-adac-fdf9f7307392",
+        "16f6f1f2-90d9-4fd4-9265-9f3fa17e8127",
+        "19c405bf-c6aa-4f90-a1f9-8e51ad0030e7",
+        "1ca0fd97-f6c0-4dff-abbf-448b78d140fe",
+        "1ddff10f-1f13-4c1b-a7c3-89c9fbf594aa",
+        "1ebe1d2b-db42-48be-971a-75bf87fa5916",
+        "20000000-0000-4000-8000-000000000001",
+        "219cfbe1-890b-43c7-8d39-61fb5da5cf72",
+        "2352c3f5-d336-4cbb-ab13-2eafa6c6791c",
+        "2723f8b4-6d34-4440-be60-acbceb69e1f5",
+        "2a34d519-f31e-4bc8-b0db-f6f7d652891f",
+        "2b20267f-0629-4591-82de-64fe77f3d7ef",
+        "345e76dd-804b-4e45-b4cc-1c8e7b32ac4a",
+        "3863f557-2462-4611-8c23-7227ad0b15bd",
+        "38a3c7bc-b43d-450c-bfb4-2a07c2c71d9f",
+        "3d5e177f-a2ac-4b0b-8820-0a56061c7e92",
+        "3f8b392a-fdb8-4257-801f-730b3e90b629",
+        "45aadbac-9078-4ffe-8ed5-6ae3fa080f1a",
+        "49251867-85ab-48f8-ae1b-88dbce4ec0ae",
+        "4dc67c87-3bb3-47a4-aad9-4a9d3ed64ff0",
+        "4f997b62-555b-4415-b48e-4dc9cefa2c2f",
+        "52260c55-c287-4440-8571-e3e6d39903d7",
+        "548d8c1f-98c2-4450-b4e8-44d9d656d515",
+        "578cbeb8-c19c-4ff0-8dc9-ef50080622d3",
+        "5ff35237-e0bc-422f-9d32-f3bac36f649c",
+        "606b9d74-81fc-43bf-89ef-96daffff65ee",
+        "6112da91-6cab-4061-a100-1008cb5c239d",
+        "622888f9-e546-42c2-8916-61b104578a68",
+        "6a69d0ac-162a-41d5-a6bb-0497644fd116",
+        "6b179b80-1b54-49e5-a569-56fcec8d22bf",
+        "6e2821e9-b52c-4501-b6a9-34bad9954675",
+        "6e77021e-1ce2-4bf5-9c28-11217898b789",
+        "72adda38-4d40-4887-aff0-dd3fe8090622",
+        "74e9c3c7-03d0-4f12-9e21-4a2a83afb101",
+        "755e759b-bbb8-4dac-861f-58df519274df",
+        "7bb8526c-518f-4c05-8b48-3626c95866a9",
+        "7bd5054a-d719-4519-9e19-ee92f46fcf3c",
+        "7c0943ae-043d-4aa2-812d-3a9042903796",
+        "82609ce9-a461-415c-a23f-996765b22a28",
+        "82903868-7192-4d4e-92fb-6a6a29cef147",
+        "829e678f-7c1a-4920-9009-9802e2103826",
+        "84ab758f-6c62-4ee0-8ba1-8c9b51851055",
+        "85079cf0-b268-40db-9cbb-2f88cd0e1e95",
+        "85886b8a-3e9d-4849-b6b5-7598d8f56cbb",
+        "87bd6578-06e0-435b-960f-92f2323d37b4",
+        "89478e73-fb35-4ba6-851d-b5d7f17fb2e4",
+        "8a8e403e-dcf4-4024-8348-881cddecae63",
+        "8b847360-df27-4335-8a72-1bc5b4bb1f36",
+        "8d5bc030-cfa4-4287-ad6a-cfdc858706f2",
+        "9eaced44-cddf-425e-a837-08c49511b849",
+        "a08626f2-81d4-4725-b428-b5b0b17102cc",
+        "a258e968-a946-4735-b46b-660d977924e2",
+        "a3239216-0573-41e5-a4d2-6b4295eb388e",
+        "ae43bf34-eb1d-4d30-8595-241e81d206c7",
+        "b3bbe560-bf25-444d-8af3-cd970c6cbf4b",
+        "b84e78a7-86f9-4a94-8695-510f1491fd18",
+        "b862b509-f39c-4a4a-bf01-dd052fe41ae1",
+        "ba15c9cf-0b43-492b-aadb-feeee327fd97",
+        "bb9badd8-c65f-4e79-b78e-40839177cd17",
+        "bec40dcf-5191-470e-aae6-882c8feede00",
+        "bf704e5e-63f8-40e7-9b3c-e8af98ba72d2",
+        "c0244047-b9c2-4151-9407-3e3160b780c3",
+        "c39ef094-9a2e-41a8-968a-b02ebf2698b7",
+        "c560d6b5-a56e-41b7-9256-2ad0ad5373c2",
+        "c8d0c4ee-2e91-4d42-843b-da6698486f40",
+        "cbfe6589-9e1c-46f5-a9f4-a21a90fa0031",
+        "cd950822-91bc-4ff2-8d5e-bfe370345e2e",
+        "ce770a6c-13d0-4425-8fcb-914404c5620a",
+        "ce7ca040-24b5-41d6-874e-299812757580",
+        "cf872694-dd90-40a2-a717-74e20bfb07a1",
+        "d0955d5c-8a02-452c-ad68-d68725d19c92",
+        "d3e234e2-a6a1-46ac-b7c8-6307f1b4f677",
+        "d6f36211-7b76-4de2-8ec9-4b1ff455ade2",
+        "da03ed3d-ac10-4bb8-bf3b-8a0d55b54030",
+        "dbd78629-e1c1-44df-865d-dd1040e4be19",
+        "dee1a237-ba80-4b95-81c1-29347ab453cf",
+        "e1d1e31c-29f6-45f2-9c1e-cdd66f6de61e",
+        "e2311789-dd88-4bdc-8677-3dd8403c32c0",
+        "e66e592f-10bd-4037-a290-ef9e9cc676eb",
+        "f27e90f9-e0b2-48ab-9fd6-fa445f9ce50d",
+        "f442306e-846c-42c8-b4f3-1175dc39f28d",
+        "f4979f2e-98b7-4505-8bf3-74db23bade8d",
+        "f51368cc-2072-45aa-9179-4f057065d315",
+        "fa758ee7-5852-4323-ad31-655c96ae33ae",
+        "fb3fbf91-7db4-41a4-8473-163b12e98515",
+        "fe2b574e-f649-4865-8dc7-8a4f33ce03bb",
+        "ff870797-2a72-4267-95ce-1dda75cdd3a9"
+      ]
+    },
+    {
+      "case": "Admin persisted Lessons stable total page 0",
+      "expected": 16,
+      "actual": 16
+    },
+    {
+      "case": "Admin persisted Lessons page index 0",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "Admin persisted Lessons page size 0",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "case": "Admin persisted Lessons complete page 0",
+      "expected": 16,
+      "actual": 16
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons unique ID",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Admin persisted Lessons all rows read",
+      "expected": 16,
+      "actual": 16
+    },
+    {
+      "case": "Context denominators include every persisted draft/hidden Lesson",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics exact global count independent of source pages",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Statistics has no duplicate Course rows",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Statistics row set equals independent all-page Admin Course set",
+      "expected": [
+        "01f27cfc-9c92-46b7-b0ab-d01d37c49f9b",
+        "048f2672-56af-4036-813c-4fc444771969",
+        "04d1eba2-70f9-4fa5-a982-123e60526808",
+        "07658b63-cbfc-4d08-9982-6dd63183fbd8",
+        "0771e2c6-6eef-4333-8b53-39516b10c08b",
+        "07bb040f-85c9-450a-84c6-978731a55d79",
+        "0bc400fd-3ced-481f-82a5-1db62374a10e",
+        "0cfb6324-3cd3-48ec-bddf-b32c3721c546",
+        "0dfd4cee-77f3-4bde-b5aa-4700d372e0dc",
+        "10000000-0000-4000-8000-000000000001",
+        "1050ab01-01aa-41ea-8d02-aacaefc06eda",
+        "117393f9-5ae7-477f-afb6-d4378af9fbc4",
+        "13b4eee4-600a-4919-bb3f-e207c05d5543",
+        "13e53367-8028-44d1-ae65-82420a117aa3",
+        "1649d815-57e5-469d-adac-fdf9f7307392",
+        "16f6f1f2-90d9-4fd4-9265-9f3fa17e8127",
+        "19c405bf-c6aa-4f90-a1f9-8e51ad0030e7",
+        "1ca0fd97-f6c0-4dff-abbf-448b78d140fe",
+        "1ddff10f-1f13-4c1b-a7c3-89c9fbf594aa",
+        "1ebe1d2b-db42-48be-971a-75bf87fa5916",
+        "20000000-0000-4000-8000-000000000001",
+        "219cfbe1-890b-43c7-8d39-61fb5da5cf72",
+        "2352c3f5-d336-4cbb-ab13-2eafa6c6791c",
+        "2723f8b4-6d34-4440-be60-acbceb69e1f5",
+        "2a34d519-f31e-4bc8-b0db-f6f7d652891f",
+        "2b20267f-0629-4591-82de-64fe77f3d7ef",
+        "345e76dd-804b-4e45-b4cc-1c8e7b32ac4a",
+        "3863f557-2462-4611-8c23-7227ad0b15bd",
+        "38a3c7bc-b43d-450c-bfb4-2a07c2c71d9f",
+        "3d5e177f-a2ac-4b0b-8820-0a56061c7e92",
+        "3f8b392a-fdb8-4257-801f-730b3e90b629",
+        "45aadbac-9078-4ffe-8ed5-6ae3fa080f1a",
+        "49251867-85ab-48f8-ae1b-88dbce4ec0ae",
+        "4dc67c87-3bb3-47a4-aad9-4a9d3ed64ff0",
+        "4f997b62-555b-4415-b48e-4dc9cefa2c2f",
+        "52260c55-c287-4440-8571-e3e6d39903d7",
+        "548d8c1f-98c2-4450-b4e8-44d9d656d515",
+        "578cbeb8-c19c-4ff0-8dc9-ef50080622d3",
+        "5ff35237-e0bc-422f-9d32-f3bac36f649c",
+        "606b9d74-81fc-43bf-89ef-96daffff65ee",
+        "6112da91-6cab-4061-a100-1008cb5c239d",
+        "622888f9-e546-42c2-8916-61b104578a68",
+        "6a69d0ac-162a-41d5-a6bb-0497644fd116",
+        "6b179b80-1b54-49e5-a569-56fcec8d22bf",
+        "6e2821e9-b52c-4501-b6a9-34bad9954675",
+        "6e77021e-1ce2-4bf5-9c28-11217898b789",
+        "72adda38-4d40-4887-aff0-dd3fe8090622",
+        "74e9c3c7-03d0-4f12-9e21-4a2a83afb101",
+        "755e759b-bbb8-4dac-861f-58df519274df",
+        "7bb8526c-518f-4c05-8b48-3626c95866a9",
+        "7bd5054a-d719-4519-9e19-ee92f46fcf3c",
+        "7c0943ae-043d-4aa2-812d-3a9042903796",
+        "82609ce9-a461-415c-a23f-996765b22a28",
+        "82903868-7192-4d4e-92fb-6a6a29cef147",
+        "829e678f-7c1a-4920-9009-9802e2103826",
+        "84ab758f-6c62-4ee0-8ba1-8c9b51851055",
+        "85079cf0-b268-40db-9cbb-2f88cd0e1e95",
+        "85886b8a-3e9d-4849-b6b5-7598d8f56cbb",
+        "87bd6578-06e0-435b-960f-92f2323d37b4",
+        "89478e73-fb35-4ba6-851d-b5d7f17fb2e4",
+        "8a8e403e-dcf4-4024-8348-881cddecae63",
+        "8b847360-df27-4335-8a72-1bc5b4bb1f36",
+        "8d5bc030-cfa4-4287-ad6a-cfdc858706f2",
+        "9eaced44-cddf-425e-a837-08c49511b849",
+        "a08626f2-81d4-4725-b428-b5b0b17102cc",
+        "a258e968-a946-4735-b46b-660d977924e2",
+        "a3239216-0573-41e5-a4d2-6b4295eb388e",
+        "ae43bf34-eb1d-4d30-8595-241e81d206c7",
+        "b3bbe560-bf25-444d-8af3-cd970c6cbf4b",
+        "b84e78a7-86f9-4a94-8695-510f1491fd18",
+        "b862b509-f39c-4a4a-bf01-dd052fe41ae1",
+        "ba15c9cf-0b43-492b-aadb-feeee327fd97",
+        "bb9badd8-c65f-4e79-b78e-40839177cd17",
+        "bec40dcf-5191-470e-aae6-882c8feede00",
+        "bf704e5e-63f8-40e7-9b3c-e8af98ba72d2",
+        "c0244047-b9c2-4151-9407-3e3160b780c3",
+        "c39ef094-9a2e-41a8-968a-b02ebf2698b7",
+        "c560d6b5-a56e-41b7-9256-2ad0ad5373c2",
+        "c8d0c4ee-2e91-4d42-843b-da6698486f40",
+        "cbfe6589-9e1c-46f5-a9f4-a21a90fa0031",
+        "cd950822-91bc-4ff2-8d5e-bfe370345e2e",
+        "ce770a6c-13d0-4425-8fcb-914404c5620a",
+        "ce7ca040-24b5-41d6-874e-299812757580",
+        "cf872694-dd90-40a2-a717-74e20bfb07a1",
+        "d0955d5c-8a02-452c-ad68-d68725d19c92",
+        "d3e234e2-a6a1-46ac-b7c8-6307f1b4f677",
+        "d6f36211-7b76-4de2-8ec9-4b1ff455ade2",
+        "da03ed3d-ac10-4bb8-bf3b-8a0d55b54030",
+        "dbd78629-e1c1-44df-865d-dd1040e4be19",
+        "dee1a237-ba80-4b95-81c1-29347ab453cf",
+        "e1d1e31c-29f6-45f2-9c1e-cdd66f6de61e",
+        "e2311789-dd88-4bdc-8677-3dd8403c32c0",
+        "e66e592f-10bd-4037-a290-ef9e9cc676eb",
+        "f27e90f9-e0b2-48ab-9fd6-fa445f9ce50d",
+        "f442306e-846c-42c8-b4f3-1175dc39f28d",
+        "f4979f2e-98b7-4505-8bf3-74db23bade8d",
+        "f51368cc-2072-45aa-9179-4f057065d315",
+        "fa758ee7-5852-4323-ad31-655c96ae33ae",
+        "fb3fbf91-7db4-41a4-8473-163b12e98515",
+        "fe2b574e-f649-4865-8dc7-8a4f33ce03bb",
+        "ff870797-2a72-4267-95ce-1dda75cdd3a9"
+      ],
+      "actual": [
+        "01f27cfc-9c92-46b7-b0ab-d01d37c49f9b",
+        "048f2672-56af-4036-813c-4fc444771969",
+        "04d1eba2-70f9-4fa5-a982-123e60526808",
+        "07658b63-cbfc-4d08-9982-6dd63183fbd8",
+        "0771e2c6-6eef-4333-8b53-39516b10c08b",
+        "07bb040f-85c9-450a-84c6-978731a55d79",
+        "0bc400fd-3ced-481f-82a5-1db62374a10e",
+        "0cfb6324-3cd3-48ec-bddf-b32c3721c546",
+        "0dfd4cee-77f3-4bde-b5aa-4700d372e0dc",
+        "10000000-0000-4000-8000-000000000001",
+        "1050ab01-01aa-41ea-8d02-aacaefc06eda",
+        "117393f9-5ae7-477f-afb6-d4378af9fbc4",
+        "13b4eee4-600a-4919-bb3f-e207c05d5543",
+        "13e53367-8028-44d1-ae65-82420a117aa3",
+        "1649d815-57e5-469d-adac-fdf9f7307392",
+        "16f6f1f2-90d9-4fd4-9265-9f3fa17e8127",
+        "19c405bf-c6aa-4f90-a1f9-8e51ad0030e7",
+        "1ca0fd97-f6c0-4dff-abbf-448b78d140fe",
+        "1ddff10f-1f13-4c1b-a7c3-89c9fbf594aa",
+        "1ebe1d2b-db42-48be-971a-75bf87fa5916",
+        "20000000-0000-4000-8000-000000000001",
+        "219cfbe1-890b-43c7-8d39-61fb5da5cf72",
+        "2352c3f5-d336-4cbb-ab13-2eafa6c6791c",
+        "2723f8b4-6d34-4440-be60-acbceb69e1f5",
+        "2a34d519-f31e-4bc8-b0db-f6f7d652891f",
+        "2b20267f-0629-4591-82de-64fe77f3d7ef",
+        "345e76dd-804b-4e45-b4cc-1c8e7b32ac4a",
+        "3863f557-2462-4611-8c23-7227ad0b15bd",
+        "38a3c7bc-b43d-450c-bfb4-2a07c2c71d9f",
+        "3d5e177f-a2ac-4b0b-8820-0a56061c7e92",
+        "3f8b392a-fdb8-4257-801f-730b3e90b629",
+        "45aadbac-9078-4ffe-8ed5-6ae3fa080f1a",
+        "49251867-85ab-48f8-ae1b-88dbce4ec0ae",
+        "4dc67c87-3bb3-47a4-aad9-4a9d3ed64ff0",
+        "4f997b62-555b-4415-b48e-4dc9cefa2c2f",
+        "52260c55-c287-4440-8571-e3e6d39903d7",
+        "548d8c1f-98c2-4450-b4e8-44d9d656d515",
+        "578cbeb8-c19c-4ff0-8dc9-ef50080622d3",
+        "5ff35237-e0bc-422f-9d32-f3bac36f649c",
+        "606b9d74-81fc-43bf-89ef-96daffff65ee",
+        "6112da91-6cab-4061-a100-1008cb5c239d",
+        "622888f9-e546-42c2-8916-61b104578a68",
+        "6a69d0ac-162a-41d5-a6bb-0497644fd116",
+        "6b179b80-1b54-49e5-a569-56fcec8d22bf",
+        "6e2821e9-b52c-4501-b6a9-34bad9954675",
+        "6e77021e-1ce2-4bf5-9c28-11217898b789",
+        "72adda38-4d40-4887-aff0-dd3fe8090622",
+        "74e9c3c7-03d0-4f12-9e21-4a2a83afb101",
+        "755e759b-bbb8-4dac-861f-58df519274df",
+        "7bb8526c-518f-4c05-8b48-3626c95866a9",
+        "7bd5054a-d719-4519-9e19-ee92f46fcf3c",
+        "7c0943ae-043d-4aa2-812d-3a9042903796",
+        "82609ce9-a461-415c-a23f-996765b22a28",
+        "82903868-7192-4d4e-92fb-6a6a29cef147",
+        "829e678f-7c1a-4920-9009-9802e2103826",
+        "84ab758f-6c62-4ee0-8ba1-8c9b51851055",
+        "85079cf0-b268-40db-9cbb-2f88cd0e1e95",
+        "85886b8a-3e9d-4849-b6b5-7598d8f56cbb",
+        "87bd6578-06e0-435b-960f-92f2323d37b4",
+        "89478e73-fb35-4ba6-851d-b5d7f17fb2e4",
+        "8a8e403e-dcf4-4024-8348-881cddecae63",
+        "8b847360-df27-4335-8a72-1bc5b4bb1f36",
+        "8d5bc030-cfa4-4287-ad6a-cfdc858706f2",
+        "9eaced44-cddf-425e-a837-08c49511b849",
+        "a08626f2-81d4-4725-b428-b5b0b17102cc",
+        "a258e968-a946-4735-b46b-660d977924e2",
+        "a3239216-0573-41e5-a4d2-6b4295eb388e",
+        "ae43bf34-eb1d-4d30-8595-241e81d206c7",
+        "b3bbe560-bf25-444d-8af3-cd970c6cbf4b",
+        "b84e78a7-86f9-4a94-8695-510f1491fd18",
+        "b862b509-f39c-4a4a-bf01-dd052fe41ae1",
+        "ba15c9cf-0b43-492b-aadb-feeee327fd97",
+        "bb9badd8-c65f-4e79-b78e-40839177cd17",
+        "bec40dcf-5191-470e-aae6-882c8feede00",
+        "bf704e5e-63f8-40e7-9b3c-e8af98ba72d2",
+        "c0244047-b9c2-4151-9407-3e3160b780c3",
+        "c39ef094-9a2e-41a8-968a-b02ebf2698b7",
+        "c560d6b5-a56e-41b7-9256-2ad0ad5373c2",
+        "c8d0c4ee-2e91-4d42-843b-da6698486f40",
+        "cbfe6589-9e1c-46f5-a9f4-a21a90fa0031",
+        "cd950822-91bc-4ff2-8d5e-bfe370345e2e",
+        "ce770a6c-13d0-4425-8fcb-914404c5620a",
+        "ce7ca040-24b5-41d6-874e-299812757580",
+        "cf872694-dd90-40a2-a717-74e20bfb07a1",
+        "d0955d5c-8a02-452c-ad68-d68725d19c92",
+        "d3e234e2-a6a1-46ac-b7c8-6307f1b4f677",
+        "d6f36211-7b76-4de2-8ec9-4b1ff455ade2",
+        "da03ed3d-ac10-4bb8-bf3b-8a0d55b54030",
+        "dbd78629-e1c1-44df-865d-dd1040e4be19",
+        "dee1a237-ba80-4b95-81c1-29347ab453cf",
+        "e1d1e31c-29f6-45f2-9c1e-cdd66f6de61e",
+        "e2311789-dd88-4bdc-8677-3dd8403c32c0",
+        "e66e592f-10bd-4037-a290-ef9e9cc676eb",
+        "f27e90f9-e0b2-48ab-9fd6-fa445f9ce50d",
+        "f442306e-846c-42c8-b4f3-1175dc39f28d",
+        "f4979f2e-98b7-4505-8bf3-74db23bade8d",
+        "f51368cc-2072-45aa-9179-4f057065d315",
+        "fa758ee7-5852-4323-ad31-655c96ae33ae",
+        "fb3fbf91-7db4-41a4-8473-163b12e98515",
+        "fe2b574e-f649-4865-8dc7-8a4f33ce03bb",
+        "ff870797-2a72-4267-95ce-1dda75cdd3a9"
+      ]
+    },
+    {
+      "case": "Unfiltered Statistics does not invent Level filters",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics syncState",
+      "expected": "EVENTUAL",
+      "actual": "EVENTUAL"
+    },
+    {
+      "case": "Filtered Statistics preserves exact global count",
+      "expected": 101,
+      "actual": 101
+    },
+    {
+      "case": "Filtered Statistics preserves exact global count",
+      "expected": 101,
+      "actual": 101
+    }
+  ],
+  "observed": {
+    "baseline": {
+      "globalLearners": 10,
+      "courseIds": [
+        "10000000-0000-4000-8000-000000000001",
+        "20000000-0000-4000-8000-000000000001",
+        "6e77021e-1ce2-4bf5-9c28-11217898b789",
+        "85886b8a-3e9d-4849-b6b5-7598d8f56cbb",
+        "cd950822-91bc-4ff2-8d5e-bfe370345e2e"
+      ]
+    },
+    "createdLearnerIds": [
+      "c3d4df0c-849c-4552-9d5b-919ca613e74e",
+      "9fb71ffc-c1d9-43c6-9c49-09617ee85bb9",
+      "895db2cd-281d-4682-a036-5eb472209e43",
+      "4dd255aa-3f4f-46c9-81fe-5d82d6334047",
+      "b7efbe0d-1599-4387-9f60-1a0e10543ffe",
+      "7fff453e-d877-4571-9c8b-6a4c3bb8185c",
+      "2502e894-109a-4a58-9432-b8cdec076cf0",
+      "31c57637-6344-47f1-a5f5-f4d7b3121fe2",
+      "c388cf89-42a7-46c1-894d-442d3b6ef684",
+      "92078200-bdc3-4ef9-9501-dab3c865cbb6",
+      "e3615cde-e3b0-4f21-8595-f7d961f29453",
+      "fafe7989-6e12-4f61-8bad-40d93b627a84",
+      "5a510b8a-4972-4b67-a632-bd98c298d0ff",
+      "a659d285-7b76-4051-ba11-86fa1021d05a",
+      "4297269f-0896-4803-b322-b1dbb73488f2",
+      "d0a2a5d6-0ebf-415a-a0c0-c94802818589",
+      "bff9e3e6-ad11-43ac-89ad-b0c612bcd975",
+      "a3621340-d05d-46fa-9d45-6140a65ac5e9",
+      "fec26f04-28ce-4f7a-bf8a-b75bfa672fb2",
+      "d600181b-0a48-4e92-9968-9688f5d9656d",
+      "8ad4c21a-e37e-416d-91b2-952435f24c47",
+      "6aeaa2e7-a831-4948-a87c-5a74f41abdbb",
+      "a9f67fa3-6c9a-424d-a226-5bbd2895d7c3",
+      "988ad8f6-6a8d-4bf8-8d87-79e1c0842232",
+      "257f2b2c-2fe6-4d63-86ed-49365fae46b0",
+      "e7181f18-4064-45f9-b71e-f95a0c4caa8e",
+      "e882e339-1880-47be-9cbe-8511381e5eda",
+      "f8b9b6c3-2a91-4563-ae2e-de1415f16603",
+      "f3034fb7-bcbd-43c2-b89a-3cb5ae30dffc",
+      "c516112f-2333-497a-a8a4-4315af62cff5",
+      "2366c6ca-b072-4bdf-90ad-04c561cc1176",
+      "5562354e-1c36-432f-a29b-d7994d9ca7bf",
+      "c3e5f5f9-1f10-474e-b9d3-91d685ca4906",
+      "3bd19d6e-3310-47b0-b6a7-ed2a389c301a",
+      "92c3e6e0-516c-4350-8e3b-5b6d5ad184a0",
+      "445e67d4-c009-46e0-95d4-a1c37ca2c591",
+      "6a8a832e-ab2f-4a3f-821c-c52c8de9aaa3",
+      "a84749b5-f53e-4db8-8d09-a7739831f1ec",
+      "a88b605d-d7d1-4913-9f77-5f69438f7290",
+      "ce923976-a227-460b-83df-69d12b5f063e",
+      "07d4b238-7fdf-4c7f-a71a-9610f12b7556",
+      "a2ca34ac-c915-45c6-a324-6ef234a26320",
+      "af4d5b85-af1d-4b36-b078-69da62672f67",
+      "59e6c288-e967-4067-bb64-455690efd30b",
+      "1be11af0-30e2-4fdc-8cf3-22b66834a01b",
+      "e25c9add-ca00-43fc-9ea6-c0d5a0375efa",
+      "7a52fa81-f0bc-4129-9cab-668b67c34d29",
+      "9a1f7a4e-7591-4c97-98c2-362713b6030a",
+      "9d7e2adf-e2dc-4e5f-9991-57a983943029",
+      "20edd72f-33e3-4205-8213-9ce637ec1a13",
+      "464974e3-dcea-435c-b029-a0db7296aeb3",
+      "28ef3f23-4763-42f2-a00f-719eb3593559",
+      "85ad02c6-d003-4e56-8f1f-d5af37def43e",
+      "3ba89114-afbb-41c1-aba8-33c380ac1cca",
+      "0ecbc83f-af45-4b89-ad7d-dcb893acd395",
+      "60e0f2e0-17f8-4d79-a181-52711ee750d0",
+      "f61a717c-dfae-4539-a543-1c0dd36362de",
+      "fb37a970-7a82-4802-a7fd-937cf6c3aff1",
+      "0e6f28a9-8835-4a9d-953b-27f931925d20",
+      "e0476df9-0c67-4680-9ae3-94c35977d7d6",
+      "b087b966-c11e-4a36-bca7-5e1b2b4678dc",
+      "ff69eb44-ac18-404b-98af-aac68ba773e9",
+      "291b9cc2-bee9-4d21-8409-0f5e846122d6",
+      "3d4c4a84-0fe2-4bc5-9e4a-7873226bb51e",
+      "335e9f5c-2eb3-47c6-b2c0-9495f0b3eca7",
+      "3f2a62e7-3447-48f2-9fc5-779861641475",
+      "e16ff787-23c0-4082-9333-65d5fd46668b",
+      "0313668e-af8f-40f5-ade1-98e3d27e2872",
+      "f68f362e-1191-419e-bc4d-dcaef9a3e968",
+      "07c67b2e-fc0e-4842-9e04-6ba7e49be833",
+      "81984a54-de15-4243-ba7f-e5071a2a2e9e",
+      "55d9ac4b-7c83-400e-a4f7-616491c2048d",
+      "c82b9adf-6214-4f7f-a48b-6c954a1c73e4",
+      "e7ff696a-e508-4611-8b8f-198358fc0d0f",
+      "2d9cfbc9-f687-40ae-8e6b-637283046457",
+      "f4c895dc-2005-4978-9a69-664a68f8d5d7",
+      "397d12a4-195b-41c3-bcda-76ac4196c333",
+      "e2ca625e-944b-4080-82e9-e393abfa11ae",
+      "aeb8bd60-23b3-42ca-bdf5-dc068d7c8022",
+      "c689a4fe-a2f8-4bf3-8308-ed48fd568ac8",
+      "765ed72a-3e97-4f52-9d7d-fc494bfe3213",
+      "e3f93aa2-47a1-4153-af89-9cc7452c04e1",
+      "6502984c-1408-431b-8916-c543e97f2cde",
+      "5d71d00b-3f05-4a02-aaf4-dedd626e430a",
+      "64ff2972-e57b-4596-91e3-f2140a54c2f7",
+      "3e079d8a-ff76-48b1-bb91-d51bebf539c6",
+      "db524244-07f9-4cb8-8d7a-216762c7066d",
+      "c4583799-ba6a-4338-bfc9-4cf23b478fb0",
+      "9920a800-55fe-4b86-bcd5-7f5f64f0cb32",
+      "a64defe9-0b8b-46d8-978e-cb96e7b7c9c0",
+      "81358d22-2d55-4f85-bb50-2f392064dc98"
+    ],
+    "createdCourseIds": [
+      "c0244047-b9c2-4151-9407-3e3160b780c3",
+      "13b4eee4-600a-4919-bb3f-e207c05d5543",
+      "2352c3f5-d336-4cbb-ab13-2eafa6c6791c",
+      "38a3c7bc-b43d-450c-bfb4-2a07c2c71d9f",
+      "e2311789-dd88-4bdc-8677-3dd8403c32c0",
+      "45aadbac-9078-4ffe-8ed5-6ae3fa080f1a",
+      "1ebe1d2b-db42-48be-971a-75bf87fa5916",
+      "578cbeb8-c19c-4ff0-8dc9-ef50080622d3",
+      "117393f9-5ae7-477f-afb6-d4378af9fbc4",
+      "8b847360-df27-4335-8a72-1bc5b4bb1f36",
+      "fe2b574e-f649-4865-8dc7-8a4f33ce03bb",
+      "219cfbe1-890b-43c7-8d39-61fb5da5cf72",
+      "a08626f2-81d4-4725-b428-b5b0b17102cc",
+      "6b179b80-1b54-49e5-a569-56fcec8d22bf",
+      "f442306e-846c-42c8-b4f3-1175dc39f28d",
+      "f27e90f9-e0b2-48ab-9fd6-fa445f9ce50d",
+      "82609ce9-a461-415c-a23f-996765b22a28",
+      "1ddff10f-1f13-4c1b-a7c3-89c9fbf594aa",
+      "c39ef094-9a2e-41a8-968a-b02ebf2698b7",
+      "fb3fbf91-7db4-41a4-8473-163b12e98515",
+      "048f2672-56af-4036-813c-4fc444771969",
+      "ce770a6c-13d0-4425-8fcb-914404c5620a",
+      "f4979f2e-98b7-4505-8bf3-74db23bade8d",
+      "7c0943ae-043d-4aa2-812d-3a9042903796",
+      "87bd6578-06e0-435b-960f-92f2323d37b4",
+      "bf704e5e-63f8-40e7-9b3c-e8af98ba72d2",
+      "755e759b-bbb8-4dac-861f-58df519274df",
+      "3f8b392a-fdb8-4257-801f-730b3e90b629",
+      "07658b63-cbfc-4d08-9982-6dd63183fbd8",
+      "ae43bf34-eb1d-4d30-8595-241e81d206c7",
+      "e66e592f-10bd-4037-a290-ef9e9cc676eb",
+      "606b9d74-81fc-43bf-89ef-96daffff65ee",
+      "3863f557-2462-4611-8c23-7227ad0b15bd",
+      "2a34d519-f31e-4bc8-b0db-f6f7d652891f",
+      "bb9badd8-c65f-4e79-b78e-40839177cd17",
+      "7bb8526c-518f-4c05-8b48-3626c95866a9",
+      "1649d815-57e5-469d-adac-fdf9f7307392",
+      "a258e968-a946-4735-b46b-660d977924e2",
+      "cbfe6589-9e1c-46f5-a9f4-a21a90fa0031",
+      "74e9c3c7-03d0-4f12-9e21-4a2a83afb101",
+      "829e678f-7c1a-4920-9009-9802e2103826",
+      "0771e2c6-6eef-4333-8b53-39516b10c08b",
+      "ff870797-2a72-4267-95ce-1dda75cdd3a9",
+      "b84e78a7-86f9-4a94-8695-510f1491fd18",
+      "c8d0c4ee-2e91-4d42-843b-da6698486f40",
+      "dee1a237-ba80-4b95-81c1-29347ab453cf",
+      "622888f9-e546-42c2-8916-61b104578a68",
+      "fa758ee7-5852-4323-ad31-655c96ae33ae",
+      "49251867-85ab-48f8-ae1b-88dbce4ec0ae",
+      "b3bbe560-bf25-444d-8af3-cd970c6cbf4b",
+      "6e2821e9-b52c-4501-b6a9-34bad9954675",
+      "52260c55-c287-4440-8571-e3e6d39903d7",
+      "1050ab01-01aa-41ea-8d02-aacaefc06eda",
+      "2723f8b4-6d34-4440-be60-acbceb69e1f5",
+      "a3239216-0573-41e5-a4d2-6b4295eb388e",
+      "85079cf0-b268-40db-9cbb-2f88cd0e1e95",
+      "ce7ca040-24b5-41d6-874e-299812757580",
+      "b862b509-f39c-4a4a-bf01-dd052fe41ae1",
+      "dbd78629-e1c1-44df-865d-dd1040e4be19",
+      "5ff35237-e0bc-422f-9d32-f3bac36f649c",
+      "3d5e177f-a2ac-4b0b-8820-0a56061c7e92",
+      "e1d1e31c-29f6-45f2-9c1e-cdd66f6de61e",
+      "1ca0fd97-f6c0-4dff-abbf-448b78d140fe",
+      "84ab758f-6c62-4ee0-8ba1-8c9b51851055",
+      "72adda38-4d40-4887-aff0-dd3fe8090622",
+      "0dfd4cee-77f3-4bde-b5aa-4700d372e0dc",
+      "0cfb6324-3cd3-48ec-bddf-b32c3721c546",
+      "345e76dd-804b-4e45-b4cc-1c8e7b32ac4a",
+      "0bc400fd-3ced-481f-82a5-1db62374a10e",
+      "89478e73-fb35-4ba6-851d-b5d7f17fb2e4",
+      "6112da91-6cab-4061-a100-1008cb5c239d",
+      "01f27cfc-9c92-46b7-b0ab-d01d37c49f9b",
+      "da03ed3d-ac10-4bb8-bf3b-8a0d55b54030",
+      "9eaced44-cddf-425e-a837-08c49511b849",
+      "4dc67c87-3bb3-47a4-aad9-4a9d3ed64ff0",
+      "6a69d0ac-162a-41d5-a6bb-0497644fd116",
+      "c560d6b5-a56e-41b7-9256-2ad0ad5373c2",
+      "8a8e403e-dcf4-4024-8348-881cddecae63",
+      "04d1eba2-70f9-4fa5-a982-123e60526808",
+      "2b20267f-0629-4591-82de-64fe77f3d7ef",
+      "f51368cc-2072-45aa-9179-4f057065d315",
+      "8d5bc030-cfa4-4287-ad6a-cfdc858706f2",
+      "bec40dcf-5191-470e-aae6-882c8feede00",
+      "16f6f1f2-90d9-4fd4-9265-9f3fa17e8127",
+      "82903868-7192-4d4e-92fb-6a6a29cef147",
+      "7bd5054a-d719-4519-9e19-ee92f46fcf3c",
+      "07bb040f-85c9-450a-84c6-978731a55d79",
+      "d6f36211-7b76-4de2-8ec9-4b1ff455ade2",
+      "d3e234e2-a6a1-46ac-b7c8-6307f1b4f677",
+      "548d8c1f-98c2-4450-b4e8-44d9d656d515",
+      "ba15c9cf-0b43-492b-aadb-feeee327fd97",
+      "cf872694-dd90-40a2-a717-74e20bfb07a1",
+      "4f997b62-555b-4415-b48e-4dc9cefa2c2f",
+      "19c405bf-c6aa-4f90-a1f9-8e51ad0030e7",
+      "13e53367-8028-44d1-ae65-82420a117aa3",
+      "d0955d5c-8a02-452c-ad68-d68725d19c92"
+    ],
+    "imports": {
+      "lessonId": "77c8c4de-263b-4923-b7d4-c02e5d9e2780",
+      "validCreatedIds": [
+        "be80ee8a-c1b3-40ff-a584-8bf1264a97d6",
+        "bb323762-1c5b-4d7b-a45a-6d74be4fa751"
+      ],
+      "originalSha256": "842196ef4b7cb2ae1cc115d99121e1ecc4bfc0adcae19062714ff1f79b5851b6",
+      "macroSha256": "18869eab64f65753c7f8b6e8ee64ec809c49d407781f6f3da519d16c205d295b"
+    },
+    "paging": {
+      "expectedGlobal": 101,
+      "cohortPages": 2,
+      "contextPages": 2,
+      "adminCoursePages": 2,
+      "courseIds": [
+        "01f27cfc-9c92-46b7-b0ab-d01d37c49f9b",
+        "048f2672-56af-4036-813c-4fc444771969",
+        "04d1eba2-70f9-4fa5-a982-123e60526808",
+        "07658b63-cbfc-4d08-9982-6dd63183fbd8",
+        "0771e2c6-6eef-4333-8b53-39516b10c08b",
+        "07bb040f-85c9-450a-84c6-978731a55d79",
+        "0bc400fd-3ced-481f-82a5-1db62374a10e",
+        "0cfb6324-3cd3-48ec-bddf-b32c3721c546",
+        "0dfd4cee-77f3-4bde-b5aa-4700d372e0dc",
+        "10000000-0000-4000-8000-000000000001",
+        "1050ab01-01aa-41ea-8d02-aacaefc06eda",
+        "117393f9-5ae7-477f-afb6-d4378af9fbc4",
+        "13b4eee4-600a-4919-bb3f-e207c05d5543",
+        "13e53367-8028-44d1-ae65-82420a117aa3",
+        "1649d815-57e5-469d-adac-fdf9f7307392",
+        "16f6f1f2-90d9-4fd4-9265-9f3fa17e8127",
+        "19c405bf-c6aa-4f90-a1f9-8e51ad0030e7",
+        "1ca0fd97-f6c0-4dff-abbf-448b78d140fe",
+        "1ddff10f-1f13-4c1b-a7c3-89c9fbf594aa",
+        "1ebe1d2b-db42-48be-971a-75bf87fa5916",
+        "20000000-0000-4000-8000-000000000001",
+        "219cfbe1-890b-43c7-8d39-61fb5da5cf72",
+        "2352c3f5-d336-4cbb-ab13-2eafa6c6791c",
+        "2723f8b4-6d34-4440-be60-acbceb69e1f5",
+        "2a34d519-f31e-4bc8-b0db-f6f7d652891f",
+        "2b20267f-0629-4591-82de-64fe77f3d7ef",
+        "345e76dd-804b-4e45-b4cc-1c8e7b32ac4a",
+        "3863f557-2462-4611-8c23-7227ad0b15bd",
+        "38a3c7bc-b43d-450c-bfb4-2a07c2c71d9f",
+        "3d5e177f-a2ac-4b0b-8820-0a56061c7e92",
+        "3f8b392a-fdb8-4257-801f-730b3e90b629",
+        "45aadbac-9078-4ffe-8ed5-6ae3fa080f1a",
+        "49251867-85ab-48f8-ae1b-88dbce4ec0ae",
+        "4dc67c87-3bb3-47a4-aad9-4a9d3ed64ff0",
+        "4f997b62-555b-4415-b48e-4dc9cefa2c2f",
+        "52260c55-c287-4440-8571-e3e6d39903d7",
+        "548d8c1f-98c2-4450-b4e8-44d9d656d515",
+        "578cbeb8-c19c-4ff0-8dc9-ef50080622d3",
+        "5ff35237-e0bc-422f-9d32-f3bac36f649c",
+        "606b9d74-81fc-43bf-89ef-96daffff65ee",
+        "6112da91-6cab-4061-a100-1008cb5c239d",
+        "622888f9-e546-42c2-8916-61b104578a68",
+        "6a69d0ac-162a-41d5-a6bb-0497644fd116",
+        "6b179b80-1b54-49e5-a569-56fcec8d22bf",
+        "6e2821e9-b52c-4501-b6a9-34bad9954675",
+        "6e77021e-1ce2-4bf5-9c28-11217898b789",
+        "72adda38-4d40-4887-aff0-dd3fe8090622",
+        "74e9c3c7-03d0-4f12-9e21-4a2a83afb101",
+        "755e759b-bbb8-4dac-861f-58df519274df",
+        "7bb8526c-518f-4c05-8b48-3626c95866a9",
+        "7bd5054a-d719-4519-9e19-ee92f46fcf3c",
+        "7c0943ae-043d-4aa2-812d-3a9042903796",
+        "82609ce9-a461-415c-a23f-996765b22a28",
+        "82903868-7192-4d4e-92fb-6a6a29cef147",
+        "829e678f-7c1a-4920-9009-9802e2103826",
+        "84ab758f-6c62-4ee0-8ba1-8c9b51851055",
+        "85079cf0-b268-40db-9cbb-2f88cd0e1e95",
+        "85886b8a-3e9d-4849-b6b5-7598d8f56cbb",
+        "87bd6578-06e0-435b-960f-92f2323d37b4",
+        "89478e73-fb35-4ba6-851d-b5d7f17fb2e4",
+        "8a8e403e-dcf4-4024-8348-881cddecae63",
+        "8b847360-df27-4335-8a72-1bc5b4bb1f36",
+        "8d5bc030-cfa4-4287-ad6a-cfdc858706f2",
+        "9eaced44-cddf-425e-a837-08c49511b849",
+        "a08626f2-81d4-4725-b428-b5b0b17102cc",
+        "a258e968-a946-4735-b46b-660d977924e2",
+        "a3239216-0573-41e5-a4d2-6b4295eb388e",
+        "ae43bf34-eb1d-4d30-8595-241e81d206c7",
+        "b3bbe560-bf25-444d-8af3-cd970c6cbf4b",
+        "b84e78a7-86f9-4a94-8695-510f1491fd18",
+        "b862b509-f39c-4a4a-bf01-dd052fe41ae1",
+        "ba15c9cf-0b43-492b-aadb-feeee327fd97",
+        "bb9badd8-c65f-4e79-b78e-40839177cd17",
+        "bec40dcf-5191-470e-aae6-882c8feede00",
+        "bf704e5e-63f8-40e7-9b3c-e8af98ba72d2",
+        "c0244047-b9c2-4151-9407-3e3160b780c3",
+        "c39ef094-9a2e-41a8-968a-b02ebf2698b7",
+        "c560d6b5-a56e-41b7-9256-2ad0ad5373c2",
+        "c8d0c4ee-2e91-4d42-843b-da6698486f40",
+        "cbfe6589-9e1c-46f5-a9f4-a21a90fa0031",
+        "cd950822-91bc-4ff2-8d5e-bfe370345e2e",
+        "ce770a6c-13d0-4425-8fcb-914404c5620a",
+        "ce7ca040-24b5-41d6-874e-299812757580",
+        "cf872694-dd90-40a2-a717-74e20bfb07a1",
+        "d0955d5c-8a02-452c-ad68-d68725d19c92",
+        "d3e234e2-a6a1-46ac-b7c8-6307f1b4f677",
+        "d6f36211-7b76-4de2-8ec9-4b1ff455ade2",
+        "da03ed3d-ac10-4bb8-bf3b-8a0d55b54030",
+        "dbd78629-e1c1-44df-865d-dd1040e4be19",
+        "dee1a237-ba80-4b95-81c1-29347ab453cf",
+        "e1d1e31c-29f6-45f2-9c1e-cdd66f6de61e",
+        "e2311789-dd88-4bdc-8677-3dd8403c32c0",
+        "e66e592f-10bd-4037-a290-ef9e9cc676eb",
+        "f27e90f9-e0b2-48ab-9fd6-fa445f9ce50d",
+        "f442306e-846c-42c8-b4f3-1175dc39f28d",
+        "f4979f2e-98b7-4505-8bf3-74db23bade8d",
+        "f51368cc-2072-45aa-9179-4f057065d315",
+        "fa758ee7-5852-4323-ad31-655c96ae33ae",
+        "fb3fbf91-7db4-41a4-8473-163b12e98515",
+        "fe2b574e-f649-4865-8dc7-8a4f33ce03bb",
+        "ff870797-2a72-4267-95ce-1dda75cdd3a9"
+      ]
+    }
+  },
+  "scriptSha256": "bde1c10076071691b0f94da13adcdf58d9c5806d6121a7bba62d3b150d04b66e",
+  "scope": "LIVE owner paging >100, Statistics completeness and XLSX import rejection/atomicity",
+  "project": "khoa-backlog-demo-w9-161530",
+  "sourceSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+  "finishedAt": "2026-12-26T09:37:24.492038+00:00"
+}

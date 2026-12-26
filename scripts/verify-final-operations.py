@@ -9,7 +9,7 @@ from pathlib import Path
 
 import importlib
 live = importlib.import_module("verify-final-live")
-from test_runtime import require_docker_test
+from test_runtime import require_docker_test, test_port
 
 OWNERS=('user','content','assessment','progress')
 APPS=('api','user','content','assessment-live','progress-live')
@@ -51,7 +51,7 @@ def snapshot(owner,database):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--report',type=Path,required=True);args=parser.parse_args()
-    require_docker_test(['user','content','assessment-live','progress-live','kafka'])
+    require_docker_test(['user','content','assessment-live','progress-live','kafka',*(owner+'-db' for owner in OWNERS)])
     if args.report.exists(): raise SystemExit('Use fresh report')
     report=dict(status='RUNNING',checks=live.CHECKS,startedAt=datetime.now(timezone.utc).isoformat(),snapshots={})
     faults=importlib.import_module('verify-final-faults')
@@ -81,7 +81,7 @@ def main():
                 lambda:subprocess.run(['docker','compose','exec','-T',owner+'-db','pg_isready','-U',user,'-d',owner+'_db'],cwd=live.ROOT,capture_output=True).returncode,0,120)
             live.check('All tables persist after DB restart '+owner,snapshot(owner,owner+'_db'),before[owner])
         faults.docker('start',*APPS)
-        for port in [18080,18081,18082,8090,8091]:live.wait('Health after restart '+str(port),lambda:faults.health(port),True,120)
+        for port in [18080,18081,18082,8090,8091]:live.wait('Health after restart '+str(test_port(port)),lambda:faults.health(port),True,120)
         live.admin().call('GET','/admin/statistics')
         live.check('Statistics readable after application restart',True)
         report['status']='PASS'

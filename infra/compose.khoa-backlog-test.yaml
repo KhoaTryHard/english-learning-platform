@@ -3,12 +3,12 @@ services:
   user:
     environment:
       ASSESSMENT_URL: http://assessment-live:8090
-    ports: ["127.0.0.1:18081:8081"]
+    ports: ["127.0.0.1:${TEST_USER_PORT:-18081}:8081"]
   content:
     environment:
       ASSESSMENT_URL: http://assessment-live:8090
       MEDIA_HOSTS: example.com
-    ports: ["127.0.0.1:18082:8082"]
+    ports: ["127.0.0.1:${TEST_CONTENT_PORT:-18082}:8082"]
   api:
     environment:
       ASSESSMENT_URL: http://assessment-live:8090
@@ -50,7 +50,7 @@ services:
       - ./.secrets/keys/public:/keys:ro
       - ./.secrets/keys/assessment.private.pem:/private/assessment.private.pem:ro
     networks: [backend, assessment-data]
-    ports: ["127.0.0.1:8090:8090"]
+    ports: ["127.0.0.1:${TEST_ASSESSMENT_PORT:-8090}:8090"]
     depends_on:
       assessment-db:
         condition: service_healthy
@@ -87,7 +87,7 @@ services:
       - ./.secrets/keys/public:/keys:ro
       - ./.secrets/keys/progress.private.pem:/private/progress.private.pem:ro
     networks: [backend, progress-data]
-    ports: ["127.0.0.1:8091:8091"]
+    ports: ["127.0.0.1:${TEST_PROGRESS_PORT:-8091}:8091"]
     depends_on:
       progress-db:
         condition: service_healthy

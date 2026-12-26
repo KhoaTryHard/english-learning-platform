@@ -1,0 +1,131 @@
+{
+  "applicationSha": "01bbefa7b513a43d6ad37bcf842e023c0d5c1fb8",
+  "testHarnessSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+  "project": "khoa-backlog-demo-w9-161530",
+  "date": "2026-12-26",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "scope": "W9-04 and technical input to W9-05. TEST only. Review pending. pr69.json covers a separate later revision.",
+  "hashScope": "SHA-256 of published Git blobs (UTF-8 LF) after removal of local paths. No credentials or raw dumps.",
+  "files": {
+    "browser-live.json": {
+      "sha256": "877396e5bc144e18d225e669a9670e36e2c0c9a588a3cc31f3429e620eeb69d4",
+      "status": "PASS",
+      "checks": 4
+    },
+    "browser-mock.json": {
+      "sha256": "1a283e0a24e4969585e3c56ea00723bec4be83e676f7d5fda74905aa0eddefe4",
+      "status": "SUMMARY"
+    },
+    "core.json": {
+      "sha256": "86f40e22cafae23428f315658093e9445a40aa8979fd427f25c802ba48a9f5f1",
+      "status": "PASS",
+      "checks": 39
+    },
+    "demo.json": {
+      "sha256": "c00672b32074184f32a702ee5f8de29510b118ea9b1f48dc6ea2814ac3b05777",
+      "status": "PASS"
+    },
+    "extra.json": {
+      "sha256": "8246ad7c19e0e274f4cda57b47986cdb15264479d1e78635a5679fd00cd8ecd5",
+      "status": "PASS",
+      "checks": 795
+    },
+    "junit-summary.json": {
+      "sha256": "8cf4c41332b38d8cb2afbd06d12b496b9d287418e0c330bd3a35080fb0d2bb80",
+      "status": "SUMMARY"
+    },
+    "operations.json": {
+      "sha256": "fa7118b686e701d6d9d39f447be23e78771041bb916cb3ef6625bdbb2701e445",
+      "status": "PASS",
+      "checks": 22
+    },
+    "pr69.json": {
+      "sha256": "44041bed32892edb26edcb4b400d791b129004170f50bae031abca79172f5f16",
+      "status": "SUMMARY"
+    },
+    "precision.json": {
+      "sha256": "fcbb707dc7870fab25150568cfd5b53918fa07e6151b00d594dece10dac1e6e9",
+      "status": "PASS",
+      "checks": 5
+    },
+    "readiness-database-down.json": {
+      "sha256": "12981d824c24bf83690bea9efa89fa6fc7558f79f6ec360f446efe0837a0b279",
+      "status": "PHASE_PASS_REVIEW_REQUIRED",
+      "checks": 7
+    },
+    "readiness-online.json": {
+      "sha256": "8e4d4f23263b1b606ca4cf24428b41687df760935ff12849725c3a9f342b097b",
+      "status": "PHASE_PASS_REVIEW_REQUIRED",
+      "checks": 30
+    },
+    "readiness-prepare.json": {
+      "sha256": "885ead19a823b57b7b5f09e2c127235663d870167908e22354f964a786c23a68",
+      "status": "FIXTURES_CREATED_LIVE_NOT_RUN",
+      "checks": 12
+    },
+    "readiness-recovery.json": {
+      "sha256": "6c6a5d3ef825361618f8140dc9cba03b9609c50f2982696f461921ad054c03db",
+      "status": "PHASE_PASS_REVIEW_REQUIRED",
+      "checks": 16
+    },
+    "readiness-seed.json": {
+      "sha256": "ddb826a2ec36eed8dc21caeb3a6d9948c76e6b986d7d6e2582c20940aed35f84",
+      "status": "SEED_READY_REVIEW_REQUIRED",
+      "checks": 51
+    },
+    "readiness-service-down.json": {
+      "sha256": "426b6f46e035f53b19d53ec93a72cb01f32cc83eda9212107c75b12d7dbf1ae4",
+      "status": "PHASE_PASS_REVIEW_REQUIRED",
+      "checks": 7
+    },
+    "retry-security.json": {
+      "sha256": "2da0afd3f765fa4bdf8c2a75168fd67356a3aa9825e2c531f07e24247c97dc66",
+      "status": "PASS_REVIEW_REQUIRED",
+      "checks": 40
+    },
+    "session.json": {
+      "sha256": "67d194e3e1fe66ab45bdb2d41447bd5d1784afe7da03d6de287e501e393b8b1e",
+      "status": "PASS"
+    },
+    "sources.json": {
+      "sha256": "61131b5486b11c1bdaae2a16df3803e3caba2a6a3ddbc0fe3cb957bd0f46873f",
+      "status": "PASS",
+      "checks": 13
+    },
+    "verification.json": {
+      "sha256": "0b93637290a474fa3c6d453b0b981cc6b8507634f421278aa7c54160809ce8ed",
+      "status": "SUMMARY",
+      "checks": 13
+    },
+    "w9-audit.json": {
+      "sha256": "8a6a88ea427ef0c2d32d2ec9dafbf81db16b935be4246bb93f152f16c1c49a5b",
+      "status": "PASS_REVIEW_REQUIRED",
+      "checks": 29
+    },
+    "w9-core.json": {
+      "sha256": "205cf22b73f3fd7cd059c9a1cc53fdfe165d6d31f78f79e8f395fc6c278b2da6",
+      "status": "PASS_REVIEW_REQUIRED",
+      "checks": 189
+    },
+    "w9-faults.json": {
+      "sha256": "312460134e3995bb9661e4fa316e2a8f2c369ec453994eea882cf57346847b7c",
+      "status": "PASS_REVIEW_REQUIRED",
+      "checks": 33
+    },
+    "w9-gateway.json": {
+      "sha256": "33fe79cb80d97f1d75ea3fab524b4887443c63b93db0cdb740f67e1ebc8c239d",
+      "status": "PASS_REVIEW_REQUIRED",
+      "checks": 33
+    },
+    "w9-owners.json": {
+      "sha256": "8fc4144d74f1eb5cc5ae8c0f0d3e7e7b18a95aed755abd66edefa96336999264",
+      "status": "PASS_REVIEW_REQUIRED",
+      "checks": 40
+    },
+    "w9-post-restart.json": {
+      "sha256": "6db18c8c45255387b8ab133aa65027abd605fadd2a6d91d2ea3339a674e5e02e",
+      "status": "PASS_REVIEW_REQUIRED",
+      "checks": 14
+    }
+  }
+}

@@ -26,7 +26,10 @@ $env:COMPOSE_PATH_SEPARATOR = ';'
 $env:COMPOSE_FILE = (Join-Path $backlogRoot 'compose.yaml') + ';' + (Join-Path $backlogRoot 'infra/compose.khoa-backlog-test.yaml')
 $env:IMAGE_TAG = $ImageTag
 $env:GATEWAY_PORT = '18080'
+foreach ($testSetting in 'TEST_PORT_OFFSET','TEST_USER_PORT','TEST_CONTENT_PORT','TEST_ASSESSMENT_PORT','TEST_PROGRESS_PORT','TEST_FRONTEND_PORT') {
+ Remove-Item "Env:$testSetting" -ErrorAction SilentlyContinue
+}
 $env:GATEWAY_URL = 'http://127.0.0.1:18080'
 $env:FRONTEND_ORIGIN = 'http://127.0.0.1:5173'
 Remove-Item Env:COMPOSE_PROFILES -ErrorAction SilentlyContinue
-Write-Host "Selected TEST project $Project; Assessment/Progress real, Kafka disabled."
+Write-Host "Selected TEST project $Project with real Assessment and Progress. Kafka depends on the Compose overlays."

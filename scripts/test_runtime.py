@@ -10,6 +10,13 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_port(default):
+    offset = int(os.environ.get('TEST_PORT_OFFSET', '0'))
+    if not 0 <= offset <= 47453:
+        raise ValueError('Invalid isolated TEST port offset')
+    return default + offset
+
+
 def require_docker_test(services):
     project = os.environ.get('COMPOSE_PROJECT_NAME', '')
     if (os.environ.get('ALLOW_TEST_FAULT_INJECTION') != '1'
@@ -36,6 +43,12 @@ def require_docker_test(services):
             raise ValueError('TEST databases must have no published ports.')
         if service == 'api' and not any(int(item['HostPort']) == gateway_port for item in bindings):
             raise ValueError('Gateway URL does not address the selected TEST container.')
+        if 'TEST_PORT_OFFSET' in os.environ:
+            defaults = {'api': 18080, 'user': 18081, 'content': 18082, 'assessment-live': 8090,
+                        'progress-live': 8091, 'frontend': 5173}
+            if service in defaults and not any(item['HostIp'] == '127.0.0.1' and
+                    int(item['HostPort']) == test_port(defaults[service]) for item in bindings):
+                raise ValueError('Wrong TEST port for ' + service)
     return project
 
 

@@ -1,3 +1,7 @@
+# Regression W9 và chuẩn bị demo W10 — 26/12/2026
+
+[Báo cáo backend và phần Khoa phối hợp](handoffs/khoa-w9-2026-12-26.md) đối chiếu phiên bản ứng dụng `01bbefa` sau khi tích hợp #63 và #64. [Hướng dẫn chạy lại](runbooks/khoa-w10-2026-12-26.md) áp dụng cho môi trường TEST riêng. Các lượt kiểm thử trình duyệt bên dưới giữ nguyên phạm vi và ngày chạy.
+
 # Browser revalidation và tích hợp develop — 19/12/2026
 
 Chủ repository yêu cầu tạm dừng test và merge vào develop. Source mới `7fa988190b8d9cef1c27f9dfc5edbe5d38279173` bổ sung kiểm tra input/PATCH/ACK và dữ liệu đọc lại cho thao tác lưu Lesson trong E2E; ca Admin targeted WebKit mobile 3/3, lint/typecheck PASS.

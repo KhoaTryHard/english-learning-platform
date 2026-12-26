@@ -1,0 +1,99 @@
+{
+  "applicationSha": "01bbefa7b513a43d6ad37bcf842e023c0d5c1fb8",
+  "toolingSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+  "backendTree": "c41a49ba9f8f927f44781bb93fe0dd9aacc2180c",
+  "frontendTree": "76fba6493b92d4a8399eb2a95b31eeb66ed31f80",
+  "project": "khoa-backlog-demo-w9-161530",
+  "portOffset": 20000,
+  "environment": "Windows TEST, Docker Compose 5.8.1 on Docker 29.10.1, PostgreSQL 17.11, Kafka 4.0.0, JDK 25.0.5, Node 24.22.1, Python 3.11.15",
+  "source": "Sanitized summaries from local execution on 2026-12-26, Asia/Ho_Chi_Minh. Application trees match develop. No credentials, DB dumps or raw logs included.",
+  "checks": [
+    {
+      "command": "./mvnw.cmd -B verify",
+      "passed": 66,
+      "skipped": 1,
+      "skip": "AssessmentReadinessLiveTest (external phases recorded separately)"
+    },
+    {
+      "command": "./mvnw.cmd -B -f backend/services/assessment-service/pom.xml verify (dedicated PostgreSQL database)",
+      "passed": 42,
+      "skipped": 0
+    },
+    {
+      "command": "./mvnw.cmd -B -f backend/services/progress-service/pom.xml verify (dedicated PostgreSQL database)",
+      "passed": 46,
+      "skipped": 0
+    },
+    {
+      "command": "python -m unittest discover -s scripts/tests -v",
+      "passed": 17
+    },
+    {
+      "command": "npm ci --no-audit --no-fund && npm run check (frontend)",
+      "result": "PASS",
+      "vitest": {
+        "files": 20,
+        "passed": 84
+      },
+      "warning": "Main JS 698.19 kB minified, 217.70 kB gzip."
+    },
+    {
+      "command": "python scripts/check-contracts.py",
+      "result": "PASS",
+      "publicBaseline": 63,
+      "proposedAdditionalRoutes": 3
+    },
+    {
+      "command": "python scripts/check-huy-contracts.py",
+      "result": "PASS"
+    },
+    {
+      "command": "python scripts/check-service-layout.py",
+      "result": "PASS"
+    },
+    {
+      "command": "python scripts/sync-sdk.py --check",
+      "result": "PASS"
+    },
+    {
+      "command": "python scripts/check-backlog-evidence.py",
+      "result": "PASS",
+      "reports": 8
+    },
+    {
+      "command": "python scripts/check-final-evidence.py",
+      "result": "PASS",
+      "artifacts": 17,
+      "sources": 435,
+      "delivery": 2
+    },
+    {
+      "command": "python scripts/check-final-evidence.py --manifest docs/evidence/closeout-2026-12-18/manifest.json",
+      "result": "PASS",
+      "artifacts": 29,
+      "sources": 438,
+      "delivery": 4
+    },
+    {
+      "command": "docker compose config --format json (in memory, final-env.ps1)",
+      "result": "PASS",
+      "portOffsetsInSequence": [
+        0,
+        20000,
+        0
+      ],
+      "checks": "6 loopback ports, frontend origin and progress Kafka toggle"
+    }
+  ],
+  "excluded": [
+    "Cross-browser Playwright and native Safari",
+    "Full Kafka crash / DLT replay suite",
+    "Production release",
+    "Peer approval"
+  ],
+  "previousRun": {
+    "application": "46d75d67c71f1cd3215e248288eddd87559e7653",
+    "tools": "80995b33e94ff35429ca39a490d43ec8bf00cfba",
+    "outcome": "Initial port 8091 occupied. Retried on isolated ports. Core, precision, session and W9 core passed. Owner check stopped on Windows UTF-8 decoding of a 400 response. Rerun from new integrated version with UTF-8 probe. Results excluded from current counts."
+  }
+}
