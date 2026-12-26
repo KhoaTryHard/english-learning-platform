@@ -92,15 +92,17 @@ export function MotionProgress({
   value,
   max = 100,
   ariaLabel,
+  tone = 'primary',
 }: {
   value: number;
   max?: number;
   ariaLabel: string;
+  tone?: 'primary' | 'success' | 'accent' | 'inverted';
 }) {
   const safeMax = max > 0 ? max : 100;
   const ratio = Math.min(1, Math.max(0, value / safeMax));
   return (
-    <div className="motion-progress">
+    <div className={`motion-progress motion-progress-${tone}`}>
       <progress value={value} max={max} aria-label={ariaLabel} />
       <motion.span
         aria-hidden="true"
@@ -115,21 +117,25 @@ export function MotionProgress({
 
 export function ProgressRing({
   percent,
-  size = 80,
+  size = 84,
   strokeWidth = 7,
   hideTextFromSR = false,
+  tone = 'primary',
+  inverted = false,
 }: {
   percent: number;
   size?: number;
   strokeWidth?: number;
   hideTextFromSR?: boolean;
+  tone?: 'primary' | 'success' | 'warning' | 'accent';
+  inverted?: boolean;
 }) {
   const clamped = Math.min(100, Math.max(0, percent));
   const radius = (size - strokeWidth) / 2;
   const center = size / 2;
   return (
     <div
-      className="progress-ring"
+      className={`progress-ring progress-ring-${tone} ${inverted ? 'inverted' : ''}`}
       style={{ width: size, height: size }}
       aria-hidden={hideTextFromSR || undefined}
     >

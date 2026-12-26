@@ -12,7 +12,7 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "types:api": "openapi-typescript ../contracts/http/public-v0.2-admin.yaml -o src/shared/api/schema.d.ts",
+    "types:api": "openapi-typescript ../contracts/http/public-v0.2.yaml -o src/shared/api/schema.d.ts",
     "check": "npm run lint && npm run test && npm run build && node scripts/check-build.mjs",
     "format": "prettier --write src tests *.ts eslint.config.js scripts",
     "format:check": "prettier --check src tests *.ts eslint.config.js scripts"

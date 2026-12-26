@@ -47,19 +47,30 @@ public class StatisticsSources {
   }
 
   public Cohort cohort(UUID course, UUID level) {
+    var additional = new ArrayList<Learner>();
     var rows = pages(user, "/internal/v1/learners/cohort" + filters(course, level), "user", true,
         value -> {
-          fields(value, "userId", "currentCourseId", "currentLevelId");
+          UUID userId = id(value.get("userId"));
           UUID c = nullableId(value.get("currentCourseId"));
           UUID l = nullableId(value.get("currentLevelId"));
+          if (value.containsKey("otherCourses")) {
+            fields(value, "userId", "currentCourseId", "currentLevelId", "otherCourses");
+            require(course == null && level == null && c != null);
+            object(value.get("otherCourses")).forEach((key, entry) -> {
+              UUID other = id(key);
+              require(!other.equals(c));
+              additional.add(new Learner(userId, other, id(entry)));
+            });
+          } else fields(value, "userId", "currentCourseId", "currentLevelId");
           require((c == null) == (l == null));
           require(course == null || course.equals(c));
           require(level == null || level.equals(l));
-          return new Learner(id(value.get("userId")), c, l);
+          return new Learner(userId, c, l);
         }, Learner::id);
     require(rows.global() >= rows.total());
     if (course == null) require(rows.global() == rows.total());
-    return new Cohort(rows.global(), rows.items());
+    additional.addAll(rows.items());
+    return new Cohort(rows.global(), List.copyOf(additional));
   }
 
   public Map<UUID, Metrics> metrics(UUID course, UUID level) {

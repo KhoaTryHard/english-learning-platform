@@ -50,7 +50,8 @@ export const api = {
     request<Schema<'Assessment'>>(`/assessments/${id(assessmentId)}`, { signal }),
   exercise: (lessonId: string, signal?: AbortSignal) =>
     request<Schema<'Assessment'>>(`/lessons/${id(lessonId)}/exercise`, { signal }),
-  attempts: (signal?: AbortSignal) => allPages<Schema<'Attempt'>>('/me/attempts', signal),
+  openAttempts: (signal?: AbortSignal) =>
+    allPages<Schema<'Attempt'>>('/me/attempts?status=IN_PROGRESS', signal),
   startAttempt: (assessmentId: string, key: string) =>
     mutate<Schema<'Attempt'>>(`/assessments/${id(assessmentId)}/attempts`, 'POST', undefined, {
       'Idempotency-Key': key,

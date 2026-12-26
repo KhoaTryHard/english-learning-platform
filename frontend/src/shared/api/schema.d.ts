@@ -117,12 +117,12 @@ export interface paths {
         };
         /**
          * Đọc Course/Level hiện tại
-         * @description User-owned currentCourseId/currentLevelId; validate selected Level belongs Course through internal Content API and Course available. Missing setup =>200 with null IDs/timestamp. No Goal, no clearing History/My Vocabulary. New validation dependency fails503 before write. Version/snapshot of setup at attempt start needs Huy review.
+         * @description Returns the preferred course and all enrolled course and level pairs. A new learner has null preferred IDs and timestamp and an empty list.
          */
         get: operations["getLearningSetup"];
         /**
          * Lưu hoặc đổi Course/Level
-         * @description User-owned currentCourseId/currentLevelId; validate selected Level belongs Course through internal Content API and Course available. Missing setup =>200 with null IDs/timestamp. No Goal, no clearing History/My Vocabulary. New validation dependency fails503 before write. Version/snapshot of setup at attempt start needs Huy review.
+         * @description Enroll or update the level in one published course and make it the preferred course. Other enrollments, saved vocabulary and prior results are retained. Validates the course and level with the content service.
          */
         put: operations["putLearningSetup"];
         post?: never;
@@ -647,7 +647,7 @@ export interface paths {
         put?: never;
         /**
          * Bắt đầu attempt/retake mới
-         * @description No request body; principal provides userId. Snapshot questions/answer key/points/time and courseId/levelIdAtStart from validated current setup. Draft rejects setup Course mismatch409 LEARNING_SETUP_MISMATCH pending reviewers. Same Idempotency-Key returns original attempt201 even after unpublish; new retake new key, unlimited attempts. No one-active-attempt restriction. Snapshot create atomic in Assessment DB; dependency failure before creation503.
+         * @description No request body; principal provides userId. Snapshot questions/answer key/points/time and courseId/levelIdAtStart from the enrollment for the assessment course. Missing enrollment returns 409 LEARNING_SETUP_MISMATCH. Same Idempotency-Key returns original attempt201 even after unpublish; new retake new key, unlimited attempts. No one-active-attempt restriction. Snapshot create atomic in Assessment DB; dependency failure before creation503.
          */
         post: operations["startAttempt"];
         delete?: never;
@@ -933,7 +933,7 @@ export interface paths {
         };
         /**
          * Sáu nhóm thống kê cơ bản
-         * @description Progress orchestrates source APIs User/Content/Assessment. levelId requires courseId and belongs Course else400. Global totalLearners includes all LEARNER statuses; current cohort Course/Level; average progress cohort incl0 and all Course Lessons, no learners/no Lessons=>null. Completed count unique first completion Course/Level snapshot; attempt counts all valid Results incl retakes/TIMEOUT; score average all Quiz/Test Results (not best/latest), no results=>null. No time range. Any mandatory source unavailable503; no fake zeros. Eventual History/Progress, per-source timestamps must be reviewed for inconsistent snapshots.
+         * @description Progress orchestrates source APIs User/Content/Assessment. levelId requires courseId and belongs Course else400. Global totalLearners includes all LEARNER statuses once per user. Each course counts its enrolled learners at their current level in that course. Average progress uses that cohort incl0 and all Course Lessons, no learners/no Lessons=>null. Completed count unique first completion Course/Level snapshot; attempt counts all valid Results incl retakes/TIMEOUT; score average all Quiz/Test Results (not best/latest), no results=>null. No time range. Any mandatory source unavailable503; no fake zeros. Eventual History/Progress, per-source timestamps must be reviewed for inconsistent snapshots.
          */
         get: operations["getStatistics"];
         put?: never;
@@ -1162,6 +1162,7 @@ export interface components {
             levelId: string;
         };
         Setup: {
+            enrollments?: components["schemas"]["SetupWrite"][];
             /** Format: uuid */
             courseId: string | null;
             /** Format: uuid */
@@ -1272,7 +1273,7 @@ export interface components {
             phonetic?: string | null;
             published?: boolean;
         };
-        /** @description GRAMMAR/READING require text. LISTENING accepts configured HTTPS URLs or uploaded audio under /api/v1/media/audio/{audioId}. */
+        /** @description GRAMMAR/READING require text. LISTENING accepts configured HTTPS URLs or local-only /seed-media/toeic-upgrade/track-NNN.mp3 when enabled, or /api/v1/media/audio/{audioId} for uploaded audio. */
         LearningContentCreate: {
             /** Format: uuid */
             lessonId: string;
@@ -1707,7 +1708,7 @@ export interface components {
             };
             averageQuizTestScorePercent: number | null;
         };
-        /** @description Six metric families DD-11. totalLearners global; cohorts current Course/Level; completions first-completion snapshot; all Result attempts start snapshot. No time filter. Average without denominator null. */
+        /** @description Six metric families DD-11. totalLearners counts each learner once. Cohorts use each course enrollment and level. Completions use first-completion snapshot. All Result attempts use start snapshot. No time filter. Average without denominator null. */
         Statistics: {
             totalLearners: number;
             courses: components["schemas"]["CourseStatistics"][];

@@ -1,23 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { LayoutGroup, motion } from 'motion/react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock,
+  CloudCheck,
+  CloudOff,
+  Loader2,
+  Send,
+} from 'lucide-react';
 import type { Schema } from '../../shared/api/client';
+import { useCourseEnrollment } from '../learning-setup/LearningProvider';
 import { api } from '../../shared/api/platform';
 import { useResource } from '../../shared/hooks/useResource';
 import { BrandMark, ErrorState, FormError, Loading } from '../../shared/ui/States';
-import { EASE_OUT_QUINT, SPRING_PILL } from '../../shared/ui/Motion';
+import { Badge, ConfirmDialog } from '../../shared/ui/Primitives';
+import { EASE_OUT_QUINT, MotionProgress, SPRING_PILL } from '../../shared/ui/Motion';
 import { AnswerQueue, formatTime, remainingSeconds } from './answerQueue';
-import selector from '../../shared/assets/figma/exercise-imgSelector.svg';
-import selectedSelector from '../../shared/assets/figma/exercise-imgSelector1.svg';
-import arrowLeft from '../../shared/assets/figma/exercise-imgArrowLeft.svg';
-import arrowRight from '../../shared/assets/figma/exercise-imgArrowRight.svg';
+import { QuestionPrompt } from './QuestionPrompt';
 
 export function AttemptPage() {
   const { attemptId = '' } = useParams();
   const resource = useResource(
     useCallback((signal: AbortSignal) => api.attempt(attemptId, signal), [attemptId]),
   );
-  if (resource.loading) return <Loading text="Đang khôi phục lượt làm từ máy chủ…" />;
+  useCourseEnrollment(resource.data?.courseId);
+  if (resource.loading) return <Loading text="Đang mở lại bài làm…" />;
   if (resource.error) return <ErrorState error={resource.error} retry={resource.retry} />;
   return <AttemptEditor key={attemptId} initial={resource.data!} />;
 }
@@ -29,6 +41,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
   const [direction, setDirection] = useState<1 | -1>(1);
   const [pending, setPending] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState<unknown>();
   const [syncError, setSyncError] = useState<unknown>();
   const [clock, setClock] = useState(() => {
@@ -37,12 +50,13 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
   });
   const submitLock = useRef(false);
   const timeoutHandled = useRef(false);
-  const questionTitle = useRef<HTMLHeadingElement>(null);
+  const questionCard = useRef<HTMLElement>(null);
   const focusQuestion = useRef(false);
   const [queue] = useState(
     () => new AnswerQueue((snapshot) => api.answers(initial.attemptId, snapshot)),
   );
   const navigate = useNavigate();
+
   const seconds = remainingSeconds(
     attempt.deadlineAt,
     attempt.serverNow,
@@ -50,15 +64,21 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
   );
   const expired = seconds === 0;
   const terminal = attempt.status !== 'IN_PROGRESS';
+
+  function showQuestion() {
+    questionCard.current?.focus({ preventScroll: true });
+    questionCard.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+  }
+
   useEffect(() => {
     if (!focusQuestion.current) return;
     focusQuestion.current = false;
-    questionTitle.current?.focus();
+    showQuestion();
   }, [index]);
 
   function goToQuestion(next: number) {
     if (next === index) {
-      questionTitle.current?.focus();
+      showQuestion();
       return;
     }
     setDirection(next > index ? 1 : -1);
@@ -93,6 +113,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
   useEffect(() => {
     if (initial.result) navigate(`/results/${initial.result.resultId}`, { replace: true });
   }, [initial.result, navigate]);
+
   useEffect(() => {
     if (attempt.deadlineAt === null || terminal) return;
     const timer = window.setInterval(
@@ -101,14 +122,17 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
     );
     return () => window.clearInterval(timer);
   }, [attempt.deadlineAt, terminal]);
+
   useEffect(() => {
     if (!expired || terminal || timeoutHandled.current) return;
     timeoutHandled.current = true;
     void synchronize();
   }, [expired, terminal, synchronize]);
+
   useEffect(() => {
     if (!expired) timeoutHandled.current = false;
   }, [expired]);
+
   useEffect(() => {
     const refresh = () => {
       if (document.visibilityState === 'visible') void synchronize();
@@ -116,6 +140,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
     document.addEventListener('visibilitychange', refresh);
     return () => document.removeEventListener('visibilitychange', refresh);
   }, [synchronize]);
+
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (pending || error) {
@@ -139,18 +164,20 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
       setPending((n) => n - 1);
     }
   }
+
   function choose(answer: Schema<'Answer'>) {
     if (submitting || expired || terminal) return;
     const next = [...answers.filter((a) => a.questionId !== answer.questionId), answer];
     setAnswers(next);
     void persist(next);
   }
+
   async function submit() {
     if (submitLock.current || terminal) return;
     submitLock.current = true;
     setSubmitting(true);
+    setConfirmOpen(false);
     try {
-      // Wait for every queued write, then ACK the latest complete set before submitting without a body.
       const saved = await queue.enqueue(answers);
       setError(undefined);
       accept(saved);
@@ -168,6 +195,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
 
   const question = attempt.questions[index];
   const answer = answers.find((a) => a.questionId === question?.questionId);
+
   if (!question)
     return (
       <ErrorState
@@ -175,92 +203,153 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
         retry={() => void synchronize()}
       />
     );
+
+  const unansweredIndices = attempt.questions
+    .map((q, i) => (answers.some((a) => a.questionId === q.questionId) ? -1 : i))
+    .filter((i) => i >= 0);
+
   return (
-    <div className="focus-page">
-      <header className="focus-header">
+    <div className="focus-page attempt-page">
+      <header className="focus-header attempt-header">
         <Link to="/" className="brand">
           <BrandMark />
         </Link>
-        <strong>{attempt.deadlineAt === null ? 'Bài tập cuối bài' : 'Quiz / Test'}</strong>
+
+        <div className="attempt-header-progress">
+          <div className="between">
+            <strong>{attempt.deadlineAt === null ? 'Bài tập cuối bài' : 'Quiz / Test'}</strong>
+            <span className="muted">
+              {answers.length}/{attempt.questions.length} câu đã trả lời
+            </span>
+          </div>
+          <MotionProgress
+            value={answers.length}
+            max={attempt.questions.length}
+            ariaLabel="Tiến độ trả lời câu hỏi"
+          />
+        </div>
+
         {seconds !== null ? (
           <span
             className={`badge timer ${seconds < 60 ? 'urgent' : ''}`}
             role="timer"
             aria-label="Thời gian còn lại"
           >
+            <Clock size={14} aria-hidden="true" />
             Còn lại {formatTime(seconds)}
           </span>
         ) : (
-          <span className="badge">Không giới hạn thời gian</span>
+          <Badge tone="accent">Không giới hạn thời gian</Badge>
         )}
       </header>
+
       <main className={`assessment-focus ${attempt.deadlineAt === null ? 'exercise-layout' : ''}`}>
         <aside className="panel question-navigation">
-          <h2>Câu hỏi</h2>
+          <div className="between">
+            <h2>Câu hỏi</h2>
+            <Badge tone="neutral">
+              {answers.length}/{attempt.questions.length}
+            </Badge>
+          </div>
+
           <LayoutGroup id="attempt-grid">
             <nav aria-label="Chọn câu hỏi" className="question-grid">
-              {attempt.questions.map((q, i) => (
-                <button
-                  className={[
-                    i === index && 'current',
-                    answers.some((a) => a.questionId === q.questionId) && 'answered',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  key={q.questionId}
-                  aria-current={i === index ? 'step' : undefined}
-                  aria-label={`Câu ${i + 1} · ${answers.some((a) => a.questionId === q.questionId) ? 'đã chọn đáp án' : 'chưa chọn đáp án'}`}
-                  onClick={() => goToQuestion(i)}
-                >
-                  {i === index && (
-                    <motion.span
-                      layoutId="attempt-question-ring"
-                      className="question-current-ring"
-                      aria-hidden="true"
-                      transition={SPRING_PILL}
-                    />
-                  )}
-                  <span>{i + 1}</span>
-                </button>
-              ))}
+              {attempt.questions.map((q, i) => {
+                const isAnswered = answers.some((a) => a.questionId === q.questionId);
+                return (
+                  <button
+                    type="button"
+                    className={[i === index && 'current', isAnswered && 'answered']
+                      .filter(Boolean)
+                      .join(' ')}
+                    key={q.questionId}
+                    aria-current={i === index ? 'step' : undefined}
+                    aria-label={`Câu ${i + 1} · ${isAnswered ? 'đã chọn đáp án' : 'chưa chọn đáp án'}`}
+                    onClick={() => goToQuestion(i)}
+                  >
+                    {i === index && (
+                      <motion.span
+                        layoutId="attempt-question-ring"
+                        className="question-current-ring"
+                        aria-hidden="true"
+                        transition={SPRING_PILL}
+                      />
+                    )}
+                    <span>{i + 1}</span>
+                  </button>
+                );
+              })}
             </nav>
           </LayoutGroup>
+
           <p className="muted">
             {answers.length} đã trả lời · {attempt.questions.length - answers.length} còn lại
           </p>
-          <small className="muted">
-            Số tím: câu đang xem
-            <br />
-            Số xanh: đã chọn đáp án
-          </small>
-          <p role="status" className="save-status">
-            {pending
-              ? 'Đang lưu đáp án…'
-              : error
-                ? 'Đáp án mới chưa lưu.'
-                : 'Đã tải/lưu đáp án từ máy chủ.'}
+
+          <div className="question-legend" aria-hidden="true">
+            <span>
+              <i className="legend-dot current" /> Đang chọn
+            </span>
+            <span>
+              <i className="legend-dot answered" /> Đã trả lời
+            </span>
+            <span>
+              <i className="legend-dot pending" /> Chưa trả lời
+            </span>
+          </div>
+
+          <p
+            role="status"
+            className={`save-status ${pending ? 'saving' : error ? 'failed' : 'synced'}`}
+          >
+            {pending ? (
+              <>
+                <Loader2 size={14} className="spin-icon" aria-hidden="true" />
+                Đang lưu đáp án…
+              </>
+            ) : error ? (
+              <>
+                <CloudOff size={14} aria-hidden="true" />
+                Đáp án mới chưa lưu.
+              </>
+            ) : (
+              <>
+                <CloudCheck size={14} aria-hidden="true" />
+                Đáp án đã được lưu.
+              </>
+            )}
           </p>
-          <Link to={`/assessments/${attempt.assessmentId}`}>Về thông tin bài</Link>
+
+          <Link className="text-button" to={`/assessments/${attempt.assessmentId}`}>
+            <ArrowLeft size={14} aria-hidden="true" />
+            Về thông tin bài
+          </Link>
         </aside>
+
         <div className="question-workspace stack">
           <motion.section
             key={question.questionId}
+            ref={questionCard}
+            tabIndex={-1}
+            aria-labelledby="attempt-question"
             className="panel question-card stack"
             initial={{ opacity: 0.94, x: direction * 16 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
           >
-            <span className="badge">
-              CÂU {index + 1} / {attempt.questions.length}
-            </span>
-            <p className="muted">
-              {question.questionType === 'SINGLE_CHOICE'
-                ? 'Chọn một đáp án.'
-                : 'Chọn Đúng hoặc Sai.'}
-            </p>
-            <h1 ref={questionTitle} tabIndex={-1}>
-              {question.content}
-            </h1>
+            <div className="between">
+              <Badge tone="primary">
+                CÂU {index + 1} / {attempt.questions.length}
+              </Badge>
+              <span className="muted question-type-hint">
+                {question.questionType === 'SINGLE_CHOICE'
+                  ? 'Chọn một đáp án.'
+                  : 'Chọn Đúng hoặc Sai.'}
+              </span>
+            </div>
+
+            <QuestionPrompt content={question.content} />
+
             <fieldset className="answer-options" disabled={submitting || expired || terminal}>
               <legend className="sr-only">Đáp án câu {index + 1}</legend>
               {question.questionType === 'SINGLE_CHOICE'
@@ -287,9 +376,10 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
                             })
                           }
                         />
-                        <img src={selected ? selectedSelector : selector} alt="" />
-                        <span>{String.fromCharCode(65 + i)}</span>
-                        <span>{option.text}</span>
+                        <span className="answer-letter" aria-hidden="true">
+                          {selected ? <Check size={15} /> : String.fromCharCode(65 + i)}
+                        </span>
+                        <span className="answer-text">{option.text}</span>
                       </motion.label>
                     );
                   })
@@ -315,61 +405,118 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
                             })
                           }
                         />
-                        <img src={selected ? selectedSelector : selector} alt="" />
-                        <span>{value ? 'Đúng' : 'Sai'}</span>
+                        <span className="answer-letter" aria-hidden="true">
+                          {selected ? <Check size={15} /> : value ? 'Đ' : 'S'}
+                        </span>
+                        <span className="answer-text">{value ? 'Đúng' : 'Sai'}</span>
                       </motion.label>
                     );
                   })}
             </fieldset>
           </motion.section>
+
           <FormError error={error} />
           <FormError error={syncError} />
+
           {!!(error || syncError) && (
             <div className="inline-actions">
               <button
+                type="button"
                 className="button secondary"
                 disabled={submitting || pending > 0 || expired}
                 onClick={() => void persist(answers)}
               >
                 Lưu lại đáp án
               </button>
-              <button className="button secondary" onClick={() => void synchronize()}>
-                Kiểm tra trạng thái máy chủ
+              <button type="button" className="button secondary" onClick={() => void synchronize()}>
+                Cập nhật bài làm
               </button>
             </div>
           )}
-          <div className="inline-actions">
+
+          <div className="attempt-action-bar">
+            <div className="inline-actions">
+              <button
+                type="button"
+                className="button secondary"
+                disabled={index === 0}
+                onClick={() => goToQuestion(index - 1)}
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+                Câu trước
+              </button>
+              <button
+                type="button"
+                className="button secondary"
+                disabled={index === attempt.questions.length - 1}
+                onClick={() => goToQuestion(index + 1)}
+              >
+                Câu tiếp theo
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+
             <button
-              className="button secondary"
-              disabled={index === 0}
-              onClick={() => goToQuestion(index - 1)}
-            >
-              <img src={arrowLeft} alt="" /> Câu trước
-            </button>
-            <button
-              className="button secondary"
-              disabled={index === attempt.questions.length - 1}
-              onClick={() => goToQuestion(index + 1)}
-            >
-              Câu tiếp theo <img src={arrowRight} alt="" />
-            </button>
-            <button
+              type="button"
               className="button"
               disabled={submitting || terminal || expired}
-              onClick={() => void submit()}
+              onClick={() => setConfirmOpen(true)}
             >
+              <Send size={15} aria-hidden="true" />
               {submitting ? 'Đang nộp bài…' : 'Nộp bài'}
             </button>
           </div>
+
           <p className="muted" role={expired ? 'status' : undefined}>
             {expired
-              ? 'Đã hết thời gian trên đồng hồ. Đang đối chiếu kết quả với máy chủ; bài được chấm theo đáp án đã lưu.'
+              ? 'Thời gian đã hết. Bài làm được chấm theo những đáp án bạn đã lưu.'
               : attempt.deadlineAt === null
                 ? 'Có thể làm lại không giới hạn. Mỗi lượt hợp lệ được lưu kết quả riêng.'
-                : 'Hết giờ, bài được chấm theo các đáp án đã lưu. Tải lại trang không đặt lại đồng hồ.'}
+                : 'Khi hết giờ, bài sẽ được chấm theo những đáp án bạn đã lưu. Tải lại trang không làm lại thời gian.'}
           </p>
         </div>
       </main>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Xác nhận nộp bài?"
+        description={`Bạn đã trả lời ${answers.length}/${attempt.questions.length} câu hỏi. Sau khi nộp, bài làm sẽ kết thúc và bạn sẽ xem được kết quả.`}
+        confirmLabel={submitting ? 'Đang nộp bài…' : 'Xác nhận nộp bài'}
+        cancelLabel="Quay lại làm bài"
+        busy={submitting}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => void submit()}
+      >
+        {unansweredIndices.length > 0 ? (
+          <div className="unanswered-warning" role="status">
+            <div className="unanswered-warning-head">
+              <AlertTriangle size={18} aria-hidden="true" />
+              <strong>Còn {unansweredIndices.length} câu hỏi chưa trả lời</strong>
+            </div>
+            <p className="muted">Nhấn vào số câu bên dưới để quay lại kiểm tra trước khi nộp:</p>
+            <div className="unanswered-chips">
+              {unansweredIndices.map((qIdx) => (
+                <button
+                  key={qIdx}
+                  type="button"
+                  className="unanswered-chip"
+                  onClick={() => {
+                    setConfirmOpen(false);
+                    goToQuestion(qIdx);
+                  }}
+                >
+                  Câu {qIdx + 1}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="all-answered-notice">
+            <CheckCircle2 size={18} aria-hidden="true" />
+            <span>Bạn đã chọn đáp án cho tất cả {attempt.questions.length} câu hỏi.</span>
+          </div>
+        )}
+      </ConfirmDialog>
     </div>
   );
 }

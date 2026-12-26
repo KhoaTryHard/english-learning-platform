@@ -49,7 +49,7 @@ class ContentContextTest {
                     "service",
                     owner);
             if (!"assessment".equals(identity.getSubject())) throw new IllegalStateException();
-            var payload = responses.get(exchange.getRequestURI().getPath());
+            var payload = responses.get(exchange.getRequestURI().toString());
             int status = failure.get() != 0 ? failure.get() : payload == null ? 404 : 200;
             byte[] bytes =
                 Json.text(payload == null ? Map.of() : payload)
@@ -76,7 +76,7 @@ class ContentContextTest {
   void signedOwnerCallsValidateSetupAndLevel() {
     String user = UUID.randomUUID().toString();
     responses.put(
-        "/internal/v1/users/" + user + "/learning-setup",
+        "/internal/v1/users/" + user + "/learning-setup?courseId=" + course,
         Map.of("courseId", course, "levelId", level));
     responses.put(
         "/internal/v1/courses/" + course + "/context",
@@ -101,7 +101,7 @@ class ContentContextTest {
   void wrongSetupNeverInventsLevel() {
     String user = UUID.randomUUID().toString();
     responses.put(
-        "/internal/v1/users/" + user + "/learning-setup",
+        "/internal/v1/users/" + user + "/learning-setup?courseId=" + course,
         Map.of("courseId", UUID.randomUUID().toString(), "levelId", level));
     assertEquals(409, assertThrows(ApiError.class, () -> context.level(user, course)).status);
   }

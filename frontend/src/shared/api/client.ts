@@ -59,7 +59,7 @@ export async function request<T>(path: string, config: AxiosRequestConfig = {}):
         body?.message ||
           (status
             ? 'Yêu cầu chưa thực hiện được.'
-            : 'Không kết nối được máy chủ. Hãy kiểm tra kết nối và thử lại.'),
+            : 'Không thể kết nối lúc này. Hãy kiểm tra mạng và thử lại.'),
         body?.errors || [],
         body?.traceId,
         body?.import,
@@ -69,7 +69,6 @@ export async function request<T>(path: string, config: AxiosRequestConfig = {}):
   }
 }
 
-// Never automatically retry a write: a lost response may follow a committed mutation.
 export async function mutate<T>(
   path: string,
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
