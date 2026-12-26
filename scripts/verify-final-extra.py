@@ -99,7 +99,7 @@ class OwnerProbe:
         result = subprocess.run(
             [str(self.java), '-cp', self.classpath, 'OwnerSourceProbe', str(self.root)],
             input=json.dumps(dict(caller='progress', owner=owner, path=path, tamper=False)),
-            cwd=ROOT, text=True, capture_output=True, timeout=40)
+            cwd=ROOT, encoding='utf-8', capture_output=True, timeout=40)
         if result.returncode:
             raise AssertionError('Signed owner probe failed for ' + owner)
         try:

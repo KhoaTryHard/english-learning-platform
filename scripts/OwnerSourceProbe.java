@@ -27,7 +27,9 @@ public class OwnerSourceProbe {
       token = token.substring(0, at) + (token.charAt(at) == 'A' ? "B" : "A") + token.substring(at + 1);
     }
     int port = owner.equals("user") ? 18081 : owner.equals("content") ? 18082 : owner.equals("progress") ? 8091 : 8090;
-    var builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+    int offset = Integer.parseInt(System.getenv().getOrDefault("TEST_PORT_OFFSET", "0"));
+    if (offset < 0 || offset > 47453) throw new IllegalArgumentException("Invalid TEST port offset");
+    var builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + (port + offset) + path))
         .timeout(Duration.ofSeconds(12)).header("Authorization", "Bearer " + token);
     if (progressRead) {
       String userId = Input.id(config.get("userId").toString()).toString();
@@ -38,6 +40,9 @@ public class OwnerSourceProbe {
     var request = builder.GET().build();
     var response = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build()
         .send(request, HttpResponse.BodyHandlers.ofString());
-    System.out.println(Json.text(Map.of("status", response.statusCode(), "body", Json.map(response.body()))));
+    // A redirected Windows console can use the system code page even on Java 25.
+    String output = Json.text(Map.of("status", response.statusCode(), "body", Json.map(response.body())));
+    System.out.write(output.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    System.out.flush();
   }
 }

@@ -11,7 +11,7 @@ import uuid
 
 import importlib
 live = importlib.import_module("verify-final-live")
-from test_runtime import require_docker_test
+from test_runtime import require_docker_test, test_port
 
 ROOT=live.ROOT
 PROBES=ROOT/'.tools/final-faults'
@@ -27,7 +27,7 @@ def docker(*arguments, data=None):
 def health(port):
     try:
         import urllib.request
-        with urllib.request.urlopen('http://127.0.0.1:'+str(port)+'/actuator/health',timeout=3) as response:
+        with urllib.request.urlopen('http://127.0.0.1:'+str(test_port(port))+'/actuator/health',timeout=3) as response:
             return json.load(response)['status']=='UP'
     except Exception: return False
 
@@ -265,7 +265,12 @@ def run(state):
         "SELECT count(*) FROM outbox_event WHERE status='PENDING'"),'0',120)
     live.check('Out-of-order replay unique completion',live.sql('progress',
         "SELECT count(*) FROM lesson_completion WHERE user_id='"+user+"'"),'1')
-    # Required source failures are real service/DB outages, then recovery.
+    source_outages(owner)
+    return dict(userId=user,historyCount=count_history(user),topicEndOffset=offset(),consumerOffset=group_offset())
+
+
+def source_outages(owner):
+    """Exercise the Statistics sources independently of the broker crash probes."""
     for service,port in [('content',18082),('assessment-live',8090),('user',18081)]:
         try:
             docker('stop',service);owner.call('GET','/admin/statistics?courseId='+live.COURSE,expected=503)
@@ -280,7 +285,6 @@ def run(state):
         finally:
             docker('start',db+'-db');time.sleep(4)
         live.wait('Statistics DB recovery '+db,lambda:read_statistics(owner),True,120)
-    return dict(userId=user,historyCount=count_history(user),topicEndOffset=offset(),consumerOffset=group_offset())
 
 
 def read_statistics(owner):
@@ -326,18 +330,23 @@ def dlt_retry_backcheck():
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--state',type=Path);parser.add_argument('--report',type=Path,required=True)
-    parser.add_argument('--phase',choices=['full','dlt-retry'],default='full')
+    parser.add_argument('--phase',choices=['full','dlt-retry','sources'],default='full')
     args=parser.parse_args();require_docker_test(['user','content','assessment-live','progress-live','kafka'])
     if args.report.exists(): raise SystemExit('Use fresh report')
     report=dict(status='RUNNING',startedAt=datetime.now(timezone.utc).isoformat(),kind='REAL_KAFKA_POSTGRES_PROCESS_FAULTS',checks=live.CHECKS)
     try:
-        if args.phase=='full':report['observed']=run(json.loads(args.state.read_text()))
+        if args.phase=='sources':
+            report['kind']='STATISTICS_SOURCE_OUTAGES'
+            require_docker_test(['assessment-db','progress-db'])
+            source_outages(live.admin())
+        elif args.phase=='full':report['observed']=run(json.loads(args.state.read_text()))
         else:dlt_retry_backcheck()
         report['status']='PASS'
     except Exception as error:
         report.update(status='FAIL',failure=str(error));raise
     finally:
-        for point in ['after-publish','before-progress-commit','after-progress-commit','before-dlt']:disarm(point)
+        if args.phase != 'sources':
+            for point in ['after-publish','before-progress-commit','after-progress-commit','before-dlt']:disarm(point)
         report['finishedAt']=datetime.now(timezone.utc).isoformat()
         args.report.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
     print('Final fault/recovery PASS:',len(live.CHECKS),'checks')

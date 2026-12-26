@@ -2,13 +2,15 @@
 param([ValidatePattern('^khoa-backlog-demo-[a-z0-9-]+$')][string]$Project='khoa-backlog-demo-local')
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$base='http://127.0.0.1:5173/api/v1'
+$port=5173+[int]$env:TEST_PORT_OFFSET
+$origin="http://127.0.0.1:$port"
+$base="$origin/api/v1"
 $container=@(& docker ps -q --filter "label=com.docker.compose.project=$Project" --filter 'label=com.docker.compose.service=frontend')
 if ($LASTEXITCODE -ne 0 -or $container.Count -ne 1) { throw 'Expected the selected demo frontend to be running.' }
 $binding=& docker port $container[0] 8080/tcp
-if ($LASTEXITCODE -ne 0 -or $binding -ne '127.0.0.1:5173') { throw 'Demo frontend must bind only 127.0.0.1:5173.' }
+if ($LASTEXITCODE -ne 0 -or $binding -ne "127.0.0.1:$port") { throw "Demo frontend must bind only 127.0.0.1:$port." }
 function Call-Demo($session,[string]$method,[string]$path,$body=$null) {
- $headers=@{Origin='http://127.0.0.1:5173'}
+ $headers=@{Origin=$origin}
  if ($method -notin @('GET','HEAD')) {
   $headers['X-CSRF-Token']=(Invoke-RestMethod "$base/auth/csrf" -WebSession $session).csrfToken
  }
@@ -56,7 +58,7 @@ try {
  $file=[Net.Http.ByteArrayContent]::new([IO.File]::ReadAllBytes("$root/docs/fixtures/vocabulary-valid.xlsx"))
  $file.Headers.ContentType=[Net.Http.Headers.MediaTypeHeaderValue]::new('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
  $multipart.Add($file,'file','vocabulary-valid.xlsx')
- $http.DefaultRequestHeaders.Add('Origin','http://127.0.0.1:5173')
+ $http.DefaultRequestHeaders.Add('Origin',$origin)
  $http.DefaultRequestHeaders.Add('X-CSRF-Token',$csrf)
  $response=$http.PostAsync("$base/admin/imports/vocabulary",$multipart).GetAwaiter().GetResult()
  $null=$response.EnsureSuccessStatusCode()

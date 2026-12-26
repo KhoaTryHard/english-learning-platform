@@ -16,11 +16,17 @@ import urllib.error
 import urllib.request
 import uuid
 import zipfile
+import yaml
 
 import smoke
+from test_runtime import require_docker_test, test_port
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = {}
+CONTRACT = yaml.safe_load((ROOT / 'contracts/http/public-v0.2.yaml').read_text(encoding='utf-8'))
+SCHEMAS = smoke.nullable(CONTRACT['components']['schemas'])
+OPERATIONS = {op['operationId']: op for methods in CONTRACT['paths'].values() for op in methods.values()
+              if isinstance(op, dict) and op.get('x-owner-service') in ('User Service', 'Learning Content Service')}
 
 
 def command(*args):
@@ -63,15 +69,15 @@ class Client(smoke.Client):
             if response.status not in (expected if isinstance(expected, tuple) else (expected,)):
                 raise AssertionError(method + ' ' + path.split('?')[0] + ': HTTP ' + str(response.status))
             if operation:
-                definition = smoke.OPS[operation][2]
+                definition = OPERATIONS[operation]
                 schema = definition['responses'].get(str(expected), {}).get('content', {}).get('application/json', {}).get('schema')
                 if schema:
-                    smoke.jsonschema.Draft4Validator({'components': {'schemas': smoke.SCHEMAS}, **smoke.nullable(schema)},
+                    smoke.jsonschema.Draft4Validator({'components': {'schemas': SCHEMAS}, **smoke.nullable(schema)},
                         format_checker=smoke.jsonschema.FormatChecker()).validate(value)
                 REPORT.setdefault('publicOperations', [])
                 if operation not in REPORT['publicOperations']:
                     REPORT['publicOperations'].append(operation)
-            self.last_headers = dict(response.headers)
+            self.last_headers = response.headers
             self.last_status = response.status
             return value
 
@@ -98,6 +104,65 @@ def learner_client(account):
     client = Client()
     client.login(account['email'], account['password'])
     return client
+
+
+def upload(client, path, name, mime, payload, fields, expected, operation=None):
+    boundary = 'w9-' + uuid.uuid4().hex
+    parts = [f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode()
+             for key, value in fields.items()]
+    parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\n'
+                 f'Content-Type: {mime}\r\n\r\n'.encode() + payload + f'\r\n--{boundary}--\r\n'.encode())
+    return client.request('POST', '/api/v1/admin/' + path, b''.join(parts), expected,
+                          'multipart/form-data; boundary=' + boundary, operation)
+
+
+def audio_import(admin, learner, state):
+    course = state['courseId']
+    levels = '/api/v1/admin/courses/' + course + '/levels'
+    learner.request('GET', levels, expected=403)
+    listing = admin.request('GET', levels, operation='listAdminLevels')
+    check('Admin levels include the fixture Level', state['levelId'] in [r['levelId'] for r in listing['items']])
+    data = (ROOT / 'docs/fixtures/final-listening-greetings.wav').read_bytes()
+    upload(learner, 'media/audio', 'test.wav', 'audio/wav', data, {}, 403)
+    upload(admin, 'media/audio', 'bad.wav', 'audio/wav', b'bad', {}, 415)
+    audio = upload(admin, 'media/audio', 'test.wav', 'audio/wav', data, {}, 201, 'uploadAudio')
+    url = '/api/v1/media/audio/' + audio['audioId']
+    check('Stored audio URL and size', audio['url'] == url and audio['size'] == len(data))
+    Client().request('GET', url, expected=401)
+    check('Admin can play unlinked bytes', admin.request('GET', url, operation='playAudio') == data)
+    learner.request('GET', url, expected=404)
+    template = admin.op('getTemplateLessons')
+    mid = state['moduleId']
+    def lesson_count():
+        return admin.op('adminListLessons', query='?moduleId=' + mid)['totalElements']
+    def word(preview, audio_ids, expected):
+        return upload(admin, 'imports/lessons', 'two.docx',
+                      'application/vnd.openxmlformats-officedocument.wordprocessingml.document', template,
+                      dict(moduleId=mid, orderNo=10, preview=preview, audioIds=audio_ids), expected,
+                      'importLessons' if expected in (200, 201) else None)
+    before = lesson_count()
+    preview = word('true', audio['audioId'] + ',', 200)['lessons']
+    check('Template previews two ordered lessons without inserts',
+          [p['orderNo'] for p in preview] == [10, 11] and lesson_count() == before)
+    word('false', audio['audioId'] + ',' + str(uuid.uuid4()), 400)
+    check('Unknown second audio leaves both lessons unwritten', lesson_count() == before)
+    result = word('false', audio['audioId'] + ',', 201)
+    check('Two lessons committed together', len(result['createdIds']) == 2 and lesson_count() == before + 2)
+    lid = result['createdIds'][0]
+    items = admin.op('adminListLearningContent', query='?lessonId=' + lid)['items']
+    linked = [r for r in items if r.get('resourceUrl') == url and r['type'] == 'LISTENING']
+    check('First imported lesson links the selected audio', len(linked) == 1 and linked[0]['lessonId'] == lid)
+    admin.op('patchLearningContent', {'published': True}, params={'contentId': linked[0]['contentId']})
+    learner.request('GET', url, expected=404)
+    ready_lesson(admin, course, lid)
+    check('Published learner audio matches upload', learner.request('GET', url) == data)
+    check('Protected playback is not cached', 'no-store' in learner.last_headers.get('Cache-Control', '').lower())
+    admin.op('patchModule', {'published': False}, params={'moduleId': mid})
+    try:
+        learner.request('GET', url, expected=404)
+    finally:
+        admin.op('patchModule', {'published': True}, params={'moduleId': mid})
+    state['audioId'] = audio['audioId']
 
 
 def register():
@@ -284,7 +349,8 @@ def core(state, path):
         other.request('POST', '/api/v1/auth/login', {'email': second['email'], 'password': second['password']}, 401)
     finally:
         admin.op('patchUser', {'status': 'ACTIVE'}, params={'userId': second['userId']})
-    check('every User/Content public operation covered', set(REPORT['publicOperations']) == set(smoke.OPS))
+    audio_import(admin, learner, state)
+    check('every v0.2 User/Content public operation covered', set(REPORT['publicOperations']) == set(OPERATIONS))
     save_state(path, state)
 
 
@@ -295,7 +361,7 @@ def probe(caller, owner, path, expected=200, tamper=False, user_id=None):
     java = str(Path(os.environ['JAVA_HOME']) / 'bin/java.exe')
     result = subprocess.run([java, '-cp', cp, 'OwnerSourceProbe', str(ROOT)],
         input=json.dumps({'caller': caller, 'owner': owner, 'path': path, 'tamper': tamper, 'userId': user_id}),
-        text=True, capture_output=True, cwd=ROOT, timeout=40)
+        encoding='utf-8', capture_output=True, cwd=ROOT, timeout=40)
     if result.returncode:
         raise AssertionError('Owner probe failed for ' + caller + '/' + owner)
     response = json.loads(result.stdout)
@@ -343,7 +409,7 @@ def owners(state, path):
     check('empty Course progress is null', empty_progress['progressPercent'] is None and empty_progress['totalLessons'] == 0)
     history = learner.request('GET', '/api/v1/me/history')
     check('no fabricated event history', history['totalElements'] == 0)
-    REPORT['notCovered'] = ['non-empty event projection/Kafka E2E', 'Statistics consumer not implemented by owner', 'Huy peer acceptance']
+    REPORT['notCovered'] = ['non-empty event projection/Kafka E2E', 'Statistics aggregation', 'Huy peer acceptance']
 
 
 def gateway(state, path):
@@ -385,9 +451,18 @@ def gateway(state, path):
         other.request('GET', '/api/v1/me/profile', expected=401)
     finally:
         admin.op('patchUser', {'status': 'ACTIVE'}, params={'userId': state['otherUserId']})
-    check('Kafka disabled does not fabricate Progress completion',
-          learner.request('GET', '/api/v1/me/progress?courseId=' + state['courseId'])['completedLessons'] == 0)
-    REPORT['notCovered'] = ['Kafka delivery/Progress completion E2E']
+    path_progress = '/api/v1/me/progress?courseId=' + state['courseId']
+    if 'kafka' in command('docker', 'compose', 'config', '--services').splitlines():
+        require_docker_test(['kafka'])
+        deadline = time.monotonic() + 45
+        while learner.request('GET', path_progress)['completedLessons'] == 0 and time.monotonic() < deadline:
+            time.sleep(1)
+        check('Gateway submission projects one completion via Kafka',
+              learner.request('GET', path_progress)['completedLessons'] == 1)
+    else:
+        check('Kafka disabled does not fabricate Progress completion',
+              learner.request('GET', path_progress)['completedLessons'] == 0)
+        REPORT['notCovered'] = ['Kafka delivery/Progress completion E2E']
 
 
 def wait_apps():
@@ -411,6 +486,8 @@ def post_restart(state, path):
     setup = learner.op('getLearningSetup')
     check('Course/Level setup persists across restart',
           setup['courseId'] == state['courseId'] and setup['levelId'] == state['levelId'])
+    check('Both enrolled courses persist across restart',
+          len(set(item['courseId'] for item in setup['enrollments'])) == 2)
     saved = learner.op('listSavedVocabulary')
     check('saved source relation and latest content persist across restart',
           saved['totalElements'] == 1 and saved['items'][0]['vocabularyId'] == state['vocabularyIds'][0]
@@ -418,6 +495,8 @@ def post_restart(state, path):
     lesson = learner.op('getLessonLearning', params={'lessonId': state['lessonId']})
     check('published Lesson and real Exercise mapping persist across restart',
           lesson['exerciseId'] == state['assessmentId'])
+    check('Uploaded audio persists across restart', learner.request('GET', '/api/v1/media/audio/' + state['audioId'])
+          == (ROOT / 'docs/fixtures/final-listening-greetings.wav').read_bytes())
 
 
 def audit(state, path):
@@ -442,7 +521,8 @@ def audit(state, path):
         check(owner + ' runtime has no superuser/database/role/DDL privileges', permissions == 'f|f|f|f')
         version = sql(owner, 'SHOW server_version')
         migrations = sql(owner, 'SELECT version,success FROM flyway_schema_history ORDER BY installed_rank')
-        check(owner + ' V1 migration succeeded', migrations == '1|t')
+        expected = '1|t\n2|t' if owner == 'user' else '1|t\n2|t\n3|t'
+        check(owner + ' fresh TEST migration chain succeeded', migrations == expected)
         REPORT['databases'][owner] = {'version': version, 'migration': migrations, 'runtimeLeastPrivilege': True}
     for owner in ['user', 'content', 'assessment', 'progress']:
         container = command('docker', 'compose', 'ps', '-q', owner + '-db')
@@ -485,14 +565,10 @@ def faults(state, path):
             command('docker', 'network', 'connect', '--alias', owner + '-db', network, container)
         for attempt in range(25):
             try:
-                if owner == 'content':
-                    with urllib.request.urlopen('http://127.0.0.1:18082/actuator/health', timeout=3) as r:
-                        if json.load(r)['status'] == 'UP':
-                            break
-                else:
-                    with urllib.request.urlopen('http://127.0.0.1:18081/actuator/health', timeout=3) as r:
-                        if json.load(r)['status'] == 'UP':
-                            break
+                port = test_port(18082 if owner == 'content' else 18081)
+                with urllib.request.urlopen(f'http://127.0.0.1:{port}/actuator/health', timeout=3) as r:
+                    if json.load(r)['status'] == 'UP':
+                        break
             except Exception:
                 pass
             time.sleep(1)
@@ -540,8 +616,10 @@ def main():
         raise SystemExit('Select the dedicated TEST project and ALLOW_TEST_FAULT_INJECTION=1.')
     if args.report.exists():
         raise SystemExit('Use a fresh report path; history is retained.')
+    require_docker_test(['user', 'content', 'assessment-live', 'progress-live', 'user-db', 'content-db'])
     state = json.loads(args.state.read_text()) if args.state.exists() else {}
-    REPORT.update(status='RUNNING', phase=args.phase, environment='TEST', runtime='DOCKER_REAL_SERVICES_POSTGRESQL',
+    REPORT.update(status='RUNNING', phase=args.phase, environment='TEST', contract=CONTRACT['info']['version'],
+        runtime='DOCKER_REAL_SERVICES_POSTGRESQL',
         startedAt=datetime.now(timezone.utc).isoformat(), backendSha=command('git', 'rev-parse', 'HEAD'),
         ownerSha=command('git', '-C', os.environ['HUY_SOURCE_ROOT'], 'rev-parse', 'HEAD'),
         composeProject=os.environ['COMPOSE_PROJECT_NAME'], checks=[], images={})
