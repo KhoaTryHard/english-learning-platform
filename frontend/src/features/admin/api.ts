@@ -109,7 +109,7 @@ export function writeAdmin(kind: AdminKind, id: string | undefined, d: Draft) {
         throw new Error('Loại học liệu không hợp lệ.');
       const fields = {
         title: d.title.trim(),
-        text: d.text.trim() || null,
+        text: type === 'LISTENING' ? null : d.text.trim(),
         resourceUrl: type === 'LISTENING' ? d.resourceUrl.trim() : null,
       };
       body = id ? { ...fields, ...published } : { lessonId: d.lessonId, type, ...fields };
@@ -124,13 +124,49 @@ export function writeAdmin(kind: AdminKind, id: string | undefined, d: Draft) {
 }
 
 export type ImportKind = 'vocabulary' | 'lessons';
-export function uploadImport(kind: ImportKind, file: File, targetId: string, orderNo: string) {
+export type LessonPreview = {
+  title: string;
+  orderNo: number;
+  grammar: boolean;
+  reading: boolean;
+  content: string;
+};
+export function previewLessons(file: File, moduleId: string, orderNo: string) {
+  const data = new FormData();
+  data.set('file', file);
+  data.set('moduleId', moduleId);
+  data.set('orderNo', orderNo);
+  data.set('preview', 'true');
+  return mutate<{ lessons: LessonPreview[] }>('/admin/imports/lessons', 'POST', data);
+}
+
+export function uploadImport(
+  kind: ImportKind,
+  file: File,
+  targetId: string,
+  orderNo: string,
+  audioIds?: string[],
+) {
   const data = new FormData();
   data.set('file', file);
   data.set(kind === 'vocabulary' ? 'lessonId' : 'moduleId', targetId);
   if (kind === 'lessons') data.set('orderNo', orderNo);
+  if (audioIds) data.set('audioIds', audioIds.join(','));
   // Browser supplies the multipart boundary; a write is never retried automatically.
   return mutate<Schema<'ImportOutcome'>>(`/admin/imports/${kind}`, 'POST', data);
+}
+
+export type UploadedAudio = {
+  audioId: string;
+  url: string;
+  fileName: string;
+  size: number;
+};
+
+export function uploadAudio(file: File) {
+  const data = new FormData();
+  data.set('file', file);
+  return mutate<UploadedAudio>('/admin/media/audio', 'POST', data);
 }
 
 export async function downloadTemplate(kind: ImportKind) {

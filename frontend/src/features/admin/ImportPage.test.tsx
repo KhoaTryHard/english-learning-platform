@@ -1,16 +1,17 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { demoStore } from '../../../tests/setup';
-import { demoId, lessons, modules } from '../../mocks/data';
+import { courses, demoId, lessons, modules } from '../../mocks/data';
 import { ImportPage } from './ImportPage';
 import { ApiFailure } from '../../shared/api/client';
 import type { Schema } from '../../shared/api/client';
-import { uploadImport } from './api';
+import { previewLessons, uploadImport } from './api';
 
 // UI outcomes are isolated from jsdom's File serialization. Real multipart/CSRF and
 // original OOXML files are exercised through Chromium against the local LIVE stack.
 vi.mock('./api', async (original) => ({
   ...(await original<typeof import('./api')>()),
+  previewLessons: vi.fn(),
   uploadImport: vi.fn(),
 }));
 const upload = vi.mocked(uploadImport);
@@ -40,8 +41,13 @@ async function chooseFile(
   user: ReturnType<typeof userEvent.setup>,
   kind: 'vocabulary' | 'lessons' = 'vocabulary',
 ) {
-  if (kind === 'lessons') await user.click(screen.getByRole('button', { name: 'Bài học Word' }));
+  if (kind === 'lessons') await user.click(screen.getByRole('button', { name: 'Lesson Word' }));
   const label = kind === 'lessons' ? 'Module đích' : 'Bài học đích';
+  const courseSelect = await screen.findByLabelText('Khóa học');
+  await user.selectOptions(
+    courseSelect,
+    kind === 'lessons' ? modules[0].courseId : lessons[0].courseId,
+  );
   await waitFor(() => expect(screen.getByLabelText(label)).toBeEnabled());
   await user.selectOptions(
     screen.getByLabelText(label),
@@ -62,13 +68,13 @@ it('passes the selected vocabulary file/target and presents atomic 422 row error
   const user = userEvent.setup();
   render(<ImportPage />);
   const file = await chooseFile(user);
-  await user.click(screen.getByRole('button', { name: 'Thêm file' }));
+  await user.click(screen.getByRole('button', { name: 'Import file' }));
   await screen.findByRole('heading', { name: 'File đã bị từ chối' });
   expect(upload).toHaveBeenCalledWith('vocabulary', file, lessons[0].lessonId, '1');
   expect(screen.getByText('Dòng 3')).toBeVisible();
   expect(screen.getByText('Thiếu nghĩa')).toBeVisible();
   expect(
-    screen.getByText('Không tạo bản ghi nào từ file này. Sửa file rồi import lại.'),
+    screen.getByText('Chưa tạo bản ghi nào. Kiểm tra các mục bên dưới trước khi thử lại.'),
   ).toBeVisible();
   expect(screen.queryByText('Import thành công')).not.toBeInTheDocument();
 });
@@ -83,10 +89,14 @@ it('passes Lesson module/order and prevents switching or duplicate upload while 
   const user = userEvent.setup();
   render(<ImportPage />);
   const file = await chooseFile(user, 'lessons');
-  await user.clear(screen.getByLabelText('Thứ tự bài học'));
-  await user.type(screen.getByLabelText('Thứ tự bài học'), '4');
-  await user.dblClick(screen.getByRole('button', { name: 'Thêm file' }));
-  expect(screen.getByRole('button', { name: 'Từ vựng Excel' })).toBeDisabled();
+  expect(screen.queryByLabelText('Thứ tự bài học')).not.toBeInTheDocument();
+  vi.mocked(previewLessons).mockResolvedValueOnce({
+    lessons: [{ title: 'Greetings', content: 'Hi', orderNo: 4, grammar: true, reading: false }],
+  });
+  await user.click(screen.getByRole('button', { name: 'Xem trước' }));
+  expect(upload).not.toHaveBeenCalled();
+  await user.dblClick(await screen.findByRole('button', { name: 'Xác nhận import' }));
+  expect(screen.getByRole('button', { name: 'Vocabulary Excel' })).toBeDisabled();
   expect(upload).toHaveBeenCalledTimes(1);
   expect(upload).toHaveBeenCalledWith('lessons', file, modules[0].moduleId, '4');
   complete(accepted);
@@ -97,8 +107,8 @@ it('does not claim rollback or automatically retry when the result is unknown', 
   const user = userEvent.setup();
   render(<ImportPage />);
   await chooseFile(user);
-  await user.click(screen.getByRole('button', { name: 'Thêm file' }));
-  await screen.findByText(/Chưa xác định được kết quả/);
+  await user.click(screen.getByRole('button', { name: 'Import file' }));
+  await screen.findByText(/Chưa xác định được kết quả import/);
   expect(upload).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('Import thành công')).not.toBeInTheDocument();
   expect(screen.queryByText(/Không tạo bản ghi nào/)).not.toBeInTheDocument();
@@ -124,7 +134,7 @@ it.each([409, 413, 415])('preserves file-level rejection details on HTTP %s', as
   const user = userEvent.setup();
   render(<ImportPage />);
   await chooseFile(user);
-  await user.click(screen.getByRole('button', { name: 'Thêm file' }));
+  await user.click(screen.getByRole('button', { name: 'Import file' }));
   await screen.findByText('File đã bị từ chối');
   expect(screen.getByText('Sai container hoặc duplicate')).toBeVisible();
   expect(
@@ -136,7 +146,55 @@ it('flags a response violating rejection atomicity instead of claiming success',
   const user = userEvent.setup();
   render(<ImportPage />);
   await chooseFile(user);
-  await user.click(screen.getByRole('button', { name: 'Thêm file' }));
+  await user.click(screen.getByRole('button', { name: 'Import file' }));
   await screen.findByText('Kết quả cần kiểm tra lại');
   expect(screen.queryByText('Import thành công')).not.toBeInTheDocument();
+});
+
+it('requires selecting a course before enabling target lessons/modules and resets on change', async () => {
+  const user = userEvent.setup();
+  render(<ImportPage />);
+  const courseSelect = await screen.findByLabelText('Khóa học');
+  const lessonSelect = screen.getByLabelText('Bài học đích');
+
+  const lessonInCourse1 = lessons.find((l) => l.courseId === courses[0].courseId)!;
+  const lessonInCourse2 = lessons.find((l) => l.courseId === courses[1].courseId)!;
+
+  expect(lessonSelect).toBeDisabled();
+  expect(
+    within(lessonSelect).getByRole('option', { name: 'Chọn khóa học trước' }),
+  ).toBeInTheDocument();
+  expect(
+    within(lessonSelect).queryByRole('option', { name: lessonInCourse1.title }),
+  ).not.toBeInTheDocument();
+
+  await user.selectOptions(courseSelect, courses[1].courseId);
+  expect(lessonSelect).toBeEnabled();
+  await user.selectOptions(lessonSelect, lessonInCourse2.lessonId);
+  expect(lessonSelect).toHaveValue(lessonInCourse2.lessonId);
+
+  await user.selectOptions(courseSelect, courses[0].courseId);
+  expect(lessonSelect).toHaveValue('');
+  expect(
+    within(lessonSelect).getByRole('option', { name: lessonInCourse1.title }),
+  ).toBeInTheDocument();
+  expect(
+    within(lessonSelect).queryByRole('option', { name: lessonInCourse2.title }),
+  ).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Lesson Word' }));
+  const modCourseSelect = await screen.findByLabelText('Khóa học');
+  const moduleSelect = screen.getByLabelText('Module đích');
+  const modInCourse1 = modules.find((m) => m.courseId === courses[0].courseId)!;
+  const modInCourse2 = modules.find((m) => m.courseId === courses[1].courseId)!;
+
+  expect(moduleSelect).toBeDisabled();
+  await user.selectOptions(modCourseSelect, courses[0].courseId);
+  expect(moduleSelect).toBeEnabled();
+  expect(
+    within(moduleSelect).getByRole('option', { name: modInCourse1.title }),
+  ).toBeInTheDocument();
+  expect(
+    within(moduleSelect).queryByRole('option', { name: modInCourse2.title }),
+  ).not.toBeInTheDocument();
 });

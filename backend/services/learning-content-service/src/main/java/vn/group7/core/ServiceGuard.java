@@ -75,6 +75,7 @@ public class ServiceGuard extends OncePerRequestFilter {
             throw new ApiError(403, "FORBIDDEN", "Chỉ Admin");
           if (!path.startsWith("/api/v1/admin/")
               && !path.startsWith("/api/v1/auth/")
+              && !path.startsWith("/api/v1/media/")
               && !role.equals("LEARNER")) throw new ApiError(403, "FORBIDDEN", "Chỉ Learner");
           r.setAttribute(
               "principal",

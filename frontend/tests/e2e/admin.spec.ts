@@ -18,13 +18,13 @@ test('Admin routes, draft CRUD and Learner boundary on desktop/mobile (MOCK)', a
   await page.getByRole('button', { name: 'Xem / sửa Course browser MOCK' }).click();
   await page.getByLabel('Xuất bản').check();
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi trên máy chủ.')).toBeVisible();
   await expect(page.getByRole('button', { name: /Xóa/i })).toHaveCount(0);
   await page.goto('/admin/import');
   await expect(page.getByLabel('Bài học đích')).toBeVisible();
-  await page.getByRole('button', { name: 'Bài học Word' }).click();
+  await page.getByRole('button', { name: 'Lesson Word' }).click();
   await expect(page.getByLabel('Module đích')).toBeVisible();
-  await expect(page.getByLabel('Thứ tự bài học')).toHaveValue('1');
+  await expect(page.getByLabel('Thứ tự bài học')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('admin-import.png'), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,

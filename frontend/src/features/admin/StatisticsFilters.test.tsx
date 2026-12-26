@@ -27,10 +27,11 @@ it('filters at the owner API, never requests Learner-only Level data, clears Lev
   const user = userEvent.setup();
   render(<StatisticsPage />);
   await screen.findByText('Chưa có thống kê phù hợp.');
-  const level = screen.getByRole('textbox', { name: 'Trình độ (tùy chọn)' });
+  const level = screen.getByRole('combobox', { name: 'Trình độ' });
   expect(level).toBeDisabled();
   await user.selectOptions(screen.getByRole('combobox', { name: 'Khóa học' }), courses[0].courseId);
-  await user.type(level, demoId(11));
+  await screen.findByRole('option', { name: 'B1' });
+  await user.selectOptions(level, demoId(11));
   await user.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }));
   await waitFor(() => expect(queries.at(-1)?.get('levelId')).toBe(demoId(11)));
   expect(queries.at(-1)?.get('courseId')).toBe(courses[0].courseId);

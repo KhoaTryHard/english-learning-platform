@@ -22,15 +22,33 @@ public class Media {
           .followRedirects(HttpClient.Redirect.NEVER)
           .build();
 
+  private final Db db;
+
   public Media(
       @Value("${platform.media-hosts:}") String h,
       @Value("${LOCAL_MEDIA_ENABLED:false}") boolean enabled,
-      @Value("${LOCAL_MEDIA_DIR:}") String directory) {
+      @Value("${LOCAL_MEDIA_DIR:}") String directory,
+      Db d) {
     hosts = new HashSet<>(Arrays.asList(h.toLowerCase(Locale.ROOT).split(",")));
     mediaDirectory = enabled && !directory.isBlank() ? Path.of(directory) : null;
+    db = d;
+  }
+
+  /** Audio uploaded through the admin UI and stored by this service. */
+  private boolean uploaded(String url) {
+    return url != null
+        && AudioController.INTERNAL.matcher(url).matches()
+        && db.count(
+                "SELECT count(*) FROM audio_file WHERE audio_id=?",
+                UUID.fromString(url.substring(AudioController.PREFIX.length())))
+            > 0;
   }
 
   public URI allowed(String url) {
+    if (url != null && AudioController.INTERNAL.matcher(url).matches()) {
+      if (!uploaded(url)) throw ApiError.bad("resourceUrl", "File âm thanh đã tải lên không tồn tại");
+      return URI.create(url);
+    }
     try {
       var u = URI.create(url);
       if (mediaDirectory != null && LOCAL_TRACK.matcher(url).matches()) return u;
@@ -55,6 +73,7 @@ public class Media {
   }
 
   public boolean available(String url) {
+    if (url != null && AudioController.INTERNAL.matcher(url).matches()) return uploaded(url);
     try {
       var u = allowed(url);
       if (!u.isAbsolute()) {

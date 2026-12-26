@@ -215,3 +215,17 @@ it('blocks lessons from unselected courses and omits Chưa nhớ / Đã nhớ co
   expect(screen.getByRole('button', { name: 'Lưu từ' })).toBeEnabled();
   expect(screen.queryByRole('button', { name: /Chưa nhớ|Đã nhớ/ })).not.toBeInTheDocument();
 });
+
+it('renders an audio element for an available uploaded Listening item', async () => {
+  const uploadedUrl = '/api/v1/media/audio/11111111-1111-4111-8111-111111111111';
+  const data = payload();
+  data.contents = data.contents.filter((item) => item.type === 'LISTENING');
+  data.contents[0].resourceUrl = uploadedUrl;
+  data.contents[0].availability = 'AVAILABLE';
+  serveLesson(data);
+  const { container } = renderLesson();
+  await screen.findByRole('heading', { name: 'Ordering dinner' });
+  const audio = container.querySelector('audio');
+  expect(audio).not.toBeNull();
+  expect(audio).toHaveAttribute('src', uploadedUrl);
+});

@@ -48,7 +48,7 @@ test('Assessment authoring and Statistics error/filter/keyboard states (MOCK con
     } else if (p.startsWith('/admin/users/')) data = profile;
     else if (p === '/admin/courses')
       data = paged([{ courseId: id(1), name: 'Khóa W8 MOCK', published: true }]);
-    else if (p === `/courses/${id(1)}/levels`)
+    else if (p === `/admin/courses/${id(1)}/levels`)
       data = paged([{ courseId: id(1), levelId: id(2), name: 'A1' }]);
     else if (p === '/admin/lessons')
       data = paged([
@@ -121,7 +121,7 @@ test('Assessment authoring and Statistics error/filter/keyboard states (MOCK con
   await page.goto('/admin/statistics');
   await expect(page.getByText('Tiến độ trung bình: Chưa đủ dữ liệu')).toBeVisible();
   await page.getByRole('combobox', { name: 'Khóa học', exact: true }).selectOption(id(1));
-  await page.getByRole('textbox', { name: 'Mã trình độ (tùy chọn)' }).fill(id(2));
+  await page.getByRole('combobox', { name: 'Trình độ' }).selectOption(id(2));
   await page.getByRole('button', { name: 'Áp dụng bộ lọc' }).click();
   await expect.poll(() => queries.some((q) => q.includes(`levelId=${id(2)}`))).toBe(true);
   await expect(page.getByText('Điểm Quiz/Test trung bình: 0%')).toBeVisible();

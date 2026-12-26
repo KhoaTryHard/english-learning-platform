@@ -16,7 +16,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { api } from '../../shared/api/platform';
-import { isLocalTrack } from '../../shared/api/media';
+import { isPlayableAudio } from '../../shared/api/media';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, FormError, Loading, BrandMark } from '../../shared/ui/States';
 import { Badge } from '../../shared/ui/Primitives';
@@ -288,8 +288,7 @@ export function LessonPage() {
                         {content.text?.trim() && <p className="text-content">{content.text}</p>}
                         {type === 'LISTENING' &&
                           content.resourceUrl &&
-                          (/^https?:\/\//.test(content.resourceUrl) ||
-                          isLocalTrack(content.resourceUrl) ? (
+                          (isPlayableAudio(content.resourceUrl) ? (
                             audioError[content.contentId] ? (
                               <p className="notice" role="status">
                                 Chưa phát được tài nguyên nghe. Hãy thử lại sau.

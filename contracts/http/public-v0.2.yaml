@@ -3458,6 +3458,76 @@ paths:
             encoding:
               file:
                 contentType: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  /admin/courses/{courseId}/levels:
+    get:
+      operationId: listAdminLevels
+      summary: List levels for a draft or published course
+      security: [{accessCookie: []}]
+      x-owner-service: Learning Content Service
+      x-roles: [ADMIN]
+      parameters:
+      - {name: courseId, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: page, in: query, schema: {type: integer, minimum: 0}}
+      - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200':
+          description: Levels in the requested course
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LevelPage'}
+        '403': {$ref: '#/components/responses/403'}
+        '404': {$ref: '#/components/responses/404'}
+  /admin/media/audio:
+    post:
+      operationId: uploadAudio
+      summary: Store one MP3 or WAV file up to 5 MiB
+      security: [{accessCookie: [], csrfHeader: []}]
+      x-owner-service: Learning Content Service
+      x-roles: [ADMIN]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+      responses:
+        '201':
+          description: Audio stored independently of lesson import
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [audioId, url, fileName, size]
+                properties:
+                  audioId: {type: string, format: uuid}
+                  url: {type: string, format: uri-reference}
+                  fileName: {type: string}
+                  size: {type: integer, minimum: 1, maximum: 5242880}
+        '403': {$ref: '#/components/responses/403'}
+        '413': {description: Empty or too large}
+        '415': {description: Invalid media format}
+  /media/audio/{audioId}:
+    get:
+      operationId: playAudio
+      summary: Admin preview or learner playback through a published learning path
+      security: [{accessCookie: []}]
+      x-owner-service: Learning Content Service
+      x-roles: [AUTHENTICATED]
+      parameters:
+      - {name: audioId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Audio bytes
+          content:
+            audio/mpeg:
+              schema: {type: string, format: binary}
+            audio/wav:
+              schema: {type: string, format: binary}
+        '401': {$ref: '#/components/responses/401'}
+        '404': {$ref: '#/components/responses/404'}
   /admin/imports/lessons:
     post:
       operationId: importLessons
@@ -3475,6 +3545,18 @@ paths:
       - accessCookie: []
         csrfHeader: []
       responses:
+        '200':
+          description: Validated preview only. No lesson rows are written.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [lessons]
+                properties:
+                  lessons:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LessonPreview'
         '201':
           description: Import Lesson Word — success
           content:
@@ -4058,7 +4140,7 @@ components:
       - type
       - title
       description: GRAMMAR/READING require text. LISTENING accepts configured HTTPS URLs or local-only
-        /seed-media/toeic-upgrade/track-NNN.mp3 when enabled.
+        /seed-media/toeic-upgrade/track-NNN.mp3 when enabled, or /api/v1/media/audio/{audioId} for uploaded audio.
     LearningContentPatch:
       type: object
       additionalProperties: false
@@ -5035,10 +5117,23 @@ components:
       required:
       - file
       - lessonId
+    LessonPreview:
+      type: object
+      required: [orderNo, title, grammar, reading, content]
+      properties:
+        orderNo: {type: integer}
+        title: {type: string}
+        grammar: {type: boolean}
+        reading: {type: boolean}
+        content: {type: string}
     LessonImport:
       type: object
       additionalProperties: false
       properties:
+        preview: {type: boolean, default: false}
+        audioIds:
+          type: string
+          description: Comma-separated audio UUIDs in lesson order. Empty slots denote no attachment.
         file:
           type: string
           format: binary

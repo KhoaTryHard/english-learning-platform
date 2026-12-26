@@ -10,6 +10,7 @@ import '@fontsource/be-vietnam-pro/latin-600.css';
 import '@fontsource/be-vietnam-pro/latin-700.css';
 import { App } from './app/App';
 import './shared/styles/app.css';
+import './features/admin/admin.css';
 
 async function bootstrap() {
   if (import.meta.env.DEV && import.meta.env.MODE === 'demo') {
