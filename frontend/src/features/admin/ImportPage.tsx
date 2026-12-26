@@ -1,10 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { DragEvent, FormEvent } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Upload,
+  XCircle,
+} from 'lucide-react';
 import { ApiFailure } from '../../shared/api/client';
 import type { Schema } from '../../shared/api/client';
 import { useResource } from '../../shared/hooks/useResource';
 import { ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
+import { Badge } from '../../shared/ui/Primitives';
 import { EASE_OUT_QUINT, InlineReveal, SPRING_PILL } from '../../shared/ui/Motion';
 import { downloadTemplate, listAdmin, recordId, recordTitle, uploadImport } from './api';
 import type { ImportKind } from './api';
@@ -12,19 +22,20 @@ import type { ImportKind } from './api';
 export function ImportPage() {
   const [kind, setKind] = useState<ImportKind>('vocabulary');
   const [pending, setPending] = useState(false);
+
   return (
     <>
-      <PageHeading eyebrow="QUẢN TRỊ / IMPORT" title="Đưa học liệu vào đúng chỗ.">
-        Tải mẫu, chọn đích và nhập một file mỗi lần. Dữ liệu trùng được báo lỗi để kiểm tra lại.
+      <PageHeading eyebrow="QUẢN TRỊ / NHẬP DỮ LIỆU" title="Thêm học liệu">
+        Tải mẫu, chọn nơi lưu và thêm một file mỗi lần.
       </PageHeading>
       <LayoutGroup id="admin-import-tabs">
         <div className="segmented-group admin-import-tabs" role="group" aria-label="Loại import">
           {(
             [
-              ['vocabulary', 'Vocabulary Excel'],
-              ['lessons', 'Lesson Word'],
+              ['vocabulary', 'Từ vựng Excel', FileSpreadsheet],
+              ['lessons', 'Bài học Word', FileText],
             ] as const
-          ).map(([key, label]) => {
+          ).map(([key, label, Icon]) => {
             const active = kind === key;
             return (
               <button
@@ -43,7 +54,10 @@ export function ImportPage() {
                     transition={SPRING_PILL}
                   />
                 )}
-                <span className="segmented-tab-label">{label}</span>
+                <span className="segmented-tab-label">
+                  <Icon size={15} aria-hidden="true" />
+                  {label}
+                </span>
               </button>
             );
           })}
@@ -70,6 +84,7 @@ function ImportForm({
   const [target, setTarget] = useState('');
   const [orderNo, setOrderNo] = useState('1');
   const [file, setFile] = useState<File>();
+  const [dragActive, setDragActive] = useState(false);
   const [outcome, setOutcome] = useState<Schema<'ImportOutcome'>>();
   const [error, setError] = useState<unknown>();
   const [uncertain, setUncertain] = useState(false);
@@ -78,13 +93,16 @@ function ImportForm({
   const [templateError, setTemplateError] = useState<unknown>();
   const lock = useRef(false);
   const mounted = useRef(true);
+
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
     };
   }, []);
+
   const extension = kind === 'vocabulary' ? '.xlsx' : '.docx';
+
   useEffect(() => {
     if (!busy) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -94,6 +112,7 @@ function ImportForm({
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [busy]);
+
   async function template() {
     setDownloading(true);
     setTemplateError(undefined);
@@ -105,6 +124,22 @@ function ImportForm({
       setDownloading(false);
     }
   }
+
+  function handleSelectFile(nextFile?: File) {
+    setFile(nextFile);
+    setOutcome(undefined);
+    setError(undefined);
+    setUncertain(false);
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setDragActive(false);
+    if (busy) return;
+    const dropped = event.dataTransfer.files?.[0];
+    if (dropped) handleSelectFile(dropped);
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (lock.current) return;
@@ -146,14 +181,30 @@ function ImportForm({
       }
     }
   }
+
   return (
     <InlineReveal revealKey={kind} className="admin-import-grid">
-      <section className="panel admin-editor">
-        <h2>{kind === 'vocabulary' ? 'Import Vocabulary' : 'Import Lesson'}</h2>
-        <button className="button secondary" disabled={downloading} onClick={() => void template()}>
-          {downloading ? 'Đang tải…' : `Tải mẫu ${extension}`}
-        </button>
+      <section className="panel admin-editor stack">
+        <div className="between">
+          <div>
+            <h2>{kind === 'vocabulary' ? 'Thêm từ vựng' : 'Thêm bài học'}</h2>
+            <p className="muted">
+              Hỗ trợ file {extension} tối đa 5 MiB, kiểm tra toàn bộ trước khi ghi.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="button secondary sm"
+            disabled={downloading}
+            onClick={() => void template()}
+          >
+            <Download size={15} aria-hidden="true" />
+            {downloading ? 'Đang tải…' : `Tải mẫu ${extension}`}
+          </button>
+        </div>
+
         <FormError error={templateError} />
+
         {targets.loading ? (
           <Loading />
         ) : targets.error ? (
@@ -181,6 +232,7 @@ function ImportForm({
                   ))}
                 </select>
               </label>
+
               {kind === 'lessons' && (
                 <label>
                   Thứ tự bài học
@@ -199,55 +251,88 @@ function ImportForm({
                   />
                 </label>
               )}
-              <label>
-                File {extension}
+
+              <div
+                className={`import-dropzone ${dragActive ? 'drag-active' : ''} ${file ? 'has-file' : ''}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (!busy) setDragActive(true);
+                }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={handleDrop}
+              >
+                <div className="import-dropzone-icon" aria-hidden="true">
+                  <Upload size={22} />
+                </div>
+                <label htmlFor="admin-import-file" className="import-file-label">
+                  File {extension}
+                </label>
+                <p className="muted">Kéo thả file {extension} vào đây hoặc chọn từ máy tính</p>
                 <input
+                  id="admin-import-file"
                   name="importFile"
                   type="file"
                   required
                   accept={extension}
-                  onChange={(e) => {
-                    setFile(e.target.files?.[0]);
-                    setOutcome(undefined);
-                    setError(undefined);
-                    setUncertain(false);
-                  }}
+                  onChange={(e) => handleSelectFile(e.target.files?.[0])}
                 />
-              </label>
-              {file && (
-                <p className="muted">
-                  {file.name} · {(file.size / 1024).toFixed(1)} KiB
-                </p>
-              )}
+                {file && (
+                  <div className="import-file-chip">
+                    <Badge tone="primary">{extension}</Badge>
+                    <strong>{file.name}</strong>
+                    <span className="muted">{(file.size / 1024).toFixed(1)} KiB</span>
+                  </div>
+                )}
+              </div>
             </fieldset>
+
             <FormError error={error} />
+
             {uncertain && !outcome && (
-              <p className="notice">
-                Chưa xác định được kết quả import. Kiểm tra danh sách đích trước khi gửi lại nếu kết
-                nối bị ngắt.
+              <p className="notice warning-notice">
+                <AlertTriangle size={16} aria-hidden="true" />
+                <span>
+                  Chưa xác định được kết quả. Kiểm tra danh sách đích trước khi gửi lại nếu kết nối
+                  bị ngắt.
+                </span>
               </p>
             )}
+
             <button className="button" disabled={busy || !file || !target} type="submit">
-              {busy ? 'Đang import…' : 'Import file'}
+              {busy ? (
+                <>
+                  <span className="spinner spinner-light" aria-hidden="true" />
+                  Đang import…
+                </>
+              ) : (
+                <>
+                  <Upload size={16} aria-hidden="true" />
+                  Thêm file
+                </>
+              )}
             </button>
           </form>
         )}
       </section>
-      <aside className="panel import-guide">
+
+      <aside className="panel import-guide stack">
         <p className="eyebrow">CHUẨN BỊ FILE</p>
         <h2>{kind === 'vocabulary' ? 'Một dòng, một từ và nghĩa.' : 'Một file, một bài học.'}</h2>
-        <p>
-          {kind === 'vocabulary'
-            ? 'Dùng sheet VOCABULARY; các cột word, meaning, example, phonetic. word và meaning bắt buộc. Không dùng công thức hoặc ô gộp.'
-            : 'Đoạn không rỗng đầu tiên dùng style Title, tiếp theo là nội dung dạng văn bản. Không nhúng bảng, ảnh, hyperlink hoặc macro.'}
-        </p>
-        <p>Một mục lỗi sẽ từ chối toàn file. Dữ liệu trùng không được bỏ qua hoặc ghi đè.</p>
-        <p>
-          {kind === 'vocabulary'
-            ? 'Tối đa 1.000 dòng dữ liệu và 5 MiB.'
-            : 'Bài mới ở trạng thái bản nháp; cấu hình Exercise trước khi xuất bản. Tối đa 5 MiB.'}
-        </p>
+        <ul className="import-guide-list">
+          <li>
+            {kind === 'vocabulary'
+              ? 'Dùng sheet VOCABULARY; các cột word, meaning, example, phonetic. word và meaning bắt buộc. Không dùng công thức hoặc ô gộp.'
+              : 'Đoạn không rỗng đầu tiên dùng style Title, tiếp theo là nội dung dạng văn bản. Không nhúng bảng, ảnh, hyperlink hoặc macro.'}
+          </li>
+          <li>Một mục lỗi sẽ từ chối toàn file. Dữ liệu trùng không được bỏ qua hoặc ghi đè.</li>
+          <li>
+            {kind === 'vocabulary'
+              ? 'Tối đa 1.000 dòng dữ liệu và 5 MiB.'
+              : 'Bài mới ở trạng thái bản nháp; cấu hình Exercise trước khi xuất bản. Tối đa 5 MiB.'}
+          </li>
+        </ul>
       </aside>
+
       {outcome && <ImportOutcome outcome={outcome} />}
     </InlineReveal>
   );
@@ -260,27 +345,44 @@ export function ImportOutcome({ outcome }: { outcome: Schema<'ImportOutcome'> })
     : outcome.invalidCount === 0 &&
       outcome.errors.length === 0 &&
       outcome.createdCount === outcome.createdIds.length;
+
   return (
     <motion.section
-      className="panel import-outcome"
+      className={`panel import-outcome stack ${!consistent ? 'warn' : rejected ? 'rejected' : 'success'}`}
       aria-label="Kết quả import"
       role="status"
       initial={{ opacity: 0.92, y: -6, scale: 0.992 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.18, ease: EASE_OUT_QUINT }}
     >
-      <h2>
-        {!consistent
-          ? 'Kết quả cần kiểm tra lại'
-          : rejected
-            ? 'File đã bị từ chối'
-            : 'Import thành công'}
-      </h2>
+      <div className="between">
+        <div className="inline-actions">
+          {!consistent ? (
+            <AlertTriangle size={20} className="outcome-icon warn" aria-hidden="true" />
+          ) : rejected ? (
+            <XCircle size={20} className="outcome-icon error" aria-hidden="true" />
+          ) : (
+            <CheckCircle2 size={20} className="outcome-icon success" aria-hidden="true" />
+          )}
+          <h2>
+            {!consistent
+              ? 'Kết quả cần kiểm tra lại'
+              : rejected
+                ? 'File đã bị từ chối'
+                : 'Import thành công'}
+          </h2>
+        </div>
+        <Badge tone={!consistent ? 'warning' : rejected ? 'error' : 'success'}>
+          {outcome.status}
+        </Badge>
+      </div>
+
       {!consistent && (
         <p className="notice">
-          Phản hồi máy chủ chưa khớp quy tắc import. Kiểm tra dữ liệu đích trước khi gửi lại.
+          Kết quả chưa khớp với dữ liệu trong file. Kiểm tra lại danh sách đích trước khi gửi lại.
         </p>
       )}
+
       <dl className="import-counts">
         <div>
           <dt>Tổng mục</dt>
@@ -299,7 +401,11 @@ export function ImportOutcome({ outcome }: { outcome: Schema<'ImportOutcome'> })
           <dd>{outcome.createdCount}</dd>
         </div>
       </dl>
-      {consistent && rejected && <p>Không tạo bản ghi nào từ file này. Sửa file rồi import lại.</p>}
+
+      {consistent && rejected && (
+        <p className="muted">Không tạo bản ghi nào từ file này. Sửa file rồi import lại.</p>
+      )}
+
       {outcome.errors.length > 0 && (
         <div
           className="admin-table-wrap"
@@ -321,8 +427,12 @@ export function ImportOutcome({ outcome }: { outcome: Schema<'ImportOutcome'> })
               {outcome.errors.map((e, i) => (
                 <tr key={i}>
                   <td>{e.row ? `Dòng ${e.row}` : e.paragraph ? `Đoạn ${e.paragraph}` : 'File'}</td>
-                  <td>{e.field}</td>
-                  <td>{e.code}</td>
+                  <td>
+                    <code className="mono-chip">{e.field}</code>
+                  </td>
+                  <td>
+                    <Badge tone="error">{e.code}</Badge>
+                  </td>
                   <td>{e.message}</td>
                 </tr>
               ))}

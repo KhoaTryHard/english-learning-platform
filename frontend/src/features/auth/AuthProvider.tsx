@@ -37,7 +37,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       (e) => {
         if (!controller.signal.aborted) {
           const invalid = e instanceof ApiFailure && [401, 403, 404].includes(e.status);
-          // Preserve the non-secret Admin hint during an outage so Retry can validate it again.
           if (invalid) setUser(null);
           else updateUser(null);
           setError(invalid ? undefined : e);

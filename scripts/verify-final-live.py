@@ -261,8 +261,9 @@ def main_flow(state, state_path):
     owner.call('GET','/admin/statistics?courseId='+str(uuid.uuid4()),expected=404)
     learner.call('PUT','/me/learning-setup',dict(courseId=OTHER,levelId=OTHER_LEVEL))
     snapshot=owner.call('GET','/admin/statistics?courseId='+COURSE+'&levelId='+LEVEL)['courses'][0]
-    check('current cohort changes',snapshot['currentLearnerCount'],2)
-    check('current cohort includes zero',snapshot['averageProgressPercent'],0)
+    check('adding a course keeps the previous cohort',snapshot['currentLearnerCount'],3)
+    check('previous course progress is unchanged',snapshot['averageProgressPercent'],row['averageProgressPercent'])
+    check('new course also counts the learner',owner.call('GET','/admin/statistics?courseId='+OTHER)['courses'][0]['currentLearnerCount'],1)
     check('completion snapshot survives setup change',snapshot['completedLessonCount'],2)
     check('result snapshot survives setup change',snapshot['attemptCounts'],row['attemptCounts'])
     check('global total ignores filters',owner.call('GET','/admin/statistics?courseId='+OTHER)['totalLearners'],total)

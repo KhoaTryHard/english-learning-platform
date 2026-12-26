@@ -5,18 +5,39 @@ import { http, HttpResponse } from 'msw';
 import { demoStore, server } from '../../../tests/setup';
 import { api } from '../../shared/api/platform';
 import { demoId } from '../../mocks/data';
+import { LearningProvider } from '../learning-setup/LearningProvider';
 import { AttemptPage } from './AttemptPage';
 
 function renderAttempt(id: string) {
   return render(
     <MemoryRouter initialEntries={[`/attempts/${id}`]}>
       <Routes>
-        <Route path="/attempts/:attemptId" element={<AttemptPage />} />
+        <Route
+          path="/attempts/:attemptId"
+          element={
+            <LearningProvider>
+              <AttemptPage />
+            </LearningProvider>
+          }
+        />
         <Route path="/results/:resultId" element={<h1>Result from server</h1>} />
       </Routes>
     </MemoryRouter>,
   );
 }
+
+it('uses the level of the assessment course and keeps the snapshot after a level change', async () => {
+  await api.updateSetup({ courseId: demoId(2), levelId: demoId(21) });
+  const attempt = await api.startAttempt(demoId(501), crypto.randomUUID());
+  expect(attempt.courseId).toBe(demoId(1));
+  expect(attempt.levelIdAtStart).toBe(demoId(11));
+  const setup = await api.updateSetup({ courseId: demoId(1), levelId: demoId(12) });
+  expect(setup.enrollments).toHaveLength(2);
+  expect(setup.enrollments).toContainEqual({ courseId: demoId(2), levelId: demoId(21) });
+  expect((await api.attempt(attempt.attemptId)).levelIdAtStart).toBe(demoId(11));
+  const retake = await api.startAttempt(demoId(501), crypto.randomUUID());
+  expect(retake.levelIdAtStart).toBe(demoId(12));
+});
 
 it('saves a FALSE answer and waits for ACK before submitting', async () => {
   const user = userEvent.setup();
@@ -27,6 +48,7 @@ it('saves a FALSE answer and waits for ACK before submitting', async () => {
   await user.click(screen.getByRole('button', { name: /Câu tiếp theo/ }));
   await user.click(screen.getByRole('radio', { name: 'Sai' }));
   await user.click(screen.getByRole('button', { name: 'Nộp bài' }));
+  await user.click(await screen.findByRole('button', { name: 'Xác nhận nộp bài' }));
   await screen.findByRole('heading', { name: 'Result from server' });
   const result = Object.values(demoStore.results)[0].data;
   expect(result.earnedPoints).toBe(2);
@@ -48,6 +70,8 @@ it('does not POST submit when the latest answer write fails', async () => {
   renderAttempt(attempt.attemptId);
   await screen.findByText(/Which sentence/);
   await user.click(screen.getByRole('button', { name: 'Nộp bài' }));
+  expect(await screen.findByText(/Còn 2 câu hỏi chưa trả lời/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Xác nhận nộp bài' }));
   await screen.findByText('Save failed');
   expect(Object.keys(demoStore.results)).toHaveLength(0);
 });
@@ -88,11 +112,11 @@ it('keeps a save failure visible after a status check until answers are acknowle
   await user.click(await screen.findByRole('radio', { name: /Could I have the menu/ }));
   await screen.findByText('Save failed');
   checked = false;
-  await user.click(screen.getByRole('button', { name: 'Kiểm tra trạng thái máy chủ' }));
+  await user.click(screen.getByRole('button', { name: 'Cập nhật bài làm' }));
   await waitFor(() => expect(checked).toBe(true));
   expect(screen.getByText('Đáp án mới chưa lưu.')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Lưu lại đáp án' }));
-  await screen.findByText('Đã tải/lưu đáp án từ máy chủ.');
+  await screen.findByText('Đáp án đã được lưu.');
 });
 
 it('handles a terminal attempt returned by answer-save (200 TIMEOUT)', async () => {

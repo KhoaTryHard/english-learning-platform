@@ -31,7 +31,7 @@ it('keeps a null denominator distinct from zero and refreshes server progress', 
     }),
   );
   show(<ProgressPage />);
-  expect(await screen.findByText('Chưa có bài học để tính tỷ lệ.')).toBeInTheDocument();
+  expect(await screen.findByText('Chưa có bài học để tính tiến độ.')).toBeInTheDocument();
   expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Làm mới tiến độ' }));
   expect(await screen.findByText('0/4 bài học hoàn thành')).toBeInTheDocument();
@@ -56,7 +56,7 @@ it('loads every history page, retains retakes and old course/level snapshots', a
             assessmentId: demoId(830),
             assessmentType: 'EXERCISE',
             courseId: page ? oldCourse : currentCourse,
-            levelIdAtStart: page ? oldLevel : demoId(11),
+            levelIdAtStart: page ? oldLevel : demoId(12),
             lessonId: demoId(840),
             earnedPoints: 0,
             maxPoints: 1,
@@ -72,9 +72,17 @@ it('loads every history page, retains retakes and old course/level snapshots', a
     }),
   );
   show(<HistoryPage />);
-  expect(await screen.findByText(oldLevel)).toBeInTheDocument();
+  // Today's enrollment is B1, but the first attempt was taken at B2.
+  expect(await screen.findByText('B2')).toBeInTheDocument();
+  expect(screen.getByText('Chưa rõ trình độ')).toBeInTheDocument();
+  expect(screen.queryByText(oldLevel)).not.toBeInTheDocument();
+  expect(screen.queryByText(oldCourse)).not.toBeInTheDocument();
   expect(requests).toEqual([0, 1]);
   expect(screen.getAllByRole('link', { name: '0/1 · 0% →' })).toHaveLength(2);
+  const search = screen.getByRole('textbox', { name: 'Tìm lịch sử' });
+  await userEvent.type(search, 'b2');
+  expect(screen.getAllByRole('link', { name: '0/1 · 0% →' })).toHaveLength(1);
+  await userEvent.clear(search);
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Lọc khóa học' }), oldCourse);
   expect(screen.getAllByRole('link', { name: '0/1 · 0% →' })).toHaveLength(1);
   expect(screen.getByRole('link', { name: '0/1 · 0% →' })).toHaveAttribute(

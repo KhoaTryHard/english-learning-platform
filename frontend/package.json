@@ -12,7 +12,7 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "types:api": "openapi-typescript ../contracts/http/public-v0.1.yaml -o src/shared/api/schema.d.ts",
+    "types:api": "openapi-typescript ../contracts/http/public-v0.2.yaml -o src/shared/api/schema.d.ts",
     "check": "npm run lint && npm run test && npm run build && node scripts/check-build.mjs",
     "format": "prettier --write src tests *.ts eslint.config.js scripts",
     "format:check": "prettier --check src tests *.ts eslint.config.js scripts"
@@ -20,6 +20,7 @@
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",
     "axios": "^1.20.0",
+    "lucide-react": "^1.94.0",
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -121,6 +121,7 @@ services:
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
       SECURE_COOKIES: ${SECURE_COOKIES:-false}
       DB_URL: jdbc:postgresql://content-db:5432/content_db
+      CONTENT_V2_HISTORY: ${CONTENT_V2_HISTORY:-seed}
       DB_USER: content_migration
       DB_PASSWORD_FILE: /run/secrets/content_migration
       MEDIA_HOSTS: ${MEDIA_HOSTS:-}

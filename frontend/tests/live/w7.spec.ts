@@ -67,7 +67,7 @@ async function create(page: Page, kind: string) {
 }
 async function saved(page: Page) {
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
-  await expect(page.getByText('Đã lưu thay đổi trên máy chủ.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
 }
 async function exercise(admin: APIRequestContext, lessonId: string) {
   const a = await api(
@@ -176,29 +176,29 @@ test('LIVE W7: Admin User, hierarchy, resources and atomic XLSX/DOCX import', as
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('VocabularyTemplate.xlsx');
   await page.getByLabel('File .xlsx').setInputFiles(fixture('vocabulary-valid.xlsx'));
-  await page.getByRole('button', { name: 'Import file', exact: true }).click();
+  await page.getByRole('button', { name: 'Thêm file', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Import thành công' })).toBeVisible();
   const words = await api(admin.request, 'GET', `/admin/vocabulary?lessonId=${lesson.lessonId}`);
   expect(words.totalElements).toBe(2);
-  await page.getByRole('button', { name: 'Import file', exact: true }).click();
+  await page.getByRole('button', { name: 'Thêm file', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'File đã bị từ chối' })).toBeVisible();
   expect(
     (await api(admin.request, 'GET', `/admin/vocabulary?lessonId=${lesson.lessonId}`))
       .totalElements,
   ).toBe(2);
   await page.getByLabel('File .xlsx').setInputFiles(fixture('vocabulary-invalid.xlsx'));
-  await page.getByRole('button', { name: 'Import file', exact: true }).click();
+  await page.getByRole('button', { name: 'Thêm file', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'File đã bị từ chối' })).toBeVisible();
-  await page.getByRole('button', { name: 'Lesson Word' }).click();
+  await page.getByRole('button', { name: 'Bài học Word' }).click();
   await page
     .getByRole('combobox', { name: 'Module đích', exact: true })
     .selectOption(module.moduleId);
   await page.getByLabel('Thứ tự bài học').fill('2');
   await page.getByLabel('File .docx').setInputFiles(fixture('lesson-missing-title.docx'));
-  await page.getByRole('button', { name: 'Import file', exact: true }).click();
+  await page.getByRole('button', { name: 'Thêm file', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'File đã bị từ chối' })).toBeVisible();
   await page.getByLabel('File .docx').setInputFiles(fixture('lesson-leading-empty.docx'));
-  await page.getByRole('button', { name: 'Import file', exact: true }).click();
+  await page.getByRole('button', { name: 'Thêm file', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Import thành công' })).toBeVisible();
   expect(
     (await api(admin.request, 'GET', `/admin/lessons?moduleId=${module.moduleId}`)).totalElements,
@@ -422,7 +422,7 @@ for (const assessmentType of ['QUIZ', 'TEST'] as const) {
     });
     await page.getByRole('button', { name: /Bắt đầu lượt làm mới/ }).click();
     await page.getByRole('radio', { name: 'Sai', exact: true }).check();
-    await expect(page.getByText('Đã tải/lưu đáp án từ máy chủ.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Đáp án đã được lưu.', { exact: true })).toBeVisible();
     const attemptUrl = page.url();
     const before = await api(page.request, 'GET', `/attempts/${attemptUrl.split('/').at(-1)}`);
     await page.reload();

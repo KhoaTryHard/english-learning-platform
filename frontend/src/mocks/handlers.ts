@@ -1,3 +1,4 @@
+import { enrollmentsOf } from '../features/learning-setup/enrollments';
 import { delay, http, HttpResponse } from 'msw';
 import type { Schema } from '../shared/api/client';
 import {
@@ -187,7 +188,14 @@ export function createHandlers(store: DemoStore, persist: () => void = () => und
           const data = (await request.json()) as Schema<'SetupWrite'>;
           if (!levels.some((l) => l.levelId === data.levelId && l.courseId === data.courseId))
             return error(400, 'INVALID_LEVEL', 'Trình độ không thuộc khóa học này.');
-          store.setups[uid] = { ...data, updatedAt: new Date().toISOString() };
+          const others = enrollmentsOf(store.setups[uid]).filter(
+            (item) => item.courseId !== data.courseId,
+          );
+          store.setups[uid] = {
+            ...data,
+            enrollments: [data, ...others],
+            updatedAt: new Date().toISOString(),
+          };
         }
         return json(store.setups[uid] || { courseId: null, levelId: null, updatedAt: null });
       }
@@ -271,8 +279,10 @@ export function createHandlers(store: DemoStore, persist: () => void = () => und
         const scopedKey = `${uid}:${assessment.assessmentId}:${key}`;
         if (store.idempotency[scopedKey])
           return json(readAttempt(store.attempts[store.idempotency[scopedKey]]), 201);
-        const setup = store.setups[uid];
-        if (!setup?.levelId || setup.courseId !== assessment.courseId)
+        const setup = enrollmentsOf(store.setups[uid]).find(
+          (item) => item.courseId === assessment.courseId,
+        );
+        if (!setup?.levelId)
           return error(
             409,
             'LEARNING_SETUP_MISMATCH',
@@ -304,6 +314,9 @@ export function createHandlers(store: DemoStore, persist: () => void = () => und
           Object.values(store.attempts)
             .filter((a) => a.userId === uid)
             .map(readAttempt)
+            .filter(
+              (a) => !url.searchParams.has('status') || a.status === url.searchParams.get('status'),
+            )
             .sort((a, b) => b.startedAt.localeCompare(a.startedAt)),
           url,
         );

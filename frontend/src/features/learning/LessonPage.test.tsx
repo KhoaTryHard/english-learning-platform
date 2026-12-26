@@ -55,13 +55,16 @@ it.each([
   expect(screen.queryByRole('link', { name: /Đến bài tập cuối bài/ })).not.toBeInTheDocument();
 });
 
-it('shows missing content explicitly and does not create a completion just by viewing', async () => {
+it('hides empty sections and their links without creating a completion just by viewing', async () => {
   serveLesson({ ...payload(), vocabulary: [], contents: [] });
-  renderLesson();
-  await screen.findByRole('heading', { name: 'Chưa có từ vựng trong bài này.' });
-  expect(screen.getByText('Bài học chưa có nội dung ngữ pháp.')).toBeVisible();
-  expect(screen.getByText('Bài học chưa có nội dung nghe.')).toBeVisible();
-  expect(screen.getByText('Bài học chưa có nội dung đọc.')).toBeVisible();
+  const { container } = renderLesson();
+  await screen.findByRole('heading', { name: lessons[0].title });
+  expect(container.querySelectorAll('.lesson-body section')).toHaveLength(1);
+  expect(container.querySelectorAll('.lesson-outline a')).toHaveLength(1);
+  expect(screen.getByRole('link', { name: 'Bài tập cuối bài' })).toHaveAttribute(
+    'href',
+    '#exercise',
+  );
   expect(screen.getByRole('link', { name: /Đến bài tập cuối bài/ })).toHaveAttribute(
     'href',
     `/assessments/${demoId(501)}`,
@@ -69,6 +72,26 @@ it('shows missing content explicitly and does not create a completion just by vi
   expect(Object.keys(demoStore.attempts)).toHaveLength(0);
   expect(Object.keys(demoStore.results)).toHaveLength(0);
   expect(demoStore.completed[demoId(900)] || []).toHaveLength(0);
+});
+
+it('shows only populated lesson sections in the outline and body', async () => {
+  const data = payload();
+  data.contents = data.contents.map((item) =>
+    item.type === 'LISTENING' ? item : { ...item, text: '  ', resourceUrl: null },
+  );
+  serveLesson({ ...data, exerciseId: '' });
+  const { container } = renderLesson();
+  await screen.findByRole('heading', { name: 'Nghe' });
+  expect(screen.getByRole('heading', { name: 'Từ vựng' })).toBeVisible();
+  expect(
+    Array.from(container.querySelectorAll('.lesson-body section'), (section) => section.id),
+  ).toEqual(['vocabulary', 'listening']);
+  expect(
+    Array.from(container.querySelectorAll('.lesson-outline a'), (link) =>
+      link.getAttribute('href'),
+    ),
+  ).toEqual(['#vocabulary', '#listening']);
+  expect(screen.queryByRole('link', { name: /Đến bài tập cuối bài/ })).not.toBeInTheDocument();
 });
 
 it('keeps a Content outage visible and retries only when the learner requests it', async () => {
@@ -92,7 +115,7 @@ it('keeps a Content outage visible and retries only when the learner requests it
   const user = userEvent.setup();
   renderLesson();
   await screen.findByRole('heading', { name: 'Dịch vụ đang tạm gián đoạn.' });
-  expect(screen.getByText('Mã tra cứu: lesson-outage-test')).toBeVisible();
+  expect(screen.queryByText(/Mã tra cứu:/)).not.toBeInTheDocument();
   expect(calls).toBe(1);
   await user.click(screen.getByRole('button', { name: 'Thử lại' }));
   await screen.findByRole('heading', { name: lessons[0].title, level: 1 });

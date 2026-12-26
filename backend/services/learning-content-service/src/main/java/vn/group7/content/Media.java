@@ -2,14 +2,19 @@ package vn.group7.content;
 
 import java.net.*;
 import java.net.http.*;
+import java.nio.file.*;
 import java.time.*;
 import java.util.*;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import vn.group7.core.*;
 
 @Component
 public class Media {
+  private static final Pattern LOCAL_TRACK =
+      Pattern.compile("/seed-media/toeic-upgrade/(track-[0-9]{3}\\.mp3)");
+  private final Path mediaDirectory;
   private final Set<String> hosts;
   private final HttpClient http =
       HttpClient.newBuilder()
@@ -17,13 +22,18 @@ public class Media {
           .followRedirects(HttpClient.Redirect.NEVER)
           .build();
 
-  public Media(@Value("${platform.media-hosts:}") String h) {
+  public Media(
+      @Value("${platform.media-hosts:}") String h,
+      @Value("${LOCAL_MEDIA_ENABLED:false}") boolean enabled,
+      @Value("${LOCAL_MEDIA_DIR:}") String directory) {
     hosts = new HashSet<>(Arrays.asList(h.toLowerCase(Locale.ROOT).split(",")));
+    mediaDirectory = enabled && !directory.isBlank() ? Path.of(directory) : null;
   }
 
   public URI allowed(String url) {
     try {
       var u = URI.create(url);
+      if (mediaDirectory != null && LOCAL_TRACK.matcher(url).matches()) return u;
       if (!"https".equals(u.getScheme())
           || u.getHost() == null
           || u.getUserInfo() != null
@@ -47,6 +57,12 @@ public class Media {
   public boolean available(String url) {
     try {
       var u = allowed(url);
+      if (!u.isAbsolute()) {
+        var file = mediaDirectory.resolve(Path.of(url).getFileName());
+        return Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)
+            && Files.isReadable(file)
+            && Files.size(file) > 0;
+      }
       var r =
           http.send(
               HttpRequest.newBuilder(u)

@@ -19,6 +19,7 @@ for (const file of await readdir(dir)) {
     'hung.demo@example.com',
     'LearningDemo2026!',
     'MOCK / DEMO',
+    'Bạn đang trải nghiệm dữ liệu mẫu.',
   ]) {
     if (source.includes(marker))
       throw new Error(`Production bundle contains demo marker: ${marker}`);

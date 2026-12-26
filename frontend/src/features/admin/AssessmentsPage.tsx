@@ -1,14 +1,35 @@
 import { useCallback, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import {
+  Award,
+  BookCheck,
+  CheckCircle2,
+  Clock,
+  Filter,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Save,
+  Trash2,
+  X,
+  Zap,
+} from 'lucide-react';
 import { allPages, mutate, request, type Schema } from '../../shared/api/client';
 import { useResource } from '../../shared/hooks/useResource';
 import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
+import { Badge, useToast } from '../../shared/ui/Primitives';
 import { InlineReveal } from '../../shared/ui/Motion';
 
 type Assessment = Schema<'Assessment'>;
 type Detail = Schema<'AssessmentDetail'>;
 type Question = Schema<'AdminQuestion'>;
 const path = (id: string) => `/admin/assessments/${encodeURIComponent(id)}`;
+
+function typeBadge(type: Assessment['type']) {
+  if (type === 'EXERCISE') return { tone: 'accent' as const, icon: BookCheck };
+  if (type === 'QUIZ') return { tone: 'secondary' as const, icon: Zap };
+  return { tone: 'primary' as const, icon: Award };
+}
 
 export function AdminAssessmentsPage() {
   const [courseId, setCourseId] = useState('');
@@ -17,6 +38,7 @@ export function AdminAssessmentsPage() {
   const [selected, setSelected] = useState<string>();
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
+
   const list = useResource(
     useCallback(
       (signal: AbortSignal) => allPages<Assessment>(`/admin/assessments${filter}`, signal),
@@ -26,14 +48,39 @@ export function AdminAssessmentsPage() {
   const courses = useResource(
     useCallback((signal: AbortSignal) => allPages<Schema<'Course'>>('/admin/courses', signal), []),
   );
+
   return (
     <>
-      <PageHeading title="Bài luyện tập và kiểm tra">
+      <PageHeading
+        eyebrow="NGÂN HÀNG BÀI TẬP & ĐỀ THI"
+        title="Bài luyện tập và kiểm tra"
+        actions={
+          <div className="admin-actions">
+            <button className="button secondary" type="button" disabled={busy} onClick={list.retry}>
+              <RefreshCw size={15} aria-hidden="true" />
+              Làm mới
+            </button>
+            <button
+              className="button"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setCreating(true);
+                setSelected(undefined);
+              }}
+            >
+              <Plus size={16} aria-hidden="true" />
+              Tạo bài mới
+            </button>
+          </div>
+        }
+      >
         Quản lý Exercise, Quiz, Test và câu hỏi. Lượt làm cũ giữ nguyên nội dung tại thời điểm bắt
         đầu.
       </PageHeading>
+
       <form
-        className="admin-toolbar assessment-toolbar"
+        className="panel admin-toolbar assessment-toolbar"
         onSubmit={(e) => {
           e.preventDefault();
           if (busy) return;
@@ -69,25 +116,14 @@ export function AdminAssessmentsPage() {
             ))}
           </select>
         </label>
-        <button className="button secondary" disabled={busy}>
+        <button className="button secondary" type="submit" disabled={busy}>
+          <Filter size={15} aria-hidden="true" />
           Áp dụng
         </button>
-        <button className="button secondary" type="button" disabled={busy} onClick={list.retry}>
-          Làm mới
-        </button>
-        <button
-          className="button"
-          type="button"
-          disabled={busy}
-          onClick={() => {
-            setCreating(true);
-            setSelected(undefined);
-          }}
-        >
-          Tạo bài mới
-        </button>
       </form>
+
       {courses.error ? <ErrorState error={courses.error} retry={courses.retry} /> : null}
+
       {(creating || selected) && (
         <AssessmentEditor
           key={selected || 'new'}
@@ -104,6 +140,7 @@ export function AdminAssessmentsPage() {
           }}
         />
       )}
+
       {list.loading ? (
         <Loading />
       ) : list.error ? (
@@ -118,40 +155,64 @@ export function AdminAssessmentsPage() {
           tabIndex={0}
         >
           <table className="admin-table">
-            <caption id="admin-assessment-list">Exercise / Quiz / Test</caption>
+            <caption id="admin-assessment-list">
+              Exercise / Quiz / Test · {list.data.length} bài
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Tên bài</th>
-                <th scope="col">Loại</th>
+                <th scope="col">Loại &amp; Quy mô</th>
                 <th scope="col">Trạng thái</th>
                 <th scope="col">Thao tác</th>
               </tr>
             </thead>
             <tbody>
-              {list.data.map((a) => (
-                <tr key={a.assessmentId}>
-                  <th scope="row">
-                    {a.title}
-                    <small className="admin-id">{a.assessmentId}</small>
-                  </th>
-                  <td>
-                    {a.type} · {a.questionCount} câu
-                  </td>
-                  <td>{a.ready ? 'Sẵn sàng' : 'Bản nháp'}</td>
-                  <td>
-                    <button
-                      className="text-button"
-                      disabled={busy}
-                      onClick={() => {
-                        setCreating(false);
-                        setSelected(a.assessmentId);
-                      }}
-                    >
-                      Xem / sửa {a.title}
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {list.data.map((a) => {
+                const meta = typeBadge(a.type);
+                const Icon = meta.icon;
+                return (
+                  <tr key={a.assessmentId}>
+                    <th scope="row">
+                      <strong>{a.title}</strong>
+                      <small className="admin-id">{a.assessmentId}</small>
+                    </th>
+                    <td>
+                      <div className="admin-row-info">
+                        <Badge tone={meta.tone}>
+                          <Icon size={12} aria-hidden="true" />
+                          {a.type}
+                        </Badge>
+                        <span>{a.questionCount} câu</span>
+                        {a.timeLimitSeconds !== null && (
+                          <span className="muted">
+                            <Clock size={12} aria-hidden="true" />{' '}
+                            {Math.ceil(a.timeLimitSeconds / 60)}p
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <span className={`admin-status ${a.ready ? 'published' : 'draft'}`}>
+                        {a.ready ? 'Sẵn sàng' : 'Bản nháp'}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="text-button admin-edit-btn"
+                        disabled={busy}
+                        onClick={() => {
+                          setCreating(false);
+                          setSelected(a.assessmentId);
+                        }}
+                      >
+                        <Pencil size={14} aria-hidden="true" />
+                        Xem / sửa {a.title}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -215,6 +276,8 @@ function AssessmentForm({
   const [error, setError] = useState<unknown>();
   const [notice, setNotice] = useState('');
   const [question, setQuestion] = useState<Question | 'new'>();
+  const toast = useToast();
+
   const courses = useResource(
     useCallback(
       (signal: AbortSignal) =>
@@ -233,6 +296,7 @@ function AssessmentForm({
       [initial],
     ),
   );
+
   async function save(e: FormEvent) {
     e.preventDefault();
     if (lock.current) return;
@@ -262,7 +326,8 @@ function AssessmentForm({
         initial ? 'PATCH' : 'POST',
         body,
       );
-      setNotice('Đã lưu cấu hình trên máy chủ.');
+      setNotice('Đã lưu cấu hình bài làm.');
+      toast.push('Đã lưu cấu hình bài đánh giá.', 'success');
       onSaved(result.assessmentId);
     } catch (e) {
       setError(e);
@@ -272,19 +337,30 @@ function AssessmentForm({
       onPending(false);
     }
   }
+
   const pending = (value: boolean) => {
     setBusy(value);
     onPending(value);
   };
+
   return (
     <InlineReveal revealKey={initial?.assessmentId || 'new'}>
       <section className="panel admin-editor stack">
-        <div className="between">
-          <h2>{initial ? 'Cấu hình bài và câu hỏi' : 'Tạo bài nháp'}</h2>
+        <div className="between admin-editor-header">
+          <div>
+            <h2>{initial ? 'Cấu hình bài và câu hỏi' : 'Tạo bài nháp'}</h2>
+            <p className="muted">
+              {initial
+                ? 'Chỉnh sửa thông tin bài làm, trạng thái sẵn sàng và danh sách câu hỏi.'
+                : 'Tạo bài mới ở trạng thái bản nháp, sau đó thêm câu hỏi trước khi bật sẵn sàng.'}
+            </p>
+          </div>
           <button type="button" className="text-button" disabled={busy} onClick={onClose}>
+            <X size={16} aria-hidden="true" />
             Đóng chỉnh sửa
           </button>
         </div>
+
         <form className="stack" onSubmit={(e) => void save(e)}>
           <fieldset disabled={busy} className="stack">
             <div className="admin-form-grid">
@@ -364,17 +440,16 @@ function AssessmentForm({
                 </label>
               )}
             </div>
-            {initial ? (
-              <p className="admin-id">
-                Khóa học: {initial.courseId} · Bài học: {initial.lessonId || 'Không gắn bài học'}
-              </p>
-            ) : (
+
+            {initial ? null : (
               <>
                 {courses.error ? <ErrorState error={courses.error} retry={courses.retry} /> : null}
                 {lessons.error ? <ErrorState error={lessons.error} retry={lessons.retry} /> : null}
               </>
             )}
+
             {type === 'EXERCISE' && <p className="muted">Exercise không giới hạn thời gian.</p>}
+
             {initial && (
               <label className="admin-checkbox">
                 <input
@@ -388,33 +463,73 @@ function AssessmentForm({
             )}
             {initial && (
               <p className="muted" id="assessment-readiness-help">
-                Thêm câu hỏi và đáp án hợp lệ trước khi bật. Trạng thái chỉ đổi sau khi máy chủ xác
-                nhận.
+                Thêm câu hỏi và đáp án trước khi bật bài làm.
               </p>
             )}
             <button className="button" type="submit">
+              <Save size={16} aria-hidden="true" />
               {busy ? 'Đang lưu…' : 'Lưu cấu hình'}
             </button>
           </fieldset>
           <FormError error={error} />
-          {notice && <p role="status">{notice}</p>}
+          {notice && (
+            <p className="notice success" role="status">
+              <CheckCircle2 size={17} aria-hidden="true" />
+              <span>{notice}</span>
+            </p>
+          )}
         </form>
+
         {initial && (
-          <>
-            <h3>Câu hỏi ({initial.questionCount})</h3>
-            {initial.questions.map((q) => (
-              <div className="between" key={q.questionId}>
-                <p>
-                  {q.content} · {q.points} điểm · {q.questionType}
-                </p>
-                <button className="text-button" disabled={busy} onClick={() => setQuestion(q)}>
-                  Sửa câu hỏi {q.content}
-                </button>
+          <div className="question-manager stack">
+            <hr />
+            <div className="between">
+              <h3>Câu hỏi ({initial.questionCount})</h3>
+              <button
+                type="button"
+                className="button secondary sm"
+                disabled={busy}
+                onClick={() => setQuestion('new')}
+              >
+                <Plus size={15} aria-hidden="true" />
+                Thêm câu hỏi
+              </button>
+            </div>
+
+            {!initial.questions.length ? (
+              <p className="muted">
+                Chưa có câu hỏi nào. Nhấn “Thêm câu hỏi” để bổ sung ngân hàng câu hỏi cho bài này.
+              </p>
+            ) : (
+              <div className="admin-question-list stack">
+                {initial.questions.map((q, idx) => (
+                  <div className="admin-question-row between" key={q.questionId}>
+                    <div className="admin-question-copy">
+                      <span className="admin-question-num">{idx + 1}</span>
+                      <div>
+                        <p className="admin-question-stem">{q.content}</p>
+                        <div className="inline-actions admin-question-meta">
+                          <Badge tone="neutral">{q.points} điểm</Badge>
+                          <Badge tone={q.questionType === 'SINGLE_CHOICE' ? 'primary' : 'accent'}>
+                            {q.questionType}
+                          </Badge>
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="text-button admin-edit-btn"
+                      disabled={busy}
+                      onClick={() => setQuestion(q)}
+                    >
+                      <Pencil size={14} aria-hidden="true" />
+                      Sửa câu hỏi {q.content}
+                    </button>
+                  </div>
+                ))}
               </div>
-            ))}
-            <button className="button secondary" disabled={busy} onClick={() => setQuestion('new')}>
-              Thêm câu hỏi
-            </button>
+            )}
+
             {question && (
               <QuestionForm
                 key={question === 'new' ? 'new' : question.questionId}
@@ -429,7 +544,7 @@ function AssessmentForm({
                 }}
               />
             )}
-          </>
+          </div>
         )}
       </section>
     </InlineReveal>
@@ -468,6 +583,7 @@ function QuestionForm({
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const [error, setError] = useState<unknown>();
+
   async function save(e: FormEvent) {
     e.preventDefault();
     if (lock.current) return;
@@ -519,35 +635,52 @@ function QuestionForm({
       onPending(false);
     }
   }
+
   return (
     <InlineReveal revealKey={initial?.questionId || 'new'}>
-      <form className="panel stack" onSubmit={(e) => void save(e)}>
-        <h3>{initial ? 'Sửa câu hỏi' : 'Câu hỏi mới'}</h3>
+      <form className="panel question-editor-card stack" onSubmit={(e) => void save(e)}>
+        <div className="between">
+          <h3>{initial ? 'Sửa câu hỏi' : 'Câu hỏi mới'}</h3>
+          <button type="button" className="text-button" onClick={onClose}>
+            <X size={15} aria-hidden="true" />
+            Hủy câu hỏi
+          </button>
+        </div>
+
         <fieldset className="stack" disabled={busy}>
-          <label>
-            Loại câu hỏi
-            <select
-              value={type}
-              onChange={(e) => setType(e.target.value as Question['questionType'])}
-            >
-              <option value="SINGLE_CHOICE">Chọn một đáp án</option>
-              <option value="TRUE_FALSE">Đúng / Sai</option>
-            </select>
-          </label>
+          <div className="admin-form-grid">
+            <label>
+              Loại câu hỏi
+              <select
+                value={type}
+                onChange={(e) => setType(e.target.value as Question['questionType'])}
+              >
+                <option value="SINGLE_CHOICE">Chọn một đáp án</option>
+                <option value="TRUE_FALSE">Đúng / Sai</option>
+              </select>
+            </label>
+            <label>
+              Điểm
+              <input
+                type="number"
+                required
+                step="any"
+                value={points}
+                onChange={(e) => setPoints(e.target.value)}
+              />
+            </label>
+          </div>
+
           <label>
             Nội dung câu hỏi
-            <textarea required value={content} onChange={(e) => setContent(e.target.value)} />
-          </label>
-          <label>
-            Điểm
-            <input
-              type="number"
+            <textarea
               required
-              step="any"
-              value={points}
-              onChange={(e) => setPoints(e.target.value)}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              rows={3}
             />
           </label>
+
           {type === 'TRUE_FALSE' ? (
             <label>
               Đáp án đúng
@@ -559,63 +692,74 @@ function QuestionForm({
             </label>
           ) : (
             <fieldset className="stack">
-              <legend>Lựa chọn và đáp án đúng</legend>
-              {options.map((o, i) => (
-                <div className="stack" key={o.optionId}>
-                  <label>
-                    Lựa chọn {i + 1}
-                    <input
-                      required
-                      value={o.text}
-                      onChange={(e) =>
-                        setOptions(
-                          options.map((v) =>
-                            v.optionId === o.optionId ? { ...v, text: e.target.value } : v,
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                  <label className="admin-checkbox">
-                    <input
-                      type="radio"
-                      name="correct-option"
-                      checked={correct === o.optionId}
-                      onChange={() => setCorrect(o.optionId)}
-                    />{' '}
-                    Đáp án đúng {i + 1}
-                  </label>
-                  <button
-                    type="button"
-                    className="text-button"
-                    disabled={options.length <= 2}
-                    onClick={() => {
-                      setOptions(options.filter((v) => v.optionId !== o.optionId));
-                      if (correct === o.optionId) setCorrect('');
-                    }}
-                  >
-                    Bỏ lựa chọn {i + 1}
-                  </button>
-                </div>
-              ))}
+              <legend className="question-options-legend">Lựa chọn và đáp án đúng</legend>
+              <div className="admin-options-grid stack">
+                {options.map((o, i) => {
+                  const isCorrect = correct === o.optionId;
+                  return (
+                    <div
+                      className={`admin-option-card ${isCorrect ? 'is-correct' : ''}`}
+                      key={o.optionId}
+                    >
+                      <label>
+                        Lựa chọn {i + 1}
+                        <input
+                          required
+                          value={o.text}
+                          onChange={(e) =>
+                            setOptions(
+                              options.map((v) =>
+                                v.optionId === o.optionId ? { ...v, text: e.target.value } : v,
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                      <div className="between admin-option-footer">
+                        <label className="admin-checkbox">
+                          <input
+                            type="radio"
+                            name="correct-option"
+                            checked={isCorrect}
+                            onChange={() => setCorrect(o.optionId)}
+                          />{' '}
+                          Đáp án đúng {i + 1}
+                        </label>
+                        <button
+                          type="button"
+                          className="text-button danger-link"
+                          disabled={options.length <= 2}
+                          onClick={() => {
+                            setOptions(options.filter((v) => v.optionId !== o.optionId));
+                            if (correct === o.optionId) setCorrect('');
+                          }}
+                        >
+                          <Trash2 size={14} aria-hidden="true" />
+                          Bỏ lựa chọn {i + 1}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
               <button
                 type="button"
-                className="button secondary"
+                className="button secondary sm"
                 disabled={options.length >= 6}
                 onClick={() =>
                   setOptions([...options, { optionId: crypto.randomUUID(), text: '' }])
                 }
               >
+                <Plus size={15} aria-hidden="true" />
                 Thêm lựa chọn
               </button>
             </fieldset>
           )}
+
           <div className="inline-actions">
             <button type="submit" className="button">
+              <Save size={16} aria-hidden="true" />
               {busy ? 'Đang lưu…' : 'Lưu câu hỏi'}
-            </button>
-            <button type="button" className="text-button" onClick={onClose}>
-              Hủy câu hỏi
             </button>
           </div>
         </fieldset>
