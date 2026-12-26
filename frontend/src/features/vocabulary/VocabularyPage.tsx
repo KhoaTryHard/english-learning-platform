@@ -288,6 +288,7 @@ function VocabularyCollection({ userId }: { userId: string }) {
   const [filter, setFilter] = useState<DeckScope>('all');
   const [scope, setScope] = useState<DeckScope>('all');
   const [roundIds, setRoundIds] = useState<string[] | null>(null);
+  const [singleWordId, setSingleWordId] = useState<string>();
   const [cursor, setCursor] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -368,6 +369,7 @@ function VocabularyCollection({ userId }: { userId: string }) {
       await Promise.all([...toSave.values()].map((id) => saveWord(id, signal)));
       signal.throwIfAborted();
       setRoundIds(null);
+      setSingleWordId(undefined);
       setCursor(0);
       setFlipped(false);
       setRoundStats({ learning: 0, remembered: 0 });
@@ -412,20 +414,18 @@ function VocabularyCollection({ userId }: { userId: string }) {
       ? activeDeck[Math.min(cursor, activeDeck.length - 1)]
       : undefined;
 
-  function startRound(nextScope: DeckScope, focusWordId?: string, shuffle = false) {
+  function startRound(nextScope: DeckScope, onlyWordId?: string) {
     const baseCards =
       nextScope === 'learning'
         ? playableLearning
         : nextScope === 'remembered'
           ? playableRemembered
           : playableAll;
-    const baseIds = baseCards.map((v) => v.vocabularyId);
-    const ids = shuffle ? shuffleIds(baseIds) : baseIds;
-    const startIndex = focusWordId ? Math.max(0, ids.indexOf(focusWordId)) : 0;
     setStudying(true);
     setScope(nextScope);
-    setRoundIds(ids);
-    setCursor(startIndex);
+    setRoundIds(onlyWordId ? [onlyWordId] : baseCards.map((v) => v.vocabularyId));
+    setSingleWordId(onlyWordId);
+    setCursor(0);
     setFlipped(false);
     setDirection(1);
     setLastAction('step');
@@ -656,7 +656,7 @@ function VocabularyCollection({ userId }: { userId: string }) {
                     ['remembered', 'Đã nhớ', playableRemembered.length],
                   ] as const
                 ).map(([key, label, count]) => {
-                  const active = scope === key;
+                  const active = !singleWordId && scope === key;
                   return (
                     <button
                       key={key}
@@ -695,8 +695,8 @@ function VocabularyCollection({ userId }: { userId: string }) {
               <button
                 type="button"
                 className="button secondary sm"
-                disabled={!scopeCards.length}
-                onClick={() => startRound(scope)}
+                disabled={!singleWordId && !scopeCards.length}
+                onClick={() => startRound(scope, singleWordId)}
               >
                 <RotateCcw size={15} aria-hidden="true" />
                 Ôn lại từ đầu
@@ -732,9 +732,9 @@ function VocabularyCollection({ userId }: { userId: string }) {
                 <button
                   type="button"
                   className="button secondary"
-                  onClick={() => startRound(scope)}
+                  onClick={() => startRound(scope, singleWordId)}
                 >
-                  Học lại bộ thẻ này
+                  {singleWordId ? 'Ôn lại thẻ này' : 'Học lại bộ thẻ này'}
                 </button>
               </div>
             </motion.div>

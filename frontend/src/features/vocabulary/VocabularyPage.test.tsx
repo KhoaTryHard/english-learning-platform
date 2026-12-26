@@ -93,7 +93,7 @@ it('uses the current source, fetches every page and distinguishes no search matc
   expect(screen.getByRole('heading', { name: 'updated source' })).toBeVisible();
   expect(bottom.getByRole('button', { name: 'Trang sau' })).toBeDisabled();
   await user.click(screen.getByRole('button', { name: 'Ôn thẻ này' }));
-  expect(screen.getByText('Thẻ 101 / 101')).toBeVisible();
+  expect(screen.getByText('Thẻ 1 / 1')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Về danh sách từ' }));
   expect(screen.getByRole('heading', { name: 'updated source' })).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Chưa nhớ (101)' }));
@@ -234,4 +234,35 @@ it('shows a word saved from several lessons once, searches it in either language
     demoId(1302),
     demoId(1304),
   ]);
+});
+
+it('reviews only the chosen word until the learner picks a whole deck', async () => {
+  demoStore.saved[demoId(900)] = [
+    copy(1401, 'agenda', 'chương trình họp'),
+    copy(1402, 'invoice', 'hóa đơn'),
+    copy(1403, 'budget', 'ngân sách'),
+    saved,
+  ];
+  const user = userEvent.setup();
+  show();
+  const article = (await screen.findByRole('heading', { name: 'invoice' })).closest('article')!;
+  await user.click(within(article).getByRole('button', { name: 'Ôn thẻ này' }));
+  const stage = screen.getByRole('region', { name: 'Học và ôn Flashcard' });
+  const decks = within(within(stage).getByRole('group', { name: 'Bộ thẻ đang ôn' }));
+  expect(within(stage).getByText('Thẻ 1 / 1')).toBeVisible();
+  expect(within(stage).getByText('invoice')).toBeVisible();
+  expect(decks.getByRole('button', { name: /Tất cả/ })).toHaveAttribute('aria-pressed', 'false');
+
+  await user.click(within(stage).getByRole('button', { name: /^Đã nhớ$/ }));
+  expect(within(stage).getByText(/Bạn vừa ôn xong 1 thẻ: 1 Đã nhớ · 0 Chưa nhớ/)).toBeVisible();
+  await user.click(within(stage).getByRole('button', { name: 'Ôn lại thẻ này' }));
+  expect(within(stage).getByText('Thẻ 1 / 1')).toBeVisible();
+  await user.click(within(stage).getByRole('button', { name: 'Ôn lại từ đầu' }));
+  expect(within(stage).getByText('Thẻ 1 / 1')).toBeVisible();
+  expect(within(stage).getByText('invoice')).toBeVisible();
+
+  // The fourth saved word has no data, so the whole deck skips it.
+  await user.click(decks.getByRole('button', { name: /Tất cả/ }));
+  expect(within(stage).getByText('Thẻ 1 / 3')).toBeVisible();
+  expect(decks.getByRole('button', { name: /Tất cả/ })).toHaveAttribute('aria-pressed', 'true');
 });
