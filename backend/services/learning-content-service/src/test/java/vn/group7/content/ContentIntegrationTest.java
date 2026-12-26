@@ -46,6 +46,40 @@ class ContentIntegrationTest {
   @org.springframework.boot.test.web.server.LocalServerPort int port;
   @Autowired ContentStore store;
   @Autowired Imports imports;
+  @Autowired AudioController audio;
+
+  @Test
+  void playbackRequiresPublishedLearningPathExceptForAdminPreview() {
+    var request = new org.springframework.mock.web.MockHttpServletRequest();
+    byte[] data = new byte[]{'I','D','3',4,0,0,0,0,0,0};
+    var file = new MockMultipartFile("file", "test.mp3", "audio/mpeg", data);
+    var upload = (Map<?, ?>) audio.upload(file).getBody();
+    var id = upload.get("audioId").toString();
+    request.setAttribute("principal", new Principal(user, "ADMIN", "preview"));
+    assertArrayEquals(data, audio.play(request, id).getBody());
+    request.setAttribute("principal", new Principal(user, "LEARNER", "play"));
+    assertEquals(404, assertThrows(ApiError.class, () -> audio.play(request, id)).status);
+    publish();
+    db.run("INSERT INTO learning_content(lesson_id,type,title,resource_url)"
+        + " VALUES(?,'LISTENING','Audio',?)", lesson, upload.get("url"));
+    assertEquals(404, assertThrows(ApiError.class, () -> audio.play(request, id)).status);
+    db.run("UPDATE learning_content SET published=true WHERE lesson_id=?", lesson);
+    assertArrayEquals(data, audio.play(request, id).getBody());
+    assertEquals("no-store", audio.play(request, id).getHeaders().getCacheControl());
+    db.run("UPDATE course_module SET published=false WHERE module_id=?", module);
+    assertEquals(404, assertThrows(ApiError.class, () -> audio.play(request, id)).status);
+  }
+
+  @Test
+  void previewDoesNotWriteAndInvalidAudioCannotCreateLessons() throws Exception {
+    var file = fixture("lesson-valid.docx");
+    var preview = imports.run("lessons", file, module, 2, true, "");
+    assertEquals(1, ((List<?>) preview.get("lessons")).size());
+    assertEquals(1, db.count("SELECT count(*) FROM lesson"));
+    assertThrows(ApiError.class, () ->
+        imports.run("lessons", file, module, 2, false, UUID.randomUUID().toString()));
+    assertEquals(1, db.count("SELECT count(*) FROM lesson"));
+  }
   UUID course, module, lesson, user;
 
   @BeforeEach

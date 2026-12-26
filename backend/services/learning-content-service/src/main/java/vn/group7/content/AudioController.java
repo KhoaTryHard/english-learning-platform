@@ -1,5 +1,6 @@
 package vn.group7.content;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 import java.util.regex.Pattern;
 import org.springframework.http.*;
@@ -73,10 +74,22 @@ public class AudioController {
   }
 
   @GetMapping("/api/v1/media/audio/{audioId}")
-  ResponseEntity<byte[]> play(@PathVariable String audioId) {
-    var row =
-        db.one("SELECT content_type,data FROM audio_file WHERE audio_id=?", Input.id(audioId));
+  ResponseEntity<byte[]> play(HttpServletRequest request, @PathVariable String audioId) {
+    var principal = Principal.get(request);
+    // Resolve visibility on every request, including after an ancestor is unpublished.
+    var row = db.one("""
+        SELECT a.content_type, a.data FROM audio_file a
+        WHERE a.audio_id=? AND (? OR EXISTS (
+          SELECT 1 FROM learning_content lc
+          JOIN lesson l USING (lesson_id)
+          JOIN course_module m USING (module_id)
+          JOIN course c USING (course_id)
+          WHERE lc.type='LISTENING' AND lc.resource_url=? || a.audio_id::text
+            AND lc.published AND l.published AND m.published AND c.published
+        ))
+        """, Input.id(audioId), "ADMIN".equals(principal.role()), PREFIX);
     return ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
         .contentType(MediaType.parseMediaType((String) row.get("content_type")))
         .body((byte[]) row.get("data"));
   }
