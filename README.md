@@ -1,6 +1,8 @@
 # English Learning Platform
 
-MVP học tiếng Anh dùng React/TypeScript, Java25/Spring Boot4.0.8, bốn PostgreSQL17 và Kafka. Docker final chạy frontend Nginx, Gateway, User, Content, Assessment và Progress/Statistics thật. Hướng dẫn hiện hành: [demo local](docs/runbooks/khoa-local-demo.md), [kiểm thử](docs/verification.md), [traceability](docs/traceability.md).
+MVP học tiếng Anh dùng React/TypeScript, Java 25, Spring Boot 4.0.8, bốn PostgreSQL 17 và Kafka. Docker chạy frontend Nginx, Gateway, User, Content, Assessment và Progress/Statistics.
+
+Để trình bày phiên bản có nhiều khóa học, import Word và âm thanh, dùng [hướng dẫn demo W10](docs/runbooks/khoa-w10-2026-12-26.md). Xem [báo cáo regression của Khoa](docs/handoffs/khoa-w9-2026-12-26.md), [lịch sử kiểm thử](docs/verification.md) và [traceability](docs/traceability.md).
 
 Bàn giao đồ án hiện hành: [gói hồ sơ và phiếu nghiệm thu](docs/delivery/handoff-2026-12-18.md), [thứ tự việc Khoa/Huy/Hưng](docs/planning/closeout-2026-12-18.md). Xác nhận thành viên và release main còn PENDING; production HOLD. [Evidence MVP ngày 10/12](docs/evidence/final-2026-12-10/manifest.json) được giữ riêng theo đúng source đã kiểm thử.
 

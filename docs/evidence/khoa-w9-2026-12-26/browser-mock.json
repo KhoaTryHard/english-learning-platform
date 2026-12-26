@@ -1,0 +1,86 @@
+{
+  "mode": "MOCK",
+  "command": "npm run test:e2e -- --retries=0",
+  "stats": {
+    "startTime": "2026-12-26T09:35:20.231Z",
+    "duration": 91531.173,
+    "expected": 11,
+    "skipped": 1,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "title": "Admin routes, draft CRUD and Learner boundary on desktop/mobile (MOCK)",
+      "project": "desktop",
+      "status": "passed",
+      "runs": 1
+    },
+    {
+      "title": "Admin routes, draft CRUD and Learner boundary on desktop/mobile (MOCK)",
+      "project": "mobile",
+      "status": "passed",
+      "runs": 1
+    },
+    {
+      "title": "enrolled courses retain their levels and progress after switching and reloading",
+      "project": "desktop",
+      "status": "passed",
+      "runs": 1
+    },
+    {
+      "title": "register → login → setup → lesson → Exercise/Result, save vocabulary and retake",
+      "project": "desktop",
+      "status": "passed",
+      "runs": 1
+    },
+    {
+      "title": "Quiz deadline and saved FALSE survive refresh and logout/login",
+      "project": "desktop",
+      "status": "passed",
+      "runs": 1
+    },
+    {
+      "title": "mobile keyboard navigation restores focus when the menu closes",
+      "project": "desktop",
+      "status": "skipped",
+      "runs": 1
+    },
+    {
+      "title": "responsive screens and assets have no horizontal overflow",
+      "project": "desktop",
+      "status": "passed",
+      "runs": 1
+    },
+    {
+      "title": "enrolled courses retain their levels and progress after switching and reloading",
+      "project": "mobile",
+      "status": "passed",
+      "runs": 1
+    },
+    {
+      "title": "register → login → setup → lesson → Exercise/Result, save vocabulary and retake",
+      "project": "mobile",
+      "status": "passed",
+      "runs": 1
+    },
+    {
+      "title": "Quiz deadline and saved FALSE survive refresh and logout/login",
+      "project": "mobile",
+      "status": "passed",
+      "runs": 1
+    },
+    {
+      "title": "mobile keyboard navigation restores focus when the menu closes",
+      "project": "mobile",
+      "status": "passed",
+      "runs": 1
+    },
+    {
+      "title": "responsive screens and assets have no horizontal overflow",
+      "project": "mobile",
+      "status": "passed",
+      "runs": 1
+    }
+  ]
+}

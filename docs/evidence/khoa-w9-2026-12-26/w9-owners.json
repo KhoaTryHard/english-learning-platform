@@ -1,0 +1,261 @@
+{
+  "status": "PASS_REVIEW_REQUIRED",
+  "phase": "owners",
+  "environment": "TEST",
+  "contract": "0.2.0-proposed",
+  "runtime": "DOCKER_REAL_SERVICES_POSTGRESQL",
+  "startedAt": "2026-12-26T09:27:37.829551+00:00",
+  "backendSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+  "ownerSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+  "composeProject": "khoa-backlog-demo-w9-161530",
+  "checks": [
+    {
+      "case": "getCsrf",
+      "expected": 200,
+      "actual": 200,
+      "errorCode": null
+    },
+    {
+      "case": "login",
+      "expected": 200,
+      "actual": 200,
+      "errorCode": null
+    },
+    {
+      "case": "getCsrf",
+      "expected": 200,
+      "actual": 200,
+      "errorCode": null
+    },
+    {
+      "case": "getCsrf",
+      "expected": 200,
+      "actual": 200,
+      "errorCode": null
+    },
+    {
+      "case": "login",
+      "expected": 200,
+      "actual": 200,
+      "errorCode": null
+    },
+    {
+      "case": "getCsrf",
+      "expected": 200,
+      "actual": 200,
+      "errorCode": null
+    },
+    {
+      "case": "owner progress -> user /internal/v1/users/71168b30-cd3f-41e7-82d6-82059462017a/learning-setup HTTP 200",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Progress reads real User setup",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner progress -> content /internal/v1/courses/10000000-0000-4000-8000-000000000001/context HTTP 200",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "denominator includes published and draft Lessons",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner progress -> content /internal/v1/courses/contexts HTTP 200",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner progress -> content /internal/v1/courses/contexts HTTP 200",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "context pagination stable",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner progress -> user /internal/v1/learners/cohort HTTP 200",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "patchUser",
+      "expected": 200,
+      "actual": 200,
+      "errorCode": null
+    },
+    {
+      "case": "owner progress -> user /internal/v1/learners/cohort HTTP 200",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "cohort includes BLOCKED Learner",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "patchUser",
+      "expected": 200,
+      "actual": 200,
+      "errorCode": null
+    },
+    {
+      "case": "owner progress -> user /internal/v1/learners/cohort HTTP 200",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "global Learner count independent of filter",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner progress -> user /internal/v1/learners/cohort HTTP 200",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner progress -> user /internal/v1/learners/cohort HTTP 200",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "cohort paging stable",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner progress -> user /internal/v1/learners/cohort HTTP 400",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner progress -> content /internal/v1/courses/not-a-uuid/context HTTP 400",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner progress -> content /internal/v1/courses/767eb55e-9f85-4464-80f4-6c39b66e08d6/context HTTP 404",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner api -> user /internal/v1/learners/cohort HTTP 403",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner api -> content /internal/v1/courses/contexts HTTP 403",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner progress -> content /internal/v1/lessons/3ec867f0-4988-4d55-a952-890a5e51007a/context HTTP 403",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner assessment -> content /internal/v1/lessons/3ec867f0-4988-4d55-a952-890a5e51007a/context HTTP 200",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Assessment reads correct Lesson owner context",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "owner progress -> content /internal/v1/courses/10000000-0000-4000-8000-000000000001/context HTTP 401",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "GET /api/v1/me/progress",
+      "expected": 200,
+      "actual": 200,
+      "errorCode": null
+    },
+    {
+      "case": "real Progress denominator from Content",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "GET /api/v1/me/dashboard",
+      "expected": 200,
+      "actual": 200,
+      "errorCode": null
+    },
+    {
+      "case": "real Dashboard reads User setup",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "GET /api/v1/me/progress",
+      "expected": 200,
+      "actual": 200,
+      "errorCode": null
+    },
+    {
+      "case": "empty Course progress is null",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "GET /api/v1/me/history",
+      "expected": 200,
+      "actual": 200,
+      "errorCode": null
+    },
+    {
+      "case": "no fabricated event history",
+      "expected": true,
+      "actual": true
+    }
+  ],
+  "images": {
+    "user": "sha256:955e0f339bb63b09c35fb0530c9b91dd1a8fb8d151dc46186033f9c9729eb5ba",
+    "content": "sha256:c1a45389b99981423532479f042ab699af7c571a526b9088ab9c21d2b4a1df95",
+    "api": "sha256:a59448f2f8832eaac41f0e28fe46b607f05e228ed474d9e915de04df8da3081c",
+    "assessment-live": "sha256:cec5db1cc173274de3d77e08c871f9447fe949a80ff8b80e46ae8f85dfb9a8bd",
+    "progress-live": "sha256:a7058c290cf34bbccd8307d86209c847ec56690583dbabffb52f4cbdb588e13a"
+  },
+  "publicOperations": [
+    "getCsrf",
+    "login",
+    "patchUser"
+  ],
+  "notCovered": [
+    "non-empty event projection/Kafka E2E",
+    "Statistics aggregation",
+    "Huy peer acceptance"
+  ],
+  "fixtures": {
+    "userId": "71168b30-cd3f-41e7-82d6-82059462017a",
+    "otherUserId": "7a3c62b0-c69a-4eab-bbba-8814a13ccf7f",
+    "courseId": "10000000-0000-4000-8000-000000000001",
+    "levelId": "10000000-0000-4000-8000-000000000002",
+    "emptyCourseId": "cd950822-91bc-4ff2-8d5e-bfe370345e2e",
+    "moduleId": "7983d4f0-1c2e-4960-a620-77aba72832f4",
+    "lessonId": "3ec867f0-4988-4d55-a952-890a5e51007a",
+    "assessmentId": "5971eb52-5b17-4d97-905d-1b5a695b7e8a",
+    "questionId": "7279e634-3722-4c4b-8557-0d14873db702",
+    "vocabularyIds": [
+      "e7c13ffe-4f88-4062-9877-5201596187cd",
+      "014a1510-24b1-45bd-a208-7fcd010ee6fc"
+    ],
+    "draftLessonId": "80e86a16-d054-40ab-875c-8ecc04836447",
+    "raceLessonId": "5500735f-81d9-4562-bfe0-ddc1932eb74b",
+    "audioId": "478a2e44-2488-4345-844c-c1fe827eb431"
+  },
+  "finishedAt": "2026-12-26T09:28:35.218146+00:00"
+}

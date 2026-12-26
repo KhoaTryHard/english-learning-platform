@@ -1,0 +1,365 @@
+{
+  "api-gateway": [
+    {
+      "suite": "vn.group7.api.GatewayPreflightHttpTest",
+      "passed": [
+        "foreignOriginAndUnknownPublicRouteAreRejected",
+        "browserCanPreflightAttemptWithCredentialsAndIdempotencyKey"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.api.GatewayRoutingTest",
+      "passed": [
+        "ownerDownDoesNotFallBackToContentAndInternalStaysPrivate",
+        "malformedSuccessfulSessionResponsesNeverReachAnOwner",
+        "sessionValidationReceivesActualMethodAndCsrfContext",
+        "progressAndStatisticsUseProgressOwner",
+        "preflightAllowsIdempotencyWithoutSession",
+        "missingCookieWrongOriginBlockedAndUnavailableFailClosed",
+        "retryAndRetakeKeepKeysAndCorrectOwner"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.core.InputTest",
+      "passed": [
+        "unknownFieldsAndUnicode",
+        "nullableProfile"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.core.SecurityBoundaryTest",
+      "passed": [
+        "wrongAudienceExpiredForgedAndUnknownIdentityAreDenied",
+        "validProgressCanReadCohortButGatewayAndUserTokenCannot",
+        "missingKeysDenyAccessWithoutLeakingPathsOrToken",
+        "onlyGatewayCanValidateSessionAndUnknownInternalRouteIsDenied"
+      ],
+      "skipped": []
+    }
+  ],
+  "assessment-service": [
+    {
+      "suite": "vn.group7.assessment.AssessmentApplicationTest",
+      "passed": [
+        "bootsWithFlywayAndScheduledFinalizer"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.assessment.AssessmentHttpTest",
+      "passed": [
+        "learnerCannotUseAdminEndpoints",
+        "directBrowserAndSpoofedHeadersAreDenied",
+        "paginationAndMalformedIdsReturnContractErrors",
+        "signedAdminCanCreateAndUnknownFieldsAreRejected",
+        "ownerDependencyFailureReturns503WithoutLeakingDetails",
+        "startRequiresKeyAndNoBody",
+        "expiredAndWrongServiceAudienceAreRejected",
+        "signedExerciseFlowReturnsPrivateSafeAttemptAndStableResult",
+        "principalIsBoundToMethodPathAndAudience",
+        "metricsSourceAllowsOnlyProgressGet",
+        "readinessAllowsOnlyContentAndDoesNotCallContent",
+        "explicitNullTypeReturns400AndMissingRoleReturns401"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.assessment.AssessmentServiceTest",
+      "passed": [
+        "retryRetakeAndRetryAfterUnpublish",
+        "relayFailureRetainsEventAndRetryUsesSamePayload",
+        "twoRelaysCannotPublishTheSameLiveClaim",
+        "concurrentSaveSubmitAndExpiryHaveOneTerminalResult",
+        "exerciseHasNoDeadlineAndFinalizerWorksWithoutBrowser",
+        "ownershipAndUnknownAnswerAreRejected",
+        "metricsUseAllRetakesAndTimeoutsAndUnroundedRatios",
+        "crashWindowAfterPublishReplaysStableEventId",
+        "readinessIsDatabaseOnlyAndDraftUntilExplicitlyReady",
+        "metricSumKeepsExactRationalRoundingBoundary",
+        "fullReplacementClearsAnswersAndZeroScoreRemainsValid",
+        "concurrentStartAndSubmitAreIdempotent",
+        "singleChoiceGradingRejectsForeignOptionAndUsesSnapshot",
+        "questionValidationRejectsUnknownFieldsZeroPointsAndInvalidOptions",
+        "dependencyFailureCreatesNoAttempt",
+        "timeoutUsesSavedAnswersAndNeverResetsDeadline",
+        "metricReadsStoredDecimalPointsWithoutDoubleConversion",
+        "questionCannotBeReplacedThroughAnotherAssessment",
+        "snapshotFalseAnswerAndRepeatedSubmitProduceOneAtomicOutbox",
+        "outboxFailureRollsBackResultAndAttemptTransition",
+        "liveClaimIsSkippedAndExpiredClaimIsRecovered"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.assessment.ContentContextTest",
+      "passed": [
+        "malformedOrUnavailableSourceFailsClosed",
+        "signedOwnerCallsValidateSetupAndLevel",
+        "wrongSetupNeverInventsLevel"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.assessment.OutboxKafkaWiringTest",
+      "passed": [
+        "enabledTransportWiresAndEmptyBatchDoesNotPublish"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.assessment.TransactionUnavailableHttpTest",
+      "passed": [
+        "unrelatedRollbackRemainsInternalError",
+        "transactionConnectionFailureReturnsSanitized503",
+        "integrityConflictRemains409",
+        "queryConnectionFailureStillReturns503"
+      ],
+      "skipped": []
+    }
+  ],
+  "learning-content-service": [
+    {
+      "suite": "vn.group7.content.AssessmentReadinessLiveTest",
+      "passed": [],
+      "skipped": [
+        "acceptReadinessPhase"
+      ]
+    },
+    {
+      "suite": "vn.group7.content.ContentIntegrationTest",
+      "passed": [
+        "atomicExcelAndWordRules",
+        "runtimePrivilegesAndForeignKeys",
+        "savedReferenceSurvivesHiddenParentAndSourceUpdates",
+        "playbackRequiresPublishedLearningPathExceptForAdminPreview",
+        "concurrentSaveAndImportRollback",
+        "contextPagingIncludesDraftCoursesAndHiddenLessonDenominator",
+        "readinessHierarchyConstraintsAndDenominator",
+        "previewDoesNotWriteAndInvalidAudioCannotCreateLessons",
+        "macroContainersLeaveNoBusinessRows",
+        "privateContextApisAndCallerAllowlist"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.content.DbTransactionFailureTest",
+      "passed": [
+        "unrelatedTransactionFailureRemains500",
+        "connectionFailureBeforeTransactionReturnsSanitized503WithoutWriting",
+        "duplicateWriteRemains409",
+        "poolAcquisitionTimeoutReturns503AndNextRequestCanRecover"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.content.ImportBoundaryTest",
+      "passed": [
+        "expandedSizeIsBounded",
+        "zipTraversalAndEntityAreRejected",
+        "unavailableFallbackDoesNotWeakenForeignKeyOrMaskDatabaseOutage"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.content.ImportContainerTest",
+      "passed": [
+        "ordinaryContainerStillImports(String, String, int)[1]",
+        "ordinaryContainerStillImports(String, String, int)[2]",
+        "renamedMacroContainerIsRejectedBeforeTransaction(String, String)[1]",
+        "renamedMacroContainerIsRejectedBeforeTransaction(String, String)[2]"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.content.ReadinessAcceptanceTest",
+      "passed": [
+        "errorsCannotPassWhenLessonWasWritten",
+        "provenanceAndSeparateFixturesAreRequired",
+        "onlineCoversSignedCallerRejectionAndLearnerRead",
+        "sourceMismatchAndUnavailableDatabaseAreDetected"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.core.InputTest",
+      "passed": [
+        "unknownFieldsAndUnicode",
+        "nullableProfile"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.core.SecurityBoundaryTest",
+      "passed": [
+        "wrongAudienceExpiredForgedAndUnknownIdentityAreDenied",
+        "validProgressCanReadCohortButGatewayAndUserTokenCannot",
+        "missingKeysDenyAccessWithoutLeakingPathsOrToken",
+        "onlyGatewayCanValidateSessionAndUnknownInternalRouteIsDenied"
+      ],
+      "skipped": []
+    }
+  ],
+  "progress-service": [
+    {
+      "suite": "vn.group7.progress.CompletedEventListenerTest",
+      "passed": [
+        "failedEventNeverAcknowledges",
+        "acknowledgesOnlyAfterCommittedProjection",
+        "databaseFailureDoesNotCommitOffset"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.progress.KafkaWiringTest",
+      "passed": [
+        "enabledAdapterWiresWithoutConnectingToBroker"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.progress.ProgressApplicationTest",
+      "passed": [
+        "bootsWithoutBrokerAndMigratesSchema"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.progress.ProgressHttpTest",
+      "passed": [
+        "assertionCannotBeReusedForAnotherPath",
+        "invalidPaginationAndIdsReturn400",
+        "consumerHasNoHttpIngress",
+        "sourceFailureIs503WhileEmptyCourseIsNull",
+        "realSignedPrincipalControlsOwnership",
+        "dashboardWithoutSetupHasNullProgress",
+        "unsignedAndWrongRoleAreDenied"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.progress.ProgressServiceTest",
+      "passed": [
+        "zeroScoreExerciseAndRetakeNeverDoubleCount",
+        "immutableLessonCourseConflictRollsBack",
+        "historyIsOwnerScopedFilteredAndPaged",
+        "duplicateEventAndSubmissionAreSeparateDedupeBoundaries",
+        "progressWriteFailureRollsBackAllConsumerWrites",
+        "concurrentReplayHasOneProjection",
+        "quizAndTestOnlyCreateHistory",
+        "courseLevelSnapshotsSurviveSetupChangeAndLateArrival",
+        "dashboardRetainsHistoryWithoutCurrentSetupAndLimitsToFive",
+        "zeroDataEmptyCourseAndUnavailableSourceAreDistinct",
+        "schemaRejectsUnknownSensitiveFieldsAndNonUtc",
+        "fractionalScoresAreRetained",
+        "invalidSchemaKeyIdsAndScoreAreRejectedBeforeAnyWrite",
+        "conflictingPayloadNeverOverwritesHistory"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.progress.StatisticsHttpTest",
+      "passed": [
+        "invalidFiltersReturn400MissingCourse404AndSourceFailure503",
+        "adminOnlySignedGatewayIdentityAndBoundAssertionAreRequired"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.progress.StatisticsOwnerHttpTest",
+      "passed": [
+        "ownerRequestsUseProgressServiceJwtAndRetainDecimalPrecision"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.progress.StatisticsServiceTest",
+      "passed": [
+        "zeroResultHiddenAndEmptyCoursesAreIncludedWithNullDenominators",
+        "invalidLevelAndInconsistentSourcesFailRatherThanInventMetrics",
+        "currentCohortIncludesZeroWhileCompletionCountUsesFirstSnapshot",
+        "averagesDivideOnceAndUseHalfUpWithoutRoundingEachLearnerOrResult"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.progress.StatisticsSourcesTest",
+      "passed": [
+        "malformedNumbersIdsAndConflictingMetricsAre503",
+        "readsAllPagesWithoutDroppingHiddenCoursesOrLearnersWithoutSetup",
+        "onlyMissingRequestedCoursePreserves404OtherSourceFailuresAre503",
+        "courseContextMustHaveRealLessonCountAndLevelReferences",
+        "changedTotalsDuplicateRowsAndTruncatedPagesAre503",
+        "validSupplementaryUnicodeLevelNameUsesCodePoints",
+        "filterQueriesPreserveGlobalCountAndUseApprovedMetricsShape",
+        "countsEachCourseMembershipWithoutDuplicatingTheGlobalLearner",
+        "malformedCohortAndFilteredLeakageCannotBecomeSuccess"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.progress.TransactionUnavailableHttpTest",
+      "passed": [
+        "unrelatedRollbackRemainsInternalError",
+        "transactionConnectionFailureReturnsSanitized503",
+        "integrityConflictRemains409",
+        "queryConnectionFailureStillReturns503"
+      ],
+      "skipped": []
+    }
+  ],
+  "user-service": [
+    {
+      "suite": "vn.group7.core.InputTest",
+      "passed": [
+        "unknownFieldsAndUnicode",
+        "nullableProfile"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.core.SecurityBoundaryTest",
+      "passed": [
+        "wrongAudienceExpiredForgedAndUnknownIdentityAreDenied",
+        "validProgressCanReadCohortButGatewayAndUserTokenCannot",
+        "missingKeysDenyAccessWithoutLeakingPathsOrToken",
+        "onlyGatewayCanValidateSessionAndUnknownInternalRouteIsDenied"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.user.DbTransactionFailureTest",
+      "passed": [
+        "unrelatedTransactionFailureRemains500",
+        "connectionFailureBeforeTransactionReturnsSanitized503WithoutWriting",
+        "duplicateWriteRemains409",
+        "poolAcquisitionTimeoutReturns503AndNextRequestCanRecover"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.user.SessionValidationTest",
+      "passed": [
+        "wrongCsrfRemains403AndValidSessionSucceeds",
+        "missingSessionRemains403",
+        "sessionStoreOutageIs503WithoutLeakingDetails"
+      ],
+      "skipped": []
+    },
+    {
+      "suite": "vn.group7.user.UserIntegrationTest",
+      "passed": [
+        "csrfRotationLogoutReplayAndProfile",
+        "cohortPagingFiltersKeepGlobalCountAndBlockedLearners",
+        "keepsPriorCourseWhenSelectingAnotherAndUpdatesOnlyItsOwnLevel",
+        "runtimeLeastPrivilegeAndExternalSetup",
+        "internalSetupAndCohortRequireOwnerCallers",
+        "blockedExpiredForgedAndOldContractFailClosed",
+        "registrationNormalizationAndNoEscalation"
+      ],
+      "skipped": []
+    }
+  ]
+}

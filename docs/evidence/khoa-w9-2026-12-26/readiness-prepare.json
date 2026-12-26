@@ -1,0 +1,142 @@
+{
+  "phase": "prepare",
+  "checkedAt": "2026-12-26T09:30:46.672443300Z",
+  "backendSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+  "assessment": {
+    "status": "NOT_PROVIDED_OR_NOT_EXERCISED"
+  },
+  "manifestSha256": "b716eced24deb0d2c28e89b37612b895717adf7eaa16a9bf260f77dec3c5b1b9",
+  "scope": "Real User/Content/Gateway fixture preparation only; no Assessment requests",
+  "notCovered": [
+    "attempt retry/retake",
+    "Progress/Kafka",
+    "team contract approval"
+  ],
+  "checks": [
+    {
+      "method": "GET",
+      "expected": 200,
+      "case": "csrf",
+      "path": "/api/v1/auth/csrf",
+      "actual": 200
+    },
+    {
+      "method": "POST",
+      "expected": 200,
+      "case": "login",
+      "path": "/api/v1/auth/login",
+      "actual": 200
+    },
+    {
+      "method": "GET",
+      "expected": 200,
+      "case": "csrf",
+      "path": "/api/v1/auth/csrf",
+      "actual": 200
+    },
+    {
+      "method": "PATCH",
+      "expected": 200,
+      "case": "publish course",
+      "path": "/api/v1/admin/courses/10000000-0000-4000-8000-000000000001",
+      "actual": 200
+    },
+    {
+      "method": "POST",
+      "expected": 201,
+      "case": "create module",
+      "path": "/api/v1/admin/modules",
+      "actual": 201
+    },
+    {
+      "method": "PATCH",
+      "expected": 200,
+      "case": "publish module",
+      "path": "/api/v1/admin/modules/ef35fdcb-357a-4ac8-8f13-3c9f76497acc",
+      "actual": 200
+    },
+    {
+      "method": "POST",
+      "expected": 201,
+      "case": "create missingMapping",
+      "path": "/api/v1/admin/lessons",
+      "actual": 201
+    },
+    {
+      "method": "POST",
+      "expected": 201,
+      "case": "create notReady",
+      "path": "/api/v1/admin/lessons",
+      "actual": 201
+    },
+    {
+      "method": "POST",
+      "expected": 201,
+      "case": "create ready",
+      "path": "/api/v1/admin/lessons",
+      "actual": 201
+    },
+    {
+      "method": "POST",
+      "expected": 201,
+      "case": "create serviceDown",
+      "path": "/api/v1/admin/lessons",
+      "actual": 201
+    },
+    {
+      "method": "POST",
+      "expected": 201,
+      "case": "create databaseDown",
+      "path": "/api/v1/admin/lessons",
+      "actual": 201
+    },
+    {
+      "method": "POST",
+      "expected": 201,
+      "case": "create recovery",
+      "path": "/api/v1/admin/lessons",
+      "actual": 201
+    }
+  ],
+  "status": "FIXTURES_CREATED_LIVE_NOT_RUN",
+  "fixtureIds": {
+    "missingMapping": {
+      "lessonId": "6052e219-66c1-4070-85ba-2a7e841ddeff",
+      "exerciseId": null,
+      "questionCount": null
+    },
+    "notReady": {
+      "lessonId": "db8ffef9-c3ca-4670-a0ef-e87d4b007893",
+      "exerciseId": null,
+      "questionCount": null
+    },
+    "ready": {
+      "lessonId": "9aee421b-24fb-4ba8-a1aa-299352e8e364",
+      "exerciseId": null,
+      "questionCount": null
+    },
+    "serviceDown": {
+      "lessonId": "eda11c1b-60f0-4f79-8d02-0bf20f890f47",
+      "exerciseId": null,
+      "questionCount": null
+    },
+    "databaseDown": {
+      "lessonId": "e6f29736-d4b1-45ad-b1c2-e0b44bd28f90",
+      "exerciseId": null,
+      "questionCount": null
+    },
+    "recovery": {
+      "lessonId": "f1fe59e3-e99b-4f7b-92ac-13fa66fcee4a",
+      "exerciseId": null,
+      "questionCount": null
+    }
+  },
+  "runtimeMode": "DOCKER",
+  "contentAssessmentUrl": "http://assessment-live:8090",
+  "composeProject": "khoa-backlog-demo-w9-161530",
+  "backendImageIds": {
+    "content": "sha256:c1a45389b99981423532479f042ab699af7c571a526b9088ab9c21d2b4a1df95",
+    "user": "sha256:955e0f339bb63b09c35fb0530c9b91dd1a8fb8d151dc46186033f9c9729eb5ba",
+    "api": "sha256:a59448f2f8832eaac41f0e28fe46b607f05e228ed474d9e915de04df8da3081c"
+  }
+}

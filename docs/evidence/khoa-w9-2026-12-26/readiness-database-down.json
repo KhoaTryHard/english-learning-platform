@@ -1,0 +1,117 @@
+{
+  "phase": "database-down",
+  "checkedAt": "2026-12-26T09:32:13.990461700Z",
+  "backendSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+  "assessment": {
+    "image": "sha256:cec5db1cc173274de3d77e08c871f9447fe949a80ff8b80e46ae8f85dfb9a8bd",
+    "runtimeEvidence": "Docker image and observed Flyway history in readiness reports",
+    "dbEngine": "PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2)",
+    "seedCommand": "verify-assessment-live.py --phase seed (Admin API)",
+    "kind": "LIVE",
+    "sourceSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+    "migration": "1|t,2|t"
+  },
+  "manifestSha256": "9e16d891b556ae9aed24b904b0e227546bc7aa2c7ec58d764472c8955e45272a",
+  "scope": "External HTTP acceptance; supplied LIVE runtime/DB provenance requires Huy/Khoa review",
+  "notCovered": [
+    "attempt retry/retake",
+    "Progress/Kafka",
+    "team contract approval"
+  ],
+  "checks": [
+    {
+      "path": "/api/v1/auth/csrf",
+      "case": "csrf",
+      "expected": 200,
+      "method": "GET",
+      "actual": 200
+    },
+    {
+      "path": "/api/v1/auth/login",
+      "case": "login",
+      "expected": 200,
+      "method": "POST",
+      "actual": 200
+    },
+    {
+      "path": "/api/v1/auth/csrf",
+      "case": "csrf",
+      "expected": 200,
+      "method": "GET",
+      "actual": 200
+    },
+    {
+      "path": "/internal/v1/lessons/e6f29736-d4b1-45ad-b1c2-e0b44bd28f90/exercise-readiness",
+      "case": "direct databaseDown",
+      "expected": 503,
+      "method": "GET",
+      "actual": 503
+    },
+    {
+      "path": "/api/v1/admin/lessons/e6f29736-d4b1-45ad-b1c2-e0b44bd28f90",
+      "case": "draft databaseDown",
+      "expected": 200,
+      "method": "GET",
+      "actual": 200
+    },
+    {
+      "path": "/api/v1/admin/lessons/e6f29736-d4b1-45ad-b1c2-e0b44bd28f90",
+      "case": "publish databaseDown",
+      "expected": 503,
+      "method": "PATCH",
+      "actual": 503
+    },
+    {
+      "path": "/api/v1/admin/lessons/e6f29736-d4b1-45ad-b1c2-e0b44bd28f90",
+      "case": "draft databaseDown",
+      "expected": 200,
+      "method": "GET",
+      "actual": 200
+    }
+  ],
+  "status": "PHASE_PASS_REVIEW_REQUIRED",
+  "fixtureIds": {
+    "missingMapping": {
+      "lessonId": "6052e219-66c1-4070-85ba-2a7e841ddeff",
+      "exerciseId": null,
+      "questionCount": null
+    },
+    "notReady": {
+      "lessonId": "db8ffef9-c3ca-4670-a0ef-e87d4b007893",
+      "exerciseId": "ebb92885-92c4-4682-ad15-3e590e2948ca",
+      "questionCount": 0
+    },
+    "ready": {
+      "lessonId": "9aee421b-24fb-4ba8-a1aa-299352e8e364",
+      "exerciseId": "a814289b-d90d-4bfa-90b8-2aded0d29c04",
+      "questionCount": 1,
+      "questionId": "d82ef9e4-3482-48d5-a7f6-195dfcd43a33"
+    },
+    "serviceDown": {
+      "lessonId": "eda11c1b-60f0-4f79-8d02-0bf20f890f47",
+      "exerciseId": "c64f9647-b4d1-4820-9b35-46c7f971aa15",
+      "questionCount": 1,
+      "questionId": "f726f490-9ffc-4152-80d9-2f644070fff3"
+    },
+    "databaseDown": {
+      "lessonId": "e6f29736-d4b1-45ad-b1c2-e0b44bd28f90",
+      "exerciseId": "f2968106-7411-4ccf-87bd-8d3f81bed0a8",
+      "questionCount": 1,
+      "questionId": "340f3536-5347-43a4-871e-c6f9895abc1a"
+    },
+    "recovery": {
+      "lessonId": "f1fe59e3-e99b-4f7b-92ac-13fa66fcee4a",
+      "exerciseId": "3007bd8b-26b1-49ea-859b-82419085b9f6",
+      "questionCount": 1,
+      "questionId": "a7e54753-0b3a-4e0e-ab5b-2dcfd9b986c9"
+    }
+  },
+  "runtimeMode": "DOCKER",
+  "contentAssessmentUrl": "http://assessment-live:8090",
+  "composeProject": "khoa-backlog-demo-w9-161530",
+  "backendImageIds": {
+    "content": "sha256:c1a45389b99981423532479f042ab699af7c571a526b9088ab9c21d2b4a1df95",
+    "user": "sha256:955e0f339bb63b09c35fb0530c9b91dd1a8fb8d151dc46186033f9c9729eb5ba",
+    "api": "sha256:a59448f2f8832eaac41f0e28fe46b607f05e228ed474d9e915de04df8da3081c"
+  }
+}

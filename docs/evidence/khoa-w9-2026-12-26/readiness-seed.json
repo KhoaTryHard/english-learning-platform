@@ -1,0 +1,372 @@
+{
+  "phase": "seed",
+  "checkedAt": "2026-12-26T09:30:52.350152+00:00",
+  "backendSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+  "assessment": {
+    "image": "sha256:cec5db1cc173274de3d77e08c871f9447fe949a80ff8b80e46ae8f85dfb9a8bd",
+    "runtimeEvidence": "Docker image and observed Flyway history in readiness reports",
+    "dbEngine": "PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2)",
+    "seedCommand": "verify-assessment-live.py --phase seed (Admin API)",
+    "kind": "LIVE",
+    "sourceSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+    "migration": "1|t,2|t"
+  },
+  "runtimeMode": "DOCKER",
+  "testNamespace": "khoa-backlog-demo-w9-161530",
+  "manifestSha256": "1c52bdbd5eb679c83c72069e8b2854277cfbc738d2957624194905ae0d2834e1",
+  "scriptSha256": "7e36194456a96caf1c29d01afa84522b209ff4a1f78e202e127800a2fa622822",
+  "status": "SEED_READY_REVIEW_REQUIRED",
+  "checks": [
+    {
+      "case": "csrf before login",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "csrf after login",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "list Assessment fixtures",
+      "method": "GET",
+      "path": "/api/v1/admin/assessments",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "inspect draft missingMapping",
+      "method": "GET",
+      "path": "/api/v1/admin/lessons/6052e219-66c1-4070-85ba-2a7e841ddeff",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "missingMapping belongs to prepared draft Module",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "missingMapping unique mapping",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "missingMapping has no Exercise",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "inspect draft notReady",
+      "method": "GET",
+      "path": "/api/v1/admin/lessons/db8ffef9-c3ca-4670-a0ef-e87d4b007893",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "notReady belongs to prepared draft Module",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "notReady unique mapping",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "create notReady",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "inspect notReady",
+      "method": "GET",
+      "path": "/api/v1/admin/assessments/ebb92885-92c4-4682-ad15-3e590e2948ca",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "notReady belongs to fixture",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "notReady remains draft without questions",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "inspect draft ready",
+      "method": "GET",
+      "path": "/api/v1/admin/lessons/9aee421b-24fb-4ba8-a1aa-299352e8e364",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "ready belongs to prepared draft Module",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "ready unique mapping",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "create ready",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "inspect ready",
+      "method": "GET",
+      "path": "/api/v1/admin/assessments/a814289b-d90d-4bfa-90b8-2aded0d29c04",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "ready belongs to fixture",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "question ready",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments/a814289b-d90d-4bfa-90b8-2aded0d29c04/questions",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "ready expected seed question",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "ready ready",
+      "method": "PATCH",
+      "path": "/api/v1/admin/assessments/a814289b-d90d-4bfa-90b8-2aded0d29c04",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "inspect draft serviceDown",
+      "method": "GET",
+      "path": "/api/v1/admin/lessons/eda11c1b-60f0-4f79-8d02-0bf20f890f47",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "serviceDown belongs to prepared draft Module",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "serviceDown unique mapping",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "create serviceDown",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "inspect serviceDown",
+      "method": "GET",
+      "path": "/api/v1/admin/assessments/c64f9647-b4d1-4820-9b35-46c7f971aa15",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "serviceDown belongs to fixture",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "question serviceDown",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments/c64f9647-b4d1-4820-9b35-46c7f971aa15/questions",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "serviceDown expected seed question",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "ready serviceDown",
+      "method": "PATCH",
+      "path": "/api/v1/admin/assessments/c64f9647-b4d1-4820-9b35-46c7f971aa15",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "inspect draft databaseDown",
+      "method": "GET",
+      "path": "/api/v1/admin/lessons/e6f29736-d4b1-45ad-b1c2-e0b44bd28f90",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "databaseDown belongs to prepared draft Module",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "databaseDown unique mapping",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "create databaseDown",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "inspect databaseDown",
+      "method": "GET",
+      "path": "/api/v1/admin/assessments/f2968106-7411-4ccf-87bd-8d3f81bed0a8",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "databaseDown belongs to fixture",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "question databaseDown",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments/f2968106-7411-4ccf-87bd-8d3f81bed0a8/questions",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "databaseDown expected seed question",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "ready databaseDown",
+      "method": "PATCH",
+      "path": "/api/v1/admin/assessments/f2968106-7411-4ccf-87bd-8d3f81bed0a8",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "inspect draft recovery",
+      "method": "GET",
+      "path": "/api/v1/admin/lessons/f1fe59e3-e99b-4f7b-92ac-13fa66fcee4a",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "recovery belongs to prepared draft Module",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "recovery unique mapping",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "create recovery",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "inspect recovery",
+      "method": "GET",
+      "path": "/api/v1/admin/assessments/3007bd8b-26b1-49ea-859b-82419085b9f6",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "recovery belongs to fixture",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "question recovery",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments/3007bd8b-26b1-49ea-859b-82419085b9f6/questions",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "recovery expected seed question",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "ready recovery",
+      "method": "PATCH",
+      "path": "/api/v1/admin/assessments/3007bd8b-26b1-49ea-859b-82419085b9f6",
+      "expected": 200,
+      "actual": 200
+    }
+  ],
+  "notCovered": [
+    "Kafka/Progress E2E",
+    "team approval"
+  ],
+  "fixtures": {
+    "missingMapping": {
+      "lessonId": "6052e219-66c1-4070-85ba-2a7e841ddeff",
+      "exerciseId": null,
+      "questionCount": null
+    },
+    "notReady": {
+      "lessonId": "db8ffef9-c3ca-4670-a0ef-e87d4b007893",
+      "exerciseId": "ebb92885-92c4-4682-ad15-3e590e2948ca",
+      "questionCount": 0
+    },
+    "ready": {
+      "lessonId": "9aee421b-24fb-4ba8-a1aa-299352e8e364",
+      "exerciseId": "a814289b-d90d-4bfa-90b8-2aded0d29c04",
+      "questionCount": 1,
+      "questionId": "d82ef9e4-3482-48d5-a7f6-195dfcd43a33"
+    },
+    "serviceDown": {
+      "lessonId": "eda11c1b-60f0-4f79-8d02-0bf20f890f47",
+      "exerciseId": "c64f9647-b4d1-4820-9b35-46c7f971aa15",
+      "questionCount": 1,
+      "questionId": "f726f490-9ffc-4152-80d9-2f644070fff3"
+    },
+    "databaseDown": {
+      "lessonId": "e6f29736-d4b1-45ad-b1c2-e0b44bd28f90",
+      "exerciseId": "f2968106-7411-4ccf-87bd-8d3f81bed0a8",
+      "questionCount": 1,
+      "questionId": "340f3536-5347-43a4-871e-c6f9895abc1a"
+    },
+    "recovery": {
+      "lessonId": "f1fe59e3-e99b-4f7b-92ac-13fa66fcee4a",
+      "exerciseId": "3007bd8b-26b1-49ea-859b-82419085b9f6",
+      "questionCount": 1,
+      "questionId": "a7e54753-0b3a-4e0e-ab5b-2dcfd9b986c9"
+    }
+  }
+}

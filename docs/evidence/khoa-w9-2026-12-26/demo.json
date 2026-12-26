@@ -1,0 +1,10 @@
+{
+  "assessmentId": "d06ca151-8a21-42ec-a356-9853d6f7eee5",
+  "status": "PASS",
+  "lessonId": "8a30723c-a761-4e57-92c7-87fc4315f5b5",
+  "levelId": "10000000-0000-4000-8000-000000000002",
+  "courseId": "10000000-0000-4000-8000-000000000001",
+  "checkedAt": "2026-12-26T16:41:49.0314089+07:00",
+  "project": "khoa-backlog-demo-w9-161530",
+  "secondRunSameFixture": true
+}

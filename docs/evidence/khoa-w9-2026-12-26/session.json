@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "environment": "TEST",
+  "backendSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+  "startedAt": "2026-12-26T09:27:07.845410+00:00",
+  "scope": "REAL Gateway/User/Content/PostgreSQL; session-table privilege fault only",
+  "runtimeMode": "DOCKER",
+  "testNamespace": "khoa-backlog-demo-w9-161530",
+  "invalidCsrf": 403,
+  "missingSession": 403,
+  "sessionStoreFailure": 503,
+  "failureCode": "DEPENDENCY_UNAVAILABLE",
+  "contentRowsUnchangedOnFailure": true,
+  "permissionRestored": true,
+  "recoveryCreatesCourse": true,
+  "notCovered": [
+    "network partition",
+    "pool exhaustion",
+    "full Assessment/Progress integration"
+  ],
+  "finishedAt": "2026-12-26T09:27:09.861467+00:00"
+}

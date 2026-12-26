@@ -1,0 +1,103 @@
+{
+  "revision": "09524af51f6817ac59f323f4fe8c7770de9b3c6e",
+  "pr": 69,
+  "scope": "Password boundary follow-up only. Separate checkout. No full Docker rerun on this SHA.",
+  "maven": [
+    {
+      "name": "User",
+      "passed": 22,
+      "skipped": 0
+    },
+    {
+      "name": "Content",
+      "passed": 31,
+      "skipped": 1
+    },
+    {
+      "name": "Gateway",
+      "passed": 15,
+      "skipped": 0
+    }
+  ],
+  "frontendCheck": "PASS: lint, 84 tests, build, artifact validation",
+  "contract": "PASS",
+  "sdk": "PASS",
+  "browser": "Chromium MOCK, npm run test:e2e -- --grep register --retries=0, 30 s default test timeout. First run timed out on both viewports. Independent reruns without changing source.",
+  "attempts": [
+    {
+      "workers": 2,
+      "stats": {
+        "startTime": "2026-12-26T09:45:17.802Z",
+        "duration": 49320.52,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "results": [
+        {
+          "title": "register → login → setup → lesson → Exercise/Result, save vocabulary and retake",
+          "project": "desktop",
+          "status": "timedOut",
+          "durationMs": 39494
+        },
+        {
+          "title": "register → login → setup → lesson → Exercise/Result, save vocabulary and retake",
+          "project": "mobile",
+          "status": "timedOut",
+          "durationMs": 39868
+        }
+      ]
+    },
+    {
+      "workers": 1,
+      "stats": {
+        "startTime": "2026-12-26T09:46:26.282Z",
+        "duration": 29101.670000000002,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "results": [
+        {
+          "title": "register → login → setup → lesson → Exercise/Result, save vocabulary and retake",
+          "project": "desktop",
+          "status": "passed",
+          "durationMs": 12548
+        },
+        {
+          "title": "register → login → setup → lesson → Exercise/Result, save vocabulary and retake",
+          "project": "mobile",
+          "status": "passed",
+          "durationMs": 11583
+        }
+      ]
+    },
+    {
+      "workers": 2,
+      "stats": {
+        "startTime": "2026-12-26T09:47:06.980Z",
+        "duration": 19789.845,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "results": [
+        {
+          "title": "register → login → setup → lesson → Exercise/Result, save vocabulary and retake",
+          "project": "desktop",
+          "status": "passed",
+          "durationMs": 14511
+        },
+        {
+          "title": "register → login → setup → lesson → Exercise/Result, save vocabulary and retake",
+          "project": "mobile",
+          "status": "passed",
+          "durationMs": 15160
+        }
+      ]
+    }
+  ]
+}

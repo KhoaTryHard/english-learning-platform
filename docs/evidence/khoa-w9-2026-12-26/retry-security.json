@@ -1,0 +1,331 @@
+{
+  "phase": "retry",
+  "checkedAt": "2026-12-26T09:32:51.104164+00:00",
+  "backendSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+  "assessment": {
+    "image": "sha256:cec5db1cc173274de3d77e08c871f9447fe949a80ff8b80e46ae8f85dfb9a8bd",
+    "runtimeEvidence": "Docker image and observed Flyway history in readiness reports",
+    "dbEngine": "PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2)",
+    "seedCommand": "verify-assessment-live.py --phase seed (Admin API)",
+    "kind": "LIVE",
+    "sourceSha": "99e3a1da4c49331d0b5df53c7da8074b54e48489",
+    "migration": "1|t,2|t"
+  },
+  "runtimeMode": "DOCKER",
+  "testNamespace": "khoa-backlog-demo-w9-161530",
+  "manifestSha256": "9e16d891b556ae9aed24b904b0e227546bc7aa2c7ec58d764472c8955e45272a",
+  "scriptSha256": "7e36194456a96caf1c29d01afa84522b209ff4a1f78e202e127800a2fa622822",
+  "status": "PASS_REVIEW_REQUIRED",
+  "checks": [
+    {
+      "case": "csrf before login",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "csrf after login",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "missing session",
+      "method": "GET",
+      "path": "/api/v1/assessments/a814289b-d90d-4bfa-90b8-2aded0d29c04",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "case": "credentialed preflight",
+      "method": "OPTIONS",
+      "path": "/api/v1/assessments/a814289b-d90d-4bfa-90b8-2aded0d29c04/attempts",
+      "expected": 204,
+      "actual": 204
+    },
+    {
+      "case": "CORS allowed origin and credentials",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "foreign origin",
+      "method": "OPTIONS",
+      "path": "/api/v1/assessments/a814289b-d90d-4bfa-90b8-2aded0d29c04/attempts",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "register csrf",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "register learner",
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "csrf before login",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "csrf after login",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "learner setup",
+      "method": "PUT",
+      "path": "/api/v1/me/learning-setup",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "learner denied Admin API",
+      "method": "GET",
+      "path": "/api/v1/admin/assessments",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "Admin denied Learner API",
+      "method": "GET",
+      "path": "/api/v1/assessments/a814289b-d90d-4bfa-90b8-2aded0d29c04",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "attempt count before rejected start",
+      "method": "GET",
+      "path": "/api/v1/me/attempts",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "invalid CSRF",
+      "method": "POST",
+      "path": "/api/v1/assessments/a814289b-d90d-4bfa-90b8-2aded0d29c04/attempts",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "case": "attempt count after rejected start",
+      "method": "GET",
+      "path": "/api/v1/me/attempts",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "rejected start creates no attempt",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "start",
+      "method": "POST",
+      "path": "/api/v1/assessments/a814289b-d90d-4bfa-90b8-2aded0d29c04/attempts",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "transport retry",
+      "method": "POST",
+      "path": "/api/v1/assessments/a814289b-d90d-4bfa-90b8-2aded0d29c04/attempts",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "same key same attempt and snapshot",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "retake",
+      "method": "POST",
+      "path": "/api/v1/assessments/a814289b-d90d-4bfa-90b8-2aded0d29c04/attempts",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "new key new attempt",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "public question has no answer key",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "save false answer",
+      "method": "PUT",
+      "path": "/api/v1/attempts/e37313c8-e880-420c-9a13-31f3636a2a1c/answers",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "submit after save ACK",
+      "method": "POST",
+      "path": "/api/v1/attempts/e37313c8-e880-420c-9a13-31f3636a2a1c/submit",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "saved false answer scores correctly",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "retry after submit",
+      "method": "POST",
+      "path": "/api/v1/assessments/a814289b-d90d-4bfa-90b8-2aded0d29c04/attempts",
+      "expected": 201,
+      "actual": 201
+    },
+    {
+      "case": "terminal retry retains attempt",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "count attempts after retries",
+      "method": "GET",
+      "path": "/api/v1/me/attempts",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "retries created exactly two attempts",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "block test learner",
+      "method": "PATCH",
+      "path": "/api/v1/admin/users/0c57d863-cbab-40de-8d8a-db76efb95940",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "BLOCKED session",
+      "method": "GET",
+      "path": "/api/v1/me/profile",
+      "expected": 401,
+      "actual": 401
+    },
+    {
+      "case": "restore test learner",
+      "method": "PATCH",
+      "path": "/api/v1/admin/users/0c57d863-cbab-40de-8d8a-db76efb95940",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "csrf before login",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "csrf after login",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "case": "logout",
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "expected": 204,
+      "actual": 204
+    },
+    {
+      "case": "replay revoked session",
+      "method": "GET",
+      "path": "/api/v1/me/profile",
+      "expected": 401,
+      "actual": 401
+    }
+  ],
+  "notCovered": [
+    "Kafka/Progress E2E",
+    "team approval"
+  ],
+  "attempts": {
+    "first": "e37313c8-e880-420c-9a13-31f3636a2a1c",
+    "sameKey": "e37313c8-e880-420c-9a13-31f3636a2a1c",
+    "newKey": "26bd03c2-8c34-4ee0-ad61-8c1a4b76d3ba"
+  },
+  "resultId": "1a40ffe2-aef7-47a3-a5f9-76d530f67bcb",
+  "fixtures": {
+    "missingMapping": {
+      "lessonId": "6052e219-66c1-4070-85ba-2a7e841ddeff",
+      "exerciseId": null,
+      "questionCount": null
+    },
+    "notReady": {
+      "lessonId": "db8ffef9-c3ca-4670-a0ef-e87d4b007893",
+      "exerciseId": "ebb92885-92c4-4682-ad15-3e590e2948ca",
+      "questionCount": 0
+    },
+    "ready": {
+      "lessonId": "9aee421b-24fb-4ba8-a1aa-299352e8e364",
+      "exerciseId": "a814289b-d90d-4bfa-90b8-2aded0d29c04",
+      "questionCount": 1,
+      "questionId": "d82ef9e4-3482-48d5-a7f6-195dfcd43a33"
+    },
+    "serviceDown": {
+      "lessonId": "eda11c1b-60f0-4f79-8d02-0bf20f890f47",
+      "exerciseId": "c64f9647-b4d1-4820-9b35-46c7f971aa15",
+      "questionCount": 1,
+      "questionId": "f726f490-9ffc-4152-80d9-2f644070fff3"
+    },
+    "databaseDown": {
+      "lessonId": "e6f29736-d4b1-45ad-b1c2-e0b44bd28f90",
+      "exerciseId": "f2968106-7411-4ccf-87bd-8d3f81bed0a8",
+      "questionCount": 1,
+      "questionId": "340f3536-5347-43a4-871e-c6f9895abc1a"
+    },
+    "recovery": {
+      "lessonId": "f1fe59e3-e99b-4f7b-92ac-13fa66fcee4a",
+      "exerciseId": "3007bd8b-26b1-49ea-859b-82419085b9f6",
+      "questionCount": 1,
+      "questionId": "a7e54753-0b3a-4e0e-ab5b-2dcfd9b986c9"
+    }
+  }
+}

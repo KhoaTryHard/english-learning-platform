@@ -1,0 +1,839 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "case": "All outbox events SENT",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "No pending event after publisher stopped",
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "case": "Consumer drained before snapshot",
+      "expected": 13,
+      "actual": 13
+    },
+    {
+      "case": "Exercise mapping included in complete inventory",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Full TEST restore user",
+      "expected": {
+        "app_user": {
+          "rows": 102,
+          "sha256": "7d5155381f4eddd107bda097bd81e00d45bcb556c0ef16a4636cb6656db4904f"
+        },
+        "course_enrollment": {
+          "rows": 11,
+          "sha256": "9ba882f043105813cd203f946af1a376e04a88dfca9c8eac6ff6d478faa4d7aa"
+        },
+        "flyway_schema_history": {
+          "rows": 2,
+          "sha256": "058acea7ce6e31150e3f66d4c2542af459e495d4e22e7d2851adde5e504d739d"
+        },
+        "learner_profile": {
+          "rows": 101,
+          "sha256": "c03cfd41b70d9cc684569209bd8daeca4d3af3630afc01908bda61ec3e366f06"
+        },
+        "learning_setup": {
+          "rows": 9,
+          "sha256": "6558b80ac96619250f1556956c68c2f644e3810effa3043bd15adf6dd2e95a43"
+        },
+        "revoked_token": {
+          "rows": 5,
+          "sha256": "67d7188790984517fcc72440beca466839fbd29b47083b5973907105507b1585"
+        },
+        "spring_session": {
+          "rows": 28,
+          "sha256": "4ea6ed660f9d2282fc467d45a1777f49f48bd5e9bb311a7647d27901dda93525"
+        },
+        "spring_session_attributes": {
+          "rows": 78,
+          "sha256": "928b50fff324821298b430c02dce05703ef482135058a3e0aa2d7a72d5648a77"
+        },
+        "_constraints": {
+          "sha256": "673d4c2302970b21e009b9318d6fc6e67a3e72bd5aa30f934da5583de6227220"
+        }
+      },
+      "actual": {
+        "app_user": {
+          "rows": 102,
+          "sha256": "7d5155381f4eddd107bda097bd81e00d45bcb556c0ef16a4636cb6656db4904f"
+        },
+        "course_enrollment": {
+          "rows": 11,
+          "sha256": "9ba882f043105813cd203f946af1a376e04a88dfca9c8eac6ff6d478faa4d7aa"
+        },
+        "flyway_schema_history": {
+          "rows": 2,
+          "sha256": "058acea7ce6e31150e3f66d4c2542af459e495d4e22e7d2851adde5e504d739d"
+        },
+        "learner_profile": {
+          "rows": 101,
+          "sha256": "c03cfd41b70d9cc684569209bd8daeca4d3af3630afc01908bda61ec3e366f06"
+        },
+        "learning_setup": {
+          "rows": 9,
+          "sha256": "6558b80ac96619250f1556956c68c2f644e3810effa3043bd15adf6dd2e95a43"
+        },
+        "revoked_token": {
+          "rows": 5,
+          "sha256": "67d7188790984517fcc72440beca466839fbd29b47083b5973907105507b1585"
+        },
+        "spring_session": {
+          "rows": 28,
+          "sha256": "4ea6ed660f9d2282fc467d45a1777f49f48bd5e9bb311a7647d27901dda93525"
+        },
+        "spring_session_attributes": {
+          "rows": 78,
+          "sha256": "928b50fff324821298b430c02dce05703ef482135058a3e0aa2d7a72d5648a77"
+        },
+        "_constraints": {
+          "sha256": "673d4c2302970b21e009b9318d6fc6e67a3e72bd5aa30f934da5583de6227220"
+        }
+      }
+    },
+    {
+      "case": "Full TEST restore content",
+      "expected": {
+        "audio_file": {
+          "rows": 1,
+          "sha256": "4bf1144c1a861c7b54b10a4bbc78bed3b6870f3c03e1dc6cb91b20f65b7b3733"
+        },
+        "course": {
+          "rows": 101,
+          "sha256": "8072e7e1df367628441975418b62ebc084315d3c344b1214ec64dc809aaf976f"
+        },
+        "course_module": {
+          "rows": 3,
+          "sha256": "193063b8ab3d93a29c95f8a6f62cfaabfb9fb7ce29b775775132538ed882b214"
+        },
+        "flyway_schema_history": {
+          "rows": 3,
+          "sha256": "fce375dd99abd462d80639498a6f0b8ec04d5358d5fe29f72b1c4da3cebb78ef"
+        },
+        "learning_content": {
+          "rows": 11,
+          "sha256": "fd2716e422e82d33f7a0ad1b42f73e2ed7b25b46abda1e35b8709651d53cb746"
+        },
+        "lesson": {
+          "rows": 16,
+          "sha256": "ba6ae09e5849c4fa5e1c99e2e44bd8192bb6bcd9322225b69bb63d229a622533"
+        },
+        "level": {
+          "rows": 2,
+          "sha256": "fdde9bf36abd1610cb15b305c1f873649a2d1f24e7344a4b857de29d921463df"
+        },
+        "user_vocabulary": {
+          "rows": 2,
+          "sha256": "ecf74014e6ea62b7633c06cb468c4b407cc93f4583bd073f8e6b0f2d99eb8204"
+        },
+        "vocabulary": {
+          "rows": 8,
+          "sha256": "2e4275a1bca12bfa9cd143d82055ad37cf0ec163c6f6a9a77f8794a284dfa763"
+        },
+        "_constraints": {
+          "sha256": "35de7c1c0a1084852cc1fd0756dbe7baa82329cd0ed3fbfcfc6b19341d636a68"
+        }
+      },
+      "actual": {
+        "audio_file": {
+          "rows": 1,
+          "sha256": "4bf1144c1a861c7b54b10a4bbc78bed3b6870f3c03e1dc6cb91b20f65b7b3733"
+        },
+        "course": {
+          "rows": 101,
+          "sha256": "8072e7e1df367628441975418b62ebc084315d3c344b1214ec64dc809aaf976f"
+        },
+        "course_module": {
+          "rows": 3,
+          "sha256": "193063b8ab3d93a29c95f8a6f62cfaabfb9fb7ce29b775775132538ed882b214"
+        },
+        "flyway_schema_history": {
+          "rows": 3,
+          "sha256": "fce375dd99abd462d80639498a6f0b8ec04d5358d5fe29f72b1c4da3cebb78ef"
+        },
+        "learning_content": {
+          "rows": 11,
+          "sha256": "fd2716e422e82d33f7a0ad1b42f73e2ed7b25b46abda1e35b8709651d53cb746"
+        },
+        "lesson": {
+          "rows": 16,
+          "sha256": "ba6ae09e5849c4fa5e1c99e2e44bd8192bb6bcd9322225b69bb63d229a622533"
+        },
+        "level": {
+          "rows": 2,
+          "sha256": "fdde9bf36abd1610cb15b305c1f873649a2d1f24e7344a4b857de29d921463df"
+        },
+        "user_vocabulary": {
+          "rows": 2,
+          "sha256": "ecf74014e6ea62b7633c06cb468c4b407cc93f4583bd073f8e6b0f2d99eb8204"
+        },
+        "vocabulary": {
+          "rows": 8,
+          "sha256": "2e4275a1bca12bfa9cd143d82055ad37cf0ec163c6f6a9a77f8794a284dfa763"
+        },
+        "_constraints": {
+          "sha256": "35de7c1c0a1084852cc1fd0756dbe7baa82329cd0ed3fbfcfc6b19341d636a68"
+        }
+      }
+    },
+    {
+      "case": "Full TEST restore assessment",
+      "expected": {
+        "assessment": {
+          "rows": 15,
+          "sha256": "311c24f43c177cb5addbe22ff3f358112204332782798b084b03f9a8cd13eed7"
+        },
+        "exercise_lesson": {
+          "rows": 9,
+          "sha256": "e4d7f29da7345539f37764a3b45a5f03a4e6d92f0632aeb596a09fa14959cb1e"
+        },
+        "flyway_schema_history": {
+          "rows": 2,
+          "sha256": "a7d5543c1a5744b3836a250ef7d74bcc47444cf286ff7d0f6ea11a1637eb1bd0"
+        },
+        "learner_lock": {
+          "rows": 4,
+          "sha256": "c2db7ca0ab39fd4d9d713aa35dd4f4f45053648193f82fc27939510af3fbdb72"
+        },
+        "outbox_event": {
+          "rows": 13,
+          "sha256": "11f559106846a199dc1fb3911e5f9b70b5a7acec228ed07dd8b97a7e8052da7d"
+        },
+        "question": {
+          "rows": 22,
+          "sha256": "25603736c363c0a1ba77be91d925add9b4d7454026fea4590d91c10f910852d2"
+        },
+        "result": {
+          "rows": 13,
+          "sha256": "6981f2e354a292bee6b1db1dd8363c845e9f931398e6e64057c71111da7dbd9c"
+        },
+        "submission": {
+          "rows": 15,
+          "sha256": "3d1ebb6f9d03d005488dda4f06c335dacde6c26469c34e48dd6321cc841d2584"
+        },
+        "_constraints": {
+          "sha256": "3568f515dbf29b6e145d46b92ad8118006505f9eb6be3275493f304363cccb8b"
+        }
+      },
+      "actual": {
+        "assessment": {
+          "rows": 15,
+          "sha256": "311c24f43c177cb5addbe22ff3f358112204332782798b084b03f9a8cd13eed7"
+        },
+        "exercise_lesson": {
+          "rows": 9,
+          "sha256": "e4d7f29da7345539f37764a3b45a5f03a4e6d92f0632aeb596a09fa14959cb1e"
+        },
+        "flyway_schema_history": {
+          "rows": 2,
+          "sha256": "a7d5543c1a5744b3836a250ef7d74bcc47444cf286ff7d0f6ea11a1637eb1bd0"
+        },
+        "learner_lock": {
+          "rows": 4,
+          "sha256": "c2db7ca0ab39fd4d9d713aa35dd4f4f45053648193f82fc27939510af3fbdb72"
+        },
+        "outbox_event": {
+          "rows": 13,
+          "sha256": "11f559106846a199dc1fb3911e5f9b70b5a7acec228ed07dd8b97a7e8052da7d"
+        },
+        "question": {
+          "rows": 22,
+          "sha256": "25603736c363c0a1ba77be91d925add9b4d7454026fea4590d91c10f910852d2"
+        },
+        "result": {
+          "rows": 13,
+          "sha256": "6981f2e354a292bee6b1db1dd8363c845e9f931398e6e64057c71111da7dbd9c"
+        },
+        "submission": {
+          "rows": 15,
+          "sha256": "3d1ebb6f9d03d005488dda4f06c335dacde6c26469c34e48dd6321cc841d2584"
+        },
+        "_constraints": {
+          "sha256": "3568f515dbf29b6e145d46b92ad8118006505f9eb6be3275493f304363cccb8b"
+        }
+      }
+    },
+    {
+      "case": "Full TEST restore progress",
+      "expected": {
+        "course_progress": {
+          "rows": 3,
+          "sha256": "e098e3e08959022aac9a7c9d335e59f9bc5bfb90007b6393c4359f8af8323afa"
+        },
+        "flyway_schema_history": {
+          "rows": 1,
+          "sha256": "59892cf6ca5d83cae8dba4cb950e5dcede580b06d2dfb2985008a9fa0b435495"
+        },
+        "learner_lock": {
+          "rows": 4,
+          "sha256": "c2db7ca0ab39fd4d9d713aa35dd4f4f45053648193f82fc27939510af3fbdb72"
+        },
+        "learning_history": {
+          "rows": 13,
+          "sha256": "dfde945a77c4049226f967f3f0119e26912ab93aec76f4c89b8ffa71c9d8dc9e"
+        },
+        "lesson_completion": {
+          "rows": 4,
+          "sha256": "bba3f4df9a4f60f1561a5a747a08f104f241b78f751034d136f45a946003d6ff"
+        },
+        "processed_event": {
+          "rows": 13,
+          "sha256": "3bcb468708c3f90b1344e3bccbd2d7da82f951d27b637c04759ed03fe9717cf1"
+        },
+        "_constraints": {
+          "sha256": "ffecced22cb7dd8354d151ae5aef69210f1ae5945d1d8e522c488c1bd9b1f224"
+        }
+      },
+      "actual": {
+        "course_progress": {
+          "rows": 3,
+          "sha256": "e098e3e08959022aac9a7c9d335e59f9bc5bfb90007b6393c4359f8af8323afa"
+        },
+        "flyway_schema_history": {
+          "rows": 1,
+          "sha256": "59892cf6ca5d83cae8dba4cb950e5dcede580b06d2dfb2985008a9fa0b435495"
+        },
+        "learner_lock": {
+          "rows": 4,
+          "sha256": "c2db7ca0ab39fd4d9d713aa35dd4f4f45053648193f82fc27939510af3fbdb72"
+        },
+        "learning_history": {
+          "rows": 13,
+          "sha256": "dfde945a77c4049226f967f3f0119e26912ab93aec76f4c89b8ffa71c9d8dc9e"
+        },
+        "lesson_completion": {
+          "rows": 4,
+          "sha256": "bba3f4df9a4f60f1561a5a747a08f104f241b78f751034d136f45a946003d6ff"
+        },
+        "processed_event": {
+          "rows": 13,
+          "sha256": "3bcb468708c3f90b1344e3bccbd2d7da82f951d27b637c04759ed03fe9717cf1"
+        },
+        "_constraints": {
+          "sha256": "ffecced22cb7dd8354d151ae5aef69210f1ae5945d1d8e522c488c1bd9b1f224"
+        }
+      }
+    },
+    {
+      "case": "Database ready after restart user",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "All tables persist after DB restart user",
+      "expected": {
+        "app_user": {
+          "rows": 102,
+          "sha256": "7d5155381f4eddd107bda097bd81e00d45bcb556c0ef16a4636cb6656db4904f"
+        },
+        "course_enrollment": {
+          "rows": 11,
+          "sha256": "9ba882f043105813cd203f946af1a376e04a88dfca9c8eac6ff6d478faa4d7aa"
+        },
+        "flyway_schema_history": {
+          "rows": 2,
+          "sha256": "058acea7ce6e31150e3f66d4c2542af459e495d4e22e7d2851adde5e504d739d"
+        },
+        "learner_profile": {
+          "rows": 101,
+          "sha256": "c03cfd41b70d9cc684569209bd8daeca4d3af3630afc01908bda61ec3e366f06"
+        },
+        "learning_setup": {
+          "rows": 9,
+          "sha256": "6558b80ac96619250f1556956c68c2f644e3810effa3043bd15adf6dd2e95a43"
+        },
+        "revoked_token": {
+          "rows": 5,
+          "sha256": "67d7188790984517fcc72440beca466839fbd29b47083b5973907105507b1585"
+        },
+        "spring_session": {
+          "rows": 28,
+          "sha256": "4ea6ed660f9d2282fc467d45a1777f49f48bd5e9bb311a7647d27901dda93525"
+        },
+        "spring_session_attributes": {
+          "rows": 78,
+          "sha256": "928b50fff324821298b430c02dce05703ef482135058a3e0aa2d7a72d5648a77"
+        },
+        "_constraints": {
+          "sha256": "673d4c2302970b21e009b9318d6fc6e67a3e72bd5aa30f934da5583de6227220"
+        }
+      },
+      "actual": {
+        "app_user": {
+          "rows": 102,
+          "sha256": "7d5155381f4eddd107bda097bd81e00d45bcb556c0ef16a4636cb6656db4904f"
+        },
+        "course_enrollment": {
+          "rows": 11,
+          "sha256": "9ba882f043105813cd203f946af1a376e04a88dfca9c8eac6ff6d478faa4d7aa"
+        },
+        "flyway_schema_history": {
+          "rows": 2,
+          "sha256": "058acea7ce6e31150e3f66d4c2542af459e495d4e22e7d2851adde5e504d739d"
+        },
+        "learner_profile": {
+          "rows": 101,
+          "sha256": "c03cfd41b70d9cc684569209bd8daeca4d3af3630afc01908bda61ec3e366f06"
+        },
+        "learning_setup": {
+          "rows": 9,
+          "sha256": "6558b80ac96619250f1556956c68c2f644e3810effa3043bd15adf6dd2e95a43"
+        },
+        "revoked_token": {
+          "rows": 5,
+          "sha256": "67d7188790984517fcc72440beca466839fbd29b47083b5973907105507b1585"
+        },
+        "spring_session": {
+          "rows": 28,
+          "sha256": "4ea6ed660f9d2282fc467d45a1777f49f48bd5e9bb311a7647d27901dda93525"
+        },
+        "spring_session_attributes": {
+          "rows": 78,
+          "sha256": "928b50fff324821298b430c02dce05703ef482135058a3e0aa2d7a72d5648a77"
+        },
+        "_constraints": {
+          "sha256": "673d4c2302970b21e009b9318d6fc6e67a3e72bd5aa30f934da5583de6227220"
+        }
+      }
+    },
+    {
+      "case": "Database ready after restart content",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "All tables persist after DB restart content",
+      "expected": {
+        "audio_file": {
+          "rows": 1,
+          "sha256": "4bf1144c1a861c7b54b10a4bbc78bed3b6870f3c03e1dc6cb91b20f65b7b3733"
+        },
+        "course": {
+          "rows": 101,
+          "sha256": "8072e7e1df367628441975418b62ebc084315d3c344b1214ec64dc809aaf976f"
+        },
+        "course_module": {
+          "rows": 3,
+          "sha256": "193063b8ab3d93a29c95f8a6f62cfaabfb9fb7ce29b775775132538ed882b214"
+        },
+        "flyway_schema_history": {
+          "rows": 3,
+          "sha256": "fce375dd99abd462d80639498a6f0b8ec04d5358d5fe29f72b1c4da3cebb78ef"
+        },
+        "learning_content": {
+          "rows": 11,
+          "sha256": "fd2716e422e82d33f7a0ad1b42f73e2ed7b25b46abda1e35b8709651d53cb746"
+        },
+        "lesson": {
+          "rows": 16,
+          "sha256": "ba6ae09e5849c4fa5e1c99e2e44bd8192bb6bcd9322225b69bb63d229a622533"
+        },
+        "level": {
+          "rows": 2,
+          "sha256": "fdde9bf36abd1610cb15b305c1f873649a2d1f24e7344a4b857de29d921463df"
+        },
+        "user_vocabulary": {
+          "rows": 2,
+          "sha256": "ecf74014e6ea62b7633c06cb468c4b407cc93f4583bd073f8e6b0f2d99eb8204"
+        },
+        "vocabulary": {
+          "rows": 8,
+          "sha256": "2e4275a1bca12bfa9cd143d82055ad37cf0ec163c6f6a9a77f8794a284dfa763"
+        },
+        "_constraints": {
+          "sha256": "35de7c1c0a1084852cc1fd0756dbe7baa82329cd0ed3fbfcfc6b19341d636a68"
+        }
+      },
+      "actual": {
+        "audio_file": {
+          "rows": 1,
+          "sha256": "4bf1144c1a861c7b54b10a4bbc78bed3b6870f3c03e1dc6cb91b20f65b7b3733"
+        },
+        "course": {
+          "rows": 101,
+          "sha256": "8072e7e1df367628441975418b62ebc084315d3c344b1214ec64dc809aaf976f"
+        },
+        "course_module": {
+          "rows": 3,
+          "sha256": "193063b8ab3d93a29c95f8a6f62cfaabfb9fb7ce29b775775132538ed882b214"
+        },
+        "flyway_schema_history": {
+          "rows": 3,
+          "sha256": "fce375dd99abd462d80639498a6f0b8ec04d5358d5fe29f72b1c4da3cebb78ef"
+        },
+        "learning_content": {
+          "rows": 11,
+          "sha256": "fd2716e422e82d33f7a0ad1b42f73e2ed7b25b46abda1e35b8709651d53cb746"
+        },
+        "lesson": {
+          "rows": 16,
+          "sha256": "ba6ae09e5849c4fa5e1c99e2e44bd8192bb6bcd9322225b69bb63d229a622533"
+        },
+        "level": {
+          "rows": 2,
+          "sha256": "fdde9bf36abd1610cb15b305c1f873649a2d1f24e7344a4b857de29d921463df"
+        },
+        "user_vocabulary": {
+          "rows": 2,
+          "sha256": "ecf74014e6ea62b7633c06cb468c4b407cc93f4583bd073f8e6b0f2d99eb8204"
+        },
+        "vocabulary": {
+          "rows": 8,
+          "sha256": "2e4275a1bca12bfa9cd143d82055ad37cf0ec163c6f6a9a77f8794a284dfa763"
+        },
+        "_constraints": {
+          "sha256": "35de7c1c0a1084852cc1fd0756dbe7baa82329cd0ed3fbfcfc6b19341d636a68"
+        }
+      }
+    },
+    {
+      "case": "Database ready after restart assessment",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "All tables persist after DB restart assessment",
+      "expected": {
+        "assessment": {
+          "rows": 15,
+          "sha256": "311c24f43c177cb5addbe22ff3f358112204332782798b084b03f9a8cd13eed7"
+        },
+        "exercise_lesson": {
+          "rows": 9,
+          "sha256": "e4d7f29da7345539f37764a3b45a5f03a4e6d92f0632aeb596a09fa14959cb1e"
+        },
+        "flyway_schema_history": {
+          "rows": 2,
+          "sha256": "a7d5543c1a5744b3836a250ef7d74bcc47444cf286ff7d0f6ea11a1637eb1bd0"
+        },
+        "learner_lock": {
+          "rows": 4,
+          "sha256": "c2db7ca0ab39fd4d9d713aa35dd4f4f45053648193f82fc27939510af3fbdb72"
+        },
+        "outbox_event": {
+          "rows": 13,
+          "sha256": "11f559106846a199dc1fb3911e5f9b70b5a7acec228ed07dd8b97a7e8052da7d"
+        },
+        "question": {
+          "rows": 22,
+          "sha256": "25603736c363c0a1ba77be91d925add9b4d7454026fea4590d91c10f910852d2"
+        },
+        "result": {
+          "rows": 13,
+          "sha256": "6981f2e354a292bee6b1db1dd8363c845e9f931398e6e64057c71111da7dbd9c"
+        },
+        "submission": {
+          "rows": 15,
+          "sha256": "3d1ebb6f9d03d005488dda4f06c335dacde6c26469c34e48dd6321cc841d2584"
+        },
+        "_constraints": {
+          "sha256": "3568f515dbf29b6e145d46b92ad8118006505f9eb6be3275493f304363cccb8b"
+        }
+      },
+      "actual": {
+        "assessment": {
+          "rows": 15,
+          "sha256": "311c24f43c177cb5addbe22ff3f358112204332782798b084b03f9a8cd13eed7"
+        },
+        "exercise_lesson": {
+          "rows": 9,
+          "sha256": "e4d7f29da7345539f37764a3b45a5f03a4e6d92f0632aeb596a09fa14959cb1e"
+        },
+        "flyway_schema_history": {
+          "rows": 2,
+          "sha256": "a7d5543c1a5744b3836a250ef7d74bcc47444cf286ff7d0f6ea11a1637eb1bd0"
+        },
+        "learner_lock": {
+          "rows": 4,
+          "sha256": "c2db7ca0ab39fd4d9d713aa35dd4f4f45053648193f82fc27939510af3fbdb72"
+        },
+        "outbox_event": {
+          "rows": 13,
+          "sha256": "11f559106846a199dc1fb3911e5f9b70b5a7acec228ed07dd8b97a7e8052da7d"
+        },
+        "question": {
+          "rows": 22,
+          "sha256": "25603736c363c0a1ba77be91d925add9b4d7454026fea4590d91c10f910852d2"
+        },
+        "result": {
+          "rows": 13,
+          "sha256": "6981f2e354a292bee6b1db1dd8363c845e9f931398e6e64057c71111da7dbd9c"
+        },
+        "submission": {
+          "rows": 15,
+          "sha256": "3d1ebb6f9d03d005488dda4f06c335dacde6c26469c34e48dd6321cc841d2584"
+        },
+        "_constraints": {
+          "sha256": "3568f515dbf29b6e145d46b92ad8118006505f9eb6be3275493f304363cccb8b"
+        }
+      }
+    },
+    {
+      "case": "Database ready after restart progress",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "All tables persist after DB restart progress",
+      "expected": {
+        "course_progress": {
+          "rows": 3,
+          "sha256": "e098e3e08959022aac9a7c9d335e59f9bc5bfb90007b6393c4359f8af8323afa"
+        },
+        "flyway_schema_history": {
+          "rows": 1,
+          "sha256": "59892cf6ca5d83cae8dba4cb950e5dcede580b06d2dfb2985008a9fa0b435495"
+        },
+        "learner_lock": {
+          "rows": 4,
+          "sha256": "c2db7ca0ab39fd4d9d713aa35dd4f4f45053648193f82fc27939510af3fbdb72"
+        },
+        "learning_history": {
+          "rows": 13,
+          "sha256": "dfde945a77c4049226f967f3f0119e26912ab93aec76f4c89b8ffa71c9d8dc9e"
+        },
+        "lesson_completion": {
+          "rows": 4,
+          "sha256": "bba3f4df9a4f60f1561a5a747a08f104f241b78f751034d136f45a946003d6ff"
+        },
+        "processed_event": {
+          "rows": 13,
+          "sha256": "3bcb468708c3f90b1344e3bccbd2d7da82f951d27b637c04759ed03fe9717cf1"
+        },
+        "_constraints": {
+          "sha256": "ffecced22cb7dd8354d151ae5aef69210f1ae5945d1d8e522c488c1bd9b1f224"
+        }
+      },
+      "actual": {
+        "course_progress": {
+          "rows": 3,
+          "sha256": "e098e3e08959022aac9a7c9d335e59f9bc5bfb90007b6393c4359f8af8323afa"
+        },
+        "flyway_schema_history": {
+          "rows": 1,
+          "sha256": "59892cf6ca5d83cae8dba4cb950e5dcede580b06d2dfb2985008a9fa0b435495"
+        },
+        "learner_lock": {
+          "rows": 4,
+          "sha256": "c2db7ca0ab39fd4d9d713aa35dd4f4f45053648193f82fc27939510af3fbdb72"
+        },
+        "learning_history": {
+          "rows": 13,
+          "sha256": "dfde945a77c4049226f967f3f0119e26912ab93aec76f4c89b8ffa71c9d8dc9e"
+        },
+        "lesson_completion": {
+          "rows": 4,
+          "sha256": "bba3f4df9a4f60f1561a5a747a08f104f241b78f751034d136f45a946003d6ff"
+        },
+        "processed_event": {
+          "rows": 13,
+          "sha256": "3bcb468708c3f90b1344e3bccbd2d7da82f951d27b637c04759ed03fe9717cf1"
+        },
+        "_constraints": {
+          "sha256": "ffecced22cb7dd8354d151ae5aef69210f1ae5945d1d8e522c488c1bd9b1f224"
+        }
+      }
+    },
+    {
+      "case": "Health after restart 38080",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Health after restart 38081",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Health after restart 38082",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Health after restart 28090",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Health after restart 28091",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics readable after application restart",
+      "expected": true,
+      "actual": true
+    }
+  ],
+  "startedAt": "2026-12-26T09:37:55.311569+00:00",
+  "snapshots": {
+    "user": {
+      "source": {
+        "app_user": {
+          "rows": 102,
+          "sha256": "7d5155381f4eddd107bda097bd81e00d45bcb556c0ef16a4636cb6656db4904f"
+        },
+        "course_enrollment": {
+          "rows": 11,
+          "sha256": "9ba882f043105813cd203f946af1a376e04a88dfca9c8eac6ff6d478faa4d7aa"
+        },
+        "flyway_schema_history": {
+          "rows": 2,
+          "sha256": "058acea7ce6e31150e3f66d4c2542af459e495d4e22e7d2851adde5e504d739d"
+        },
+        "learner_profile": {
+          "rows": 101,
+          "sha256": "c03cfd41b70d9cc684569209bd8daeca4d3af3630afc01908bda61ec3e366f06"
+        },
+        "learning_setup": {
+          "rows": 9,
+          "sha256": "6558b80ac96619250f1556956c68c2f644e3810effa3043bd15adf6dd2e95a43"
+        },
+        "revoked_token": {
+          "rows": 5,
+          "sha256": "67d7188790984517fcc72440beca466839fbd29b47083b5973907105507b1585"
+        },
+        "spring_session": {
+          "rows": 28,
+          "sha256": "4ea6ed660f9d2282fc467d45a1777f49f48bd5e9bb311a7647d27901dda93525"
+        },
+        "spring_session_attributes": {
+          "rows": 78,
+          "sha256": "928b50fff324821298b430c02dce05703ef482135058a3e0aa2d7a72d5648a77"
+        },
+        "_constraints": {
+          "sha256": "673d4c2302970b21e009b9318d6fc6e67a3e72bd5aa30f934da5583de6227220"
+        }
+      },
+      "restoredDatabase": "user_final_restore_1798277915",
+      "dumpSha256": "6531069da4397bc2f81f1b0b1c7c56949dd26713a0eeebdb5cffd149469c7ff5"
+    },
+    "content": {
+      "source": {
+        "audio_file": {
+          "rows": 1,
+          "sha256": "4bf1144c1a861c7b54b10a4bbc78bed3b6870f3c03e1dc6cb91b20f65b7b3733"
+        },
+        "course": {
+          "rows": 101,
+          "sha256": "8072e7e1df367628441975418b62ebc084315d3c344b1214ec64dc809aaf976f"
+        },
+        "course_module": {
+          "rows": 3,
+          "sha256": "193063b8ab3d93a29c95f8a6f62cfaabfb9fb7ce29b775775132538ed882b214"
+        },
+        "flyway_schema_history": {
+          "rows": 3,
+          "sha256": "fce375dd99abd462d80639498a6f0b8ec04d5358d5fe29f72b1c4da3cebb78ef"
+        },
+        "learning_content": {
+          "rows": 11,
+          "sha256": "fd2716e422e82d33f7a0ad1b42f73e2ed7b25b46abda1e35b8709651d53cb746"
+        },
+        "lesson": {
+          "rows": 16,
+          "sha256": "ba6ae09e5849c4fa5e1c99e2e44bd8192bb6bcd9322225b69bb63d229a622533"
+        },
+        "level": {
+          "rows": 2,
+          "sha256": "fdde9bf36abd1610cb15b305c1f873649a2d1f24e7344a4b857de29d921463df"
+        },
+        "user_vocabulary": {
+          "rows": 2,
+          "sha256": "ecf74014e6ea62b7633c06cb468c4b407cc93f4583bd073f8e6b0f2d99eb8204"
+        },
+        "vocabulary": {
+          "rows": 8,
+          "sha256": "2e4275a1bca12bfa9cd143d82055ad37cf0ec163c6f6a9a77f8794a284dfa763"
+        },
+        "_constraints": {
+          "sha256": "35de7c1c0a1084852cc1fd0756dbe7baa82329cd0ed3fbfcfc6b19341d636a68"
+        }
+      },
+      "restoredDatabase": "content_final_restore_1798277920",
+      "dumpSha256": "c684994ed139f127cb625e776a863d385d1a857f7f3fc2ff3701c7b02f3bb75b"
+    },
+    "assessment": {
+      "source": {
+        "assessment": {
+          "rows": 15,
+          "sha256": "311c24f43c177cb5addbe22ff3f358112204332782798b084b03f9a8cd13eed7"
+        },
+        "exercise_lesson": {
+          "rows": 9,
+          "sha256": "e4d7f29da7345539f37764a3b45a5f03a4e6d92f0632aeb596a09fa14959cb1e"
+        },
+        "flyway_schema_history": {
+          "rows": 2,
+          "sha256": "a7d5543c1a5744b3836a250ef7d74bcc47444cf286ff7d0f6ea11a1637eb1bd0"
+        },
+        "learner_lock": {
+          "rows": 4,
+          "sha256": "c2db7ca0ab39fd4d9d713aa35dd4f4f45053648193f82fc27939510af3fbdb72"
+        },
+        "outbox_event": {
+          "rows": 13,
+          "sha256": "11f559106846a199dc1fb3911e5f9b70b5a7acec228ed07dd8b97a7e8052da7d"
+        },
+        "question": {
+          "rows": 22,
+          "sha256": "25603736c363c0a1ba77be91d925add9b4d7454026fea4590d91c10f910852d2"
+        },
+        "result": {
+          "rows": 13,
+          "sha256": "6981f2e354a292bee6b1db1dd8363c845e9f931398e6e64057c71111da7dbd9c"
+        },
+        "submission": {
+          "rows": 15,
+          "sha256": "3d1ebb6f9d03d005488dda4f06c335dacde6c26469c34e48dd6321cc841d2584"
+        },
+        "_constraints": {
+          "sha256": "3568f515dbf29b6e145d46b92ad8118006505f9eb6be3275493f304363cccb8b"
+        }
+      },
+      "restoredDatabase": "assessment_final_restore_1798277935",
+      "dumpSha256": "710fc5e663af83c74c6edc4172d0c3a2f971e325eefb6965df364beec7d00022"
+    },
+    "progress": {
+      "source": {
+        "course_progress": {
+          "rows": 3,
+          "sha256": "e098e3e08959022aac9a7c9d335e59f9bc5bfb90007b6393c4359f8af8323afa"
+        },
+        "flyway_schema_history": {
+          "rows": 1,
+          "sha256": "59892cf6ca5d83cae8dba4cb950e5dcede580b06d2dfb2985008a9fa0b435495"
+        },
+        "learner_lock": {
+          "rows": 4,
+          "sha256": "c2db7ca0ab39fd4d9d713aa35dd4f4f45053648193f82fc27939510af3fbdb72"
+        },
+        "learning_history": {
+          "rows": 13,
+          "sha256": "dfde945a77c4049226f967f3f0119e26912ab93aec76f4c89b8ffa71c9d8dc9e"
+        },
+        "lesson_completion": {
+          "rows": 4,
+          "sha256": "bba3f4df9a4f60f1561a5a747a08f104f241b78f751034d136f45a946003d6ff"
+        },
+        "processed_event": {
+          "rows": 13,
+          "sha256": "3bcb468708c3f90b1344e3bccbd2d7da82f951d27b637c04759ed03fe9717cf1"
+        },
+        "_constraints": {
+          "sha256": "ffecced22cb7dd8354d151ae5aef69210f1ae5945d1d8e522c488c1bd9b1f224"
+        }
+      },
+      "restoredDatabase": "progress_final_restore_1798277944",
+      "dumpSha256": "f196b1ae7fd7be22b5e37da322f04e078507e450a2e0e6983f4cab8c58cfbc66"
+    }
+  },
+  "finishedAt": "2026-12-26T09:40:58.513399+00:00"
+}
