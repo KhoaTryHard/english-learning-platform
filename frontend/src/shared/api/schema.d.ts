@@ -1115,7 +1115,7 @@ export interface components {
         RegisterRequest: {
             /** Format: email */
             email: string;
-            /** @description 15 Unicode code points minimum AND at most 72 UTF-8 bytes. No trim/truncation; byte limit enforced by server, not maxLength. */
+            /** @description 8 Unicode code points minimum AND at most 72 UTF-8 bytes. No trim/truncation; byte limit enforced by server, not maxLength. */
             password: string;
             /** @description Trim; null or blank normalizes to null. */
             fullName?: string | null;

@@ -1,3 +1,4 @@
+import { passwordError } from '../features/auth/validation';
 import { enrollmentsOf } from '../features/learning-setup/enrollments';
 import { delay, http, HttpResponse } from 'msw';
 import type { Schema } from '../shared/api/client';
@@ -135,8 +136,8 @@ export function createHandlers(store: DemoStore, persist: () => void = () => und
         );
       if (path === '/auth/register' && method === 'POST') {
         const data = (await request.json()) as Schema<'RegisterRequest'>;
-        if ([...data.password].length < 15 || new TextEncoder().encode(data.password).length > 72)
-          return error(400, 'VALIDATION_ERROR', 'Mật khẩu không hợp lệ.');
+        const issue = passwordError(data.password);
+        if (issue) return error(400, 'VALIDATION_ERROR', issue);
         if (Object.values(store.users).some((u) => u.profile.email === data.email))
           return error(409, 'REGISTRATION_CONFLICT', 'Không thể tạo tài khoản với thông tin này.');
         const profile: Schema<'Profile'> = {

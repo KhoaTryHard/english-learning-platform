@@ -1,7 +1,11 @@
+export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_BYTES = 72;
+export const PASSWORD_HINT = `Mật khẩu phải có ít nhất ${MIN_PASSWORD_LENGTH} ký tự.`;
+
 export function passwordError(password: string): string | undefined {
-  if ([...password].length < 15) return 'Mật khẩu cần ít nhất 15 ký tự Unicode.';
-  if (new TextEncoder().encode(password).length > 72)
-    return 'Mật khẩu không được vượt quá 72 byte UTF-8.';
+  if ([...password].length < MIN_PASSWORD_LENGTH) return PASSWORD_HINT;
+  if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES)
+    return `Mật khẩu không được vượt quá ${MAX_PASSWORD_BYTES} byte UTF-8.`;
 }
 
 export function validateRegistration(

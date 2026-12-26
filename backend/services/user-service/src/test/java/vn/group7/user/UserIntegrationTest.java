@@ -11,6 +11,8 @@ import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.*;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.*;
@@ -84,6 +86,37 @@ class UserIntegrationTest {
             null);
     assertEquals(201, r.statusCode(), r.body());
     return Json.map(r.body());
+  }
+
+  @Test
+  void passwordBoundariesForRegistration() throws Exception {
+    csrf();
+    String path = "/api/v1/auth/register";
+    for (String invalid : List.of("1234567", "😀".repeat(7), "a".repeat(73))) {
+      Map<String, Object> body = Map.of("email", "short@example.com", "password", invalid);
+      assertEquals(400, call("POST", path, body, null).statusCode());
+    }
+    for (String valid : List.of("12345678", "😀".repeat(8), "a".repeat(72))) {
+      Map<String, Object> body =
+          Map.of("email", UUID.randomUUID() + "@example.com", "password", valid);
+      assertEquals(201, call("POST", path, body, null).statusCode());
+    }
+  }
+
+  @Test
+  void bootstrapAdminAcceptsEightCharacters() throws Exception {
+    String email = "admin@example.com";
+    var encoder = new BCryptPasswordEncoder();
+    try (var context = new GenericApplicationContext()) {
+      context.refresh();
+      var shortPassword =
+          new AdminBootstrap(db, encoder, "bootstrap-admin", email, "abcdefg", context);
+      assertThrows(ApiError.class, () -> shortPassword.run());
+      new AdminBootstrap(db, encoder, "bootstrap-admin", email, "abcdefgh", context).run();
+    }
+    var admin = db.one("SELECT role, password_hash FROM app_user WHERE email_normalized=?", email);
+    assertEquals("ADMIN", admin.get("role"));
+    assertTrue(encoder.matches("abcdefgh", admin.get("password_hash").toString()));
   }
 
   @Test
