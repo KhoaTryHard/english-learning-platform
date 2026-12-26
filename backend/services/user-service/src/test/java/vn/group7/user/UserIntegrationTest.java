@@ -120,6 +120,29 @@ class UserIntegrationTest {
   }
 
   @Test
+  void currentProfileComesOnlyFromAuthenticatedPrincipal() throws Exception {
+    String path = "/api/v1/auth/me";
+    assertEquals(401, call("GET", path, null, null).statusCode());
+    for (String role : List.of("ADMIN", "LEARNER")) {
+      UUID uid = UUID.randomUUID();
+      db.run(
+          "INSERT INTO app_user(user_id,email_normalized,password_hash,role,status)"
+              + " VALUES(?,?,?,?,'ACTIVE')",
+          uid,
+          uid + "@example.com",
+          "test-hash",
+          role);
+      var response = call("GET", path, null, TestSupport.assertion("user", "GET", path, uid, role));
+      assertEquals(200, response.statusCode(), response.body());
+      var body = Json.map(response.body());
+      assertEquals(uid.toString(), body.get("userId"));
+      assertEquals(role, body.get("role"));
+      assertEquals(Set.of("userId", "email", "fullName", "role", "status"), body.keySet());
+      assertTrue(response.headers().firstValue("Cache-Control").orElseThrow().contains("no-store"));
+    }
+  }
+
+  @Test
   void registrationNormalizationAndNoEscalation() throws Exception {
     csrf();
     registration("Khoa@example.com");

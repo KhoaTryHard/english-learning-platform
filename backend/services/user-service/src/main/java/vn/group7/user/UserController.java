@@ -273,6 +273,14 @@ public class UserController {
         .build();
   }
 
+  @GetMapping("/api/v1/auth/me")
+  ResponseEntity<?> currentUser(HttpServletRequest r) {
+    var current = user(Principal.get(r).userId());
+    if (current == null || !"ACTIVE".equals(current.get("status")))
+      throw new ApiError(401, "SESSION_INVALID", "Phiên không hợp lệ");
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(profile(current));
+  }
+
   @GetMapping("/api/v1/me/profile")
   Map<String, Object> me(HttpServletRequest r) {
     return profile(user(Principal.get(r).userId()));

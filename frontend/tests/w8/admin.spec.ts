@@ -38,7 +38,10 @@ test('Assessment authoring and Statistics error/filter/keyboard states (MOCK con
       totalElements: items.length,
       totalPages: items.length ? 1 : 0,
     });
-    if (p === '/me/profile') {
+    if (p === '/auth/me') {
+      status = loggedIn ? 200 : 401;
+      data = loggedIn ? profile : { code: 'AUTH_REQUIRED', message: 'Admin session fixture' };
+    } else if (p === '/me/profile') {
       status = loggedIn ? 403 : 401;
       data = { code: 'AUTH_REQUIRED', message: 'Admin session fixture' };
     } else if (p === '/auth/csrf') data = { csrfToken: 'w8-mock-csrf' };

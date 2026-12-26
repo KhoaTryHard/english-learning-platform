@@ -3,6 +3,7 @@ import type { Schema } from './client';
 
 const id = encodeURIComponent;
 export const api = {
+  currentUser: (signal?: AbortSignal) => request<Schema<'Profile'>>('/auth/me', { signal }),
   profile: (signal?: AbortSignal) => request<Schema<'Profile'>>('/me/profile', { signal }),
   login: async (data: Schema<'LoginRequest'>) => {
     const result = await mutate<Schema<'LoginResponse'>>('/auth/login', 'POST', data);

@@ -4,7 +4,7 @@ import type { Schema } from '../../shared/api/client';
 import { ApiFailure, resetCsrf } from '../../shared/api/client';
 import { api } from '../../shared/api/platform';
 import { ErrorState, Loading } from '../../shared/ui/States';
-import { rememberSession, restoreSession } from './session';
+import { notifySessionChange, restoreSession, watchSession } from './session';
 import { discardLegacyAnkiStore } from '../vocabulary/ankiStore';
 
 interface AuthContextValue {
@@ -16,11 +16,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(discardLegacyAnkiStore, []);
-  const [user, updateUser] = useState<Schema<'Profile'> | null>(null);
-  const setUser = useCallback((next: Schema<'Profile'> | null) => {
-    rememberSession(next);
-    updateUser(next);
-  }, []);
+  const [user, setUser] = useState<Schema<'Profile'> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>();
   const [version, setVersion] = useState(0);
@@ -37,19 +33,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       (e) => {
         if (!controller.signal.aborted) {
           const invalid = e instanceof ApiFailure && [401, 403, 404].includes(e.status);
-          if (invalid) setUser(null);
-          else updateUser(null);
+          setUser(null);
           setError(invalid ? undefined : e);
           setLoading(false);
         }
       },
     );
     return () => controller.abort();
-  }, [version, setUser]);
+  }, [version]);
+  useEffect(
+    () =>
+      watchSession(() => {
+        resetCsrf();
+        setUser(null);
+        setLoading(true);
+        setVersion((v) => v + 1);
+      }),
+    [],
+  );
   useEffect(() => {
     const expire = () => {
       setUser(null);
       resetCsrf();
+      notifySessionChange();
     };
     window.addEventListener('linguatrack:session-expired', expire);
     return () => window.removeEventListener('linguatrack:session-expired', expire);
@@ -57,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     await api.logout();
     setUser(null);
+    notifySessionChange();
   }, [setUser]);
   if (loading) return <Loading text="Đang kiểm tra phiên học…" />;
   if (error)
