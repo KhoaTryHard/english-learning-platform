@@ -66,6 +66,9 @@ it('ModuleDetailPage shows breadcrumb and pre-binds Bài học (Word) import to 
 
   const nav = await screen.findByRole('navigation', { name: 'Breadcrumb' });
   expect(within(nav).getByText(mod.title)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Làm mới' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Sửa chủ đề' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Thêm bài học' })).toBeEnabled();
 
   await user.click(screen.getByRole('button', { name: 'Nhập từ Word (.docx)' }));
   await screen.findByRole('heading', { name: 'Nhập bài học' });

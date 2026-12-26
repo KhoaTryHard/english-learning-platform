@@ -398,15 +398,6 @@ export function ModuleDetailPage() {
               className="button hero-secondary-btn"
               type="button"
               disabled={busy}
-              onClick={data.retry}
-            >
-              <RefreshCw size={15} aria-hidden="true" />
-              Làm mới
-            </button>
-            <button
-              className="button hero-secondary-btn"
-              type="button"
-              disabled={busy}
               onClick={() => {
                 setSuccess('');
                 setPanel('module');
