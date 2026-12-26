@@ -51,12 +51,12 @@ test('register → login → setup → lesson → Exercise/Result, save vocabula
   await expect(page.getByRole('status', { name: 'Chế độ demo' })).toBeVisible();
   await page.getByLabel('Họ tên').fill('Lê Tiến Hưng');
   await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
-  await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill('LearningDemo2026!');
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('12345678');
+  await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill('12345678');
   await page.getByRole('button', { name: /Tạo tài khoản/ }).click();
   await expect(page.getByText('Tài khoản đã được tạo. Bạn có thể đăng nhập ngay.')).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('12345678');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
   await page.getByRole('link', { name: /Chọn khóa học và trình độ/ }).click();
   await page.getByRole('radio', { name: /Tiếng Anh B1/ }).check();

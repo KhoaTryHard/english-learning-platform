@@ -20,7 +20,12 @@ import { FormError } from '../../shared/ui/States';
 import { AuthHeroIllustration, LinguaTrackLogo } from '../../shared/ui/Illustrations';
 import { EASE_OUT_QUINT } from '../../shared/ui/Motion';
 import { useAuth } from './AuthProvider';
-import { validateRegistration } from './validation';
+import {
+  validateRegistration,
+  MIN_PASSWORD_LENGTH,
+  MAX_PASSWORD_BYTES,
+  PASSWORD_HINT,
+} from './validation';
 
 const BENEFITS = [
   {
@@ -68,7 +73,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
 
   const charCount = [...passwordDraft].length;
   const byteCount = new TextEncoder().encode(passwordDraft).length;
-  const passwordValid = charCount >= 15 && byteCount <= 72;
+  const passwordValid = charCount >= MIN_PASSWORD_LENGTH && byteCount <= MAX_PASSWORD_BYTES;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -228,7 +233,9 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                   type={showPassword ? 'text' : 'password'}
                   required
                   autoComplete={register ? 'new-password' : 'current-password'}
-                  placeholder={register ? 'Tối thiểu 15 ký tự' : 'Nhập mật khẩu'}
+                  placeholder={
+                    register ? `Tối thiểu ${MIN_PASSWORD_LENGTH} ký tự` : 'Nhập mật khẩu'
+                  }
                   aria-describedby={register ? 'password-help' : undefined}
                   onChange={register ? (e) => setPasswordDraft(e.target.value) : undefined}
                 />
@@ -251,15 +258,22 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                     <div className="password-meter-bar" aria-hidden="true">
                       <span
                         className={`password-meter-fill ${
-                          byteCount > 72 ? 'error' : passwordValid ? 'good' : 'warn'
+                          byteCount > MAX_PASSWORD_BYTES ? 'error' : passwordValid ? 'good' : 'warn'
                         }`}
-                        style={{ width: `${Math.min(100, (charCount / 15) * 100)}%` }}
+                        style={{
+                          width: `${Math.min(100, (charCount / MIN_PASSWORD_LENGTH) * 100)}%`,
+                        }}
                       />
                     </div>
                   )}
-                  <small id="password-help" className={byteCount > 72 ? 'text-error' : ''}>
-                    Ít nhất 15 ký tự Unicode, tối đa 72 byte UTF-8. Mật khẩu được giữ nguyên khoảng
-                    trắng.{passwordDraft.length > 0 ? ` (${charCount} ký tự)` : ''}
+                  <small
+                    id="password-help"
+                    className={byteCount > MAX_PASSWORD_BYTES ? 'text-error' : ''}
+                  >
+                    {byteCount > MAX_PASSWORD_BYTES
+                      ? `Mật khẩu không được vượt quá ${MAX_PASSWORD_BYTES} byte UTF-8.`
+                      : PASSWORD_HINT}
+                    {passwordDraft.length > 0 ? ` (${charCount} ký tự)` : ''}
                   </small>
                 </div>
               )}

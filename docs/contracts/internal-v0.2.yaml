@@ -423,9 +423,9 @@ components:
           maxLength: 254
         password:
           type: string
-          minLength: 15
+          minLength: 8
           writeOnly: true
-          description: 15 Unicode code points minimum AND at most 72 UTF-8 bytes.
+          description: 8 Unicode code points minimum AND at most 72 UTF-8 bytes.
             No trim/truncation; byte limit enforced by server, not maxLength.
         fullName:
           type: string

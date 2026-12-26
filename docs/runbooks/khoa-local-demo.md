@@ -41,7 +41,7 @@ Kịch bản dành cho Khoa và thành viên trình bày dự án, đi qua User/
 2. Mở cửa sổ thường cho Admin và cửa sổ ẩn danh cho Learner để tách cookie. Giữ nguyên tab Learner cho ca Flashcard và đổi tài khoản.
 3. Đăng nhập Admin bằng `admin@example.com`; lấy mật khẩu từ `.secrets/admin_password` trong đúng checkout đang chạy stack.
 4. Chọn mã buổi demo dạng `YYYYMMDD-HHMMSS`, ví dụ `20261210-230000`. Dùng hậu tố đó cho tên bài và email để tránh trùng dữ liệu cũ.
-5. Chuẩn bị email A `demo-a-<ma-buoi>@example.com`, email B `demo-b-<ma-buoi>@example.com` và mật khẩu tự chọn: ít nhất 15 ký tự Unicode, tối đa 72 byte UTF-8. Tạo A tại E2E-01, B tại EXT-06.
+5. Chuẩn bị email A `demo-a-<ma-buoi>@example.com`, email B `demo-b-<ma-buoi>@example.com` và mật khẩu tự chọn: ít nhất 8 ký tự Unicode, tối đa 72 byte UTF-8. Tạo A tại E2E-01, B tại EXT-06.
 6. Có Internet, bật âm lượng và thử thiết bị phát âm thanh. Listening dùng file WAV thật qua HTTPS.
 7. Giữ nguyên nội dung, trạng thái xuất bản và khóa/trình độ của Learner từ E2E-02 đến hết E2E-08. Chạy một người thao tác, không chạy suite hoặc lượt làm khác đồng thời để so sánh số liệu chính xác.
 
@@ -197,7 +197,7 @@ Chạy sau E2E-08. Các ca tạo thêm lượt làm/tài khoản hoặc đổi k
 
 #### EXT-01 — Validation và thông tin đăng nhập sai
 
-1. Đăng xuất, mở `/register`; thử mật khẩu dưới 15 ký tự rồi thử xác nhận mật khẩu không khớp. Dùng email mới cho các lần thử.
+1. Đăng xuất, mở `/register`; thử mật khẩu dưới 8 ký tự rồi thử xác nhận mật khẩu không khớp. Dùng email mới cho các lần thử.
 2. Mở `/login`, nhập email A và mật khẩu sai.
 
 **PASS:** báo lỗi phù hợp; không tạo thành công với dữ liệu đăng ký sai và không đăng nhập với mật khẩu sai. Đăng nhập lại A để chạy các ca tiếp theo.

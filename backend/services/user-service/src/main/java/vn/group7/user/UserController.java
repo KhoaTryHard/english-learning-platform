@@ -91,9 +91,9 @@ public class UserController {
 
   static String password(Object o) {
     if (!(o instanceof String p)
-        || p.codePointCount(0, p.length()) < 15
+        || p.codePointCount(0, p.length()) < 8
         || p.getBytes(StandardCharsets.UTF_8).length > 72)
-      throw ApiError.bad("password", "Cần tối thiểu 15 ký tự Unicode và tối đa 72 byte UTF-8");
+      throw ApiError.bad("password", "Cần tối thiểu 8 ký tự Unicode và tối đa 72 byte UTF-8");
     return (String) o;
   }
 

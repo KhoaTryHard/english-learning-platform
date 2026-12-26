@@ -13,7 +13,7 @@
     "src/main/java/vn/group7/core/ServiceGuard.java": "3daf93ac75503bb1b71f177ad8f7940c451d2a83139f7e665e16ca33a8c7400d",
     "src/main/java/vn/group7/core/TokenCodec.java": "2fb194b07808903334cbb7c8f8d735eb2ae87e1f840b0124d35d6713bfca34f9",
     "src/main/resources/public-routes.json": "b7cf3be041e02296b27c1bd04e9882ee288a774f487448c01982ec24a88b402e",
-    "src/main/resources/public-schemas.json": "a9c36a03166776931a9d354b706dddd36135d60d5bc9153dc11118d08fac7bff",
+    "src/main/resources/public-schemas.json": "ed91a3a63d54c39159b580a71ca00019e06cd135b1e0aff34a02bfa2a45334de",
     "src/test/java/vn/group7/core/InputTest.java": "527271c5428eafecb59f6e329df7d4e9b2ce0ac9bedc913d9a73e317da25effe",
     "src/test/java/vn/group7/core/SecurityBoundaryTest.java": "722ef3ae49aa9514cde957865259252657f72de38ee75423baf7dd045b7dbb46"
   }
