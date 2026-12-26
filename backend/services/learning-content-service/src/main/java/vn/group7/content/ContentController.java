@@ -174,7 +174,7 @@ public class ContentController {
   @PutMapping("/api/v1/me/vocabulary/{id}")
   Map<String, Object> save(
       HttpServletRequest r, @PathVariable String id, @RequestBody(required = false) Object body) {
-    if (body != null) throw ApiError.bad("body", "KhÃ´ng cÃ³ request body");
+    if (body != null) throw ApiError.bad("body", "Không có request body");
     return store.save(Principal.get(r).userId(), Input.id(id));
   }
 

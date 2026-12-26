@@ -964,6 +964,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/courses/{courseId}/levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List levels for a draft or published course */
+        get: operations["listAdminLevels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/media/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Store one MP3 or WAV file up to 5 MiB */
+        post: operations["uploadAudio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/audio/{audioId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin preview or learner playback through a published learning path */
+        get: operations["playAudio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/imports/lessons": {
         parameters: {
             query?: never;
@@ -1221,7 +1272,7 @@ export interface components {
             phonetic?: string | null;
             published?: boolean;
         };
-        /** @description GRAMMAR/READING require text. LISTENING requires configured HTTPS resourceUrl. Server does not fetch arbitrary client URLs; media upload/storage pipeline remains to review. */
+        /** @description GRAMMAR/READING require text. LISTENING accepts configured HTTPS URLs or uploaded audio under /api/v1/media/audio/{audioId}. */
         LearningContentCreate: {
             /** Format: uuid */
             lessonId: string;
@@ -1229,13 +1280,13 @@ export interface components {
             type: "GRAMMAR" | "LISTENING" | "READING";
             title: string;
             text?: string | null;
-            /** Format: uri */
+            /** Format: uri-reference */
             resourceUrl?: string | null;
         };
         LearningContentPatch: {
             title?: string;
             text?: string | null;
-            /** Format: uri */
+            /** Format: uri-reference */
             resourceUrl?: string | null;
             published?: boolean;
         };
@@ -1248,7 +1299,7 @@ export interface components {
             type: "GRAMMAR" | "LISTENING" | "READING";
             title: string;
             text: string | null;
-            /** Format: uri */
+            /** Format: uri-reference */
             resourceUrl: string | null;
             published: boolean;
             /** @enum {string} */
@@ -1714,7 +1765,18 @@ export interface components {
             /** Format: uuid */
             lessonId: string;
         };
+        LessonPreview: {
+            orderNo: number;
+            title: string;
+            grammar: boolean;
+            reading: boolean;
+            content: string;
+        };
         LessonImport: {
+            /** @default false */
+            preview: boolean;
+            /** @description Comma-separated audio UUIDs in lesson order. Empty slots denote no attachment. */
+            audioIds?: string;
             /** Format: binary */
             file: string;
             /** Format: uuid */
@@ -3664,6 +3726,107 @@ export interface operations {
             };
         };
     };
+    listAdminLevels: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                courseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Levels in the requested course */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LevelPage"];
+                };
+            };
+            403: components["responses"]["403"];
+            404: components["responses"]["404"];
+        };
+    };
+    uploadAudio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Audio stored independently of lesson import */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        audioId: string;
+                        /** Format: uri-reference */
+                        url: string;
+                        fileName: string;
+                        size: number;
+                    };
+                };
+            };
+            403: components["responses"]["403"];
+            /** @description Empty or too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid media format */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    playAudio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audioId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Audio bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": string;
+                    "audio/wav": string;
+                };
+            };
+            401: components["responses"]["401"];
+            404: components["responses"]["404"];
+        };
+    };
     importLessons: {
         parameters: {
             query?: never;
@@ -3677,6 +3840,17 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Validated preview only. No lesson rows are written. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        lessons: components["schemas"]["LessonPreview"][];
+                    };
+                };
+            };
             /** @description Import Lesson Word — success */
             201: {
                 headers: {

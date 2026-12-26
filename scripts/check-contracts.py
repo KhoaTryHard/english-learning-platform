@@ -19,11 +19,14 @@ expected={(('/api/v1'+path),method.upper()):(operation['x-owner-service'],operat
           for path,methods in public['paths'].items() for method,operation in methods.items()
           if isinstance(operation,dict) and 'x-owner-service' in operation}
 assert len(expected)==63
-# Additive Admin lookup. Keep the signed v0.1 inventory intact.
-expected[('/api/v1/admin/courses/{courseId}/levels','GET')]=('Learning Content Service',['ADMIN'])
-# Additive admin audio upload and learner playback of uploaded audio.
-expected[('/api/v1/admin/media/audio','POST')]=('Learning Content Service',['ADMIN'])
-expected[('/api/v1/media/audio/{audioId}','GET')]=('Learning Content Service',['AUTHENTICATED'])
+candidate=yaml.safe_load((root/'contracts/http/public-v0.2-admin.yaml').read_text(encoding='utf-8'))
+inventory={(('/api/v1'+path),method.upper()):(operation['x-owner-service'],operation['x-roles'])
+           for path,methods in candidate['paths'].items() for method,operation in methods.items()
+           if isinstance(operation,dict) and 'x-owner-service' in operation}
+assert all(inventory.get(key)==value for key,value in expected.items())
+assert '200' in candidate['paths']['/admin/imports/lessons']['post']['responses']
+assert {'preview','audioIds'} <= candidate['components']['schemas']['LessonImport']['properties'].keys()
+expected=inventory
 assert len(routes)==len(expected)==66
 assert {(r['path'],r['method']):(r['owner'],r['roles']) for r in routes}==expected
 proposal=yaml.safe_load((root/'docs/contracts/internal-v0.1.1-proposal.yaml').read_text(encoding='utf-8'))
@@ -43,4 +46,4 @@ requests=[item for folder in collection['item'] for item in folder['item']]
 assert len(requests)==43
 assert all(item['request']['url'].startswith('{{baseUrl}}/api/v1') for item in requests)
 print('Frozen SHA-256 and 43 public owner operations: PASS; approved internal 0.1.1 matches reviewed proposal shape')
-print('Gateway routes: 63 baseline operations and the Admin level lookup have matching owner and roles')
+print('Gateway routes: 63 baseline operations and 3 proposed extensions have matching owner and roles')
