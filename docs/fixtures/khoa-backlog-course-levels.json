@@ -1,0 +1,12 @@
+{
+  "courses": [
+    {
+      "courseId": "10000000-0000-4000-8000-000000000001",
+      "name": "Demo English"
+    },
+    {
+      "courseId": "20000000-0000-4000-8000-000000000001",
+      "name": "Backlog Course change TEST"
+    }
+  ]
+}

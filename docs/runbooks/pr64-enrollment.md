@@ -1,0 +1,7 @@
+# Enrollment and local playback review
+
+Public and internal 0.2 are proposals for coordinated rollout. The v0.1 and internal v0.1.1 baselines remain frozen. Review learning setup, assessment level snapshots and statistics together. Generate frontend types with `npm run types:api`. Deploy User, Assessment and Progress together before enabling the new client. The preferred enrollment remains available to older clients.
+
+Inspect successful Flyway history before migration. For a new, V1 or V2__local_test_media.sql Content database use the default seed history. For V2__local_toeic_audio.sql set CONTENT_V2_HISTORY=toeic in the migration environment. For V2__audio_file.sql set CONTENT_V2_HISTORY=audio. Stop for any other V2. Never change applied checksums. Back up and test on a copy first. The User migration copies existing preferences and retains their IDs.
+
+For local TOEIC testing only, extract TOEIC-system-seed-v2.zip into .local so that .local/toeic-v2/seed-data.json exists, then run `pwsh -File scripts/seed-real-data.ps1 -Action all`. The package holds nine courses, one per skill and level, because levels are no longer part of the system. The script starts the separate khoa-backlog-demo-courses project on http://127.0.0.1:5174 with its own volumes, imports the package through the API and verifies it. An interrupted import continues with `-Action seed`. The media mount is read-only. Local playback is off by default. Keep data and secrets outside version control. The v1 package needs the version of the script before this change.

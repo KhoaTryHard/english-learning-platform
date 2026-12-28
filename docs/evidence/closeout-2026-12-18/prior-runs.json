@@ -1,0 +1,23 @@
+{
+  "full1": {
+    "sourceSha": "f6a4b304e2270e81bc1ef1be0ace87fb91214331",
+    "status": "FAILED_AT_BROWSER",
+    "browserPassed": 62,
+    "browserFailed": 4,
+    "failure": "Neutral badge contrast on Firefox/WebKit",
+    "laterStages": "NOT_RUN"
+  },
+  "targetedContrast": {
+    "sourceChanges": "ad3fdb68b6eb3501a8a6ef3b3ed443ff2844355c",
+    "passed": 10,
+    "failed": 2,
+    "failure": "Windows headless WebKit link-only Tab behavior; isolated HTML reproduced limitation"
+  },
+  "targetedWebKit": {
+    "sourceSha": "a63694cc5b919ac00b7a98be482bf0dbe4c7bc23",
+    "passed": 4,
+    "failed": 0,
+    "manualRequired": "Link-only keyboard checks retained as manual gaps"
+  },
+  "method": "Prior runs are historical diagnostics, not added together to claim final PASS. Current full2 is one complete clean-source run."
+}

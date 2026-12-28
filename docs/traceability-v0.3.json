@@ -1,0 +1,1023 @@
+{
+  "source": "contracts/http/public-v0.3.yaml",
+  "contractVerifier": "scripts/check-contracts.py",
+  "operations": [
+    {
+      "operationId": "getCsrf",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "owner": "User Service",
+      "pb": [
+        "PB-01"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-01",
+        "AC-02",
+        "AC-19"
+      ]
+    },
+    {
+      "operationId": "register",
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "owner": "User Service",
+      "pb": [
+        "PB-01"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-01",
+        "AC-19"
+      ]
+    },
+    {
+      "operationId": "login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "owner": "User Service",
+      "pb": [
+        "PB-01"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-02",
+        "AC-19"
+      ]
+    },
+    {
+      "operationId": "logout",
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "owner": "User Service",
+      "pb": [
+        "PB-01"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-02",
+        "AC-19"
+      ]
+    },
+    {
+      "operationId": "getCurrentSessionProfile",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "owner": "User Service",
+      "pb": [
+        "PB-01"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-01",
+        "AC-19"
+      ]
+    },
+    {
+      "operationId": "getMyProfile",
+      "method": "GET",
+      "path": "/api/v1/me/profile",
+      "owner": "User Service",
+      "pb": [
+        "PB-02"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-03",
+        "AC-19"
+      ]
+    },
+    {
+      "operationId": "patchMyProfile",
+      "method": "PATCH",
+      "path": "/api/v1/me/profile",
+      "owner": "User Service",
+      "pb": [
+        "PB-02"
+      ],
+      "uc": [
+        "UC-01"
+      ],
+      "ac": [
+        "AC-03",
+        "AC-19"
+      ]
+    },
+    {
+      "operationId": "getLearningSetup",
+      "method": "GET",
+      "path": "/api/v1/me/learning-setup",
+      "owner": "User Service",
+      "pb": [
+        "PB-03"
+      ],
+      "uc": [
+        "UC-02"
+      ],
+      "ac": [
+        "AC-05",
+        "AC-06"
+      ]
+    },
+    {
+      "operationId": "putLearningSetup",
+      "method": "PUT",
+      "path": "/api/v1/me/learning-setup",
+      "owner": "User Service",
+      "pb": [
+        "PB-03"
+      ],
+      "uc": [
+        "UC-02"
+      ],
+      "ac": [
+        "AC-05",
+        "AC-06"
+      ]
+    },
+    {
+      "operationId": "listUsers",
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "owner": "User Service",
+      "pb": [
+        "PB-09"
+      ],
+      "uc": [
+        "UC-07"
+      ],
+      "ac": [
+        "AC-04"
+      ]
+    },
+    {
+      "operationId": "getUser",
+      "method": "GET",
+      "path": "/api/v1/admin/users/{userId}",
+      "owner": "User Service",
+      "pb": [
+        "PB-09"
+      ],
+      "uc": [
+        "UC-07"
+      ],
+      "ac": [
+        "AC-04"
+      ]
+    },
+    {
+      "operationId": "patchUser",
+      "method": "PATCH",
+      "path": "/api/v1/admin/users/{userId}",
+      "owner": "User Service",
+      "pb": [
+        "PB-09"
+      ],
+      "uc": [
+        "UC-07"
+      ],
+      "ac": [
+        "AC-04"
+      ]
+    },
+    {
+      "operationId": "listCourses",
+      "method": "GET",
+      "path": "/api/v1/courses",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-03"
+      ],
+      "uc": [
+        "UC-02"
+      ],
+      "ac": [
+        "AC-05"
+      ]
+    },
+    {
+      "operationId": "getCourse",
+      "method": "GET",
+      "path": "/api/v1/courses/{courseId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-04"
+      ],
+      "uc": [
+        "UC-03"
+      ],
+      "ac": [
+        "AC-07",
+        "AC-08"
+      ]
+    },
+    {
+      "operationId": "listModules",
+      "method": "GET",
+      "path": "/api/v1/courses/{courseId}/modules",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-04"
+      ],
+      "uc": [
+        "UC-03"
+      ],
+      "ac": [
+        "AC-07",
+        "AC-08"
+      ]
+    },
+    {
+      "operationId": "listLessons",
+      "method": "GET",
+      "path": "/api/v1/modules/{moduleId}/lessons",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-04"
+      ],
+      "uc": [
+        "UC-03"
+      ],
+      "ac": [
+        "AC-07",
+        "AC-08"
+      ]
+    },
+    {
+      "operationId": "getLessonLearning",
+      "method": "GET",
+      "path": "/api/v1/lessons/{lessonId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-04"
+      ],
+      "uc": [
+        "UC-03"
+      ],
+      "ac": [
+        "AC-07",
+        "AC-08"
+      ]
+    },
+    {
+      "operationId": "listSavedVocabulary",
+      "method": "GET",
+      "path": "/api/v1/me/vocabulary",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-05"
+      ],
+      "uc": [
+        "UC-06"
+      ],
+      "ac": [
+        "AC-09",
+        "AC-10"
+      ]
+    },
+    {
+      "operationId": "saveVocabulary",
+      "method": "PUT",
+      "path": "/api/v1/me/vocabulary/{vocabularyId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-05"
+      ],
+      "uc": [
+        "UC-06"
+      ],
+      "ac": [
+        "AC-09"
+      ]
+    },
+    {
+      "operationId": "removeVocabulary",
+      "method": "DELETE",
+      "path": "/api/v1/me/vocabulary/{vocabularyId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-05"
+      ],
+      "uc": [
+        "UC-06"
+      ],
+      "ac": [
+        "AC-10"
+      ]
+    },
+    {
+      "operationId": "adminListCourses",
+      "method": "GET",
+      "path": "/api/v1/admin/courses",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "createCourse",
+      "method": "POST",
+      "path": "/api/v1/admin/courses",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "adminGetCourse",
+      "method": "GET",
+      "path": "/api/v1/admin/courses/{courseId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "patchCourse",
+      "method": "PATCH",
+      "path": "/api/v1/admin/courses/{courseId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "adminListModules",
+      "method": "GET",
+      "path": "/api/v1/admin/modules",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "createModule",
+      "method": "POST",
+      "path": "/api/v1/admin/modules",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "adminGetModule",
+      "method": "GET",
+      "path": "/api/v1/admin/modules/{moduleId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "patchModule",
+      "method": "PATCH",
+      "path": "/api/v1/admin/modules/{moduleId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "adminListLessons",
+      "method": "GET",
+      "path": "/api/v1/admin/lessons",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "createLesson",
+      "method": "POST",
+      "path": "/api/v1/admin/lessons",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "adminGetLesson",
+      "method": "GET",
+      "path": "/api/v1/admin/lessons/{lessonId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "patchLesson",
+      "method": "PATCH",
+      "path": "/api/v1/admin/lessons/{lessonId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "adminListVocabulary",
+      "method": "GET",
+      "path": "/api/v1/admin/vocabulary",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "adminGetVocabulary",
+      "method": "GET",
+      "path": "/api/v1/admin/vocabulary/{vocabularyId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "patchVocabulary",
+      "method": "PATCH",
+      "path": "/api/v1/admin/vocabulary/{vocabularyId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "adminListLearningContent",
+      "method": "GET",
+      "path": "/api/v1/admin/learning-contents",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "createLearningContent",
+      "method": "POST",
+      "path": "/api/v1/admin/learning-contents",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "adminGetLearningContent",
+      "method": "GET",
+      "path": "/api/v1/admin/learning-contents/{contentId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "patchLearningContent",
+      "method": "PATCH",
+      "path": "/api/v1/admin/learning-contents/{contentId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10"
+      ],
+      "uc": [
+        "UC-08"
+      ],
+      "ac": [
+        "AC-16"
+      ]
+    },
+    {
+      "operationId": "getLessonExercise",
+      "method": "GET",
+      "path": "/api/v1/lessons/{lessonId}/exercise",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06"
+      ],
+      "uc": [
+        "UC-03",
+        "UC-04"
+      ],
+      "ac": [
+        "AC-08",
+        "AC-11"
+      ]
+    },
+    {
+      "operationId": "listAssessments",
+      "method": "GET",
+      "path": "/api/v1/assessments",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07"
+      ],
+      "uc": [
+        "UC-04"
+      ],
+      "ac": [
+        "AC-11",
+        "AC-14"
+      ]
+    },
+    {
+      "operationId": "getAssessment",
+      "method": "GET",
+      "path": "/api/v1/assessments/{assessmentId}",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07"
+      ],
+      "uc": [
+        "UC-04"
+      ],
+      "ac": [
+        "AC-11",
+        "AC-14"
+      ]
+    },
+    {
+      "operationId": "startAttempt",
+      "method": "POST",
+      "path": "/api/v1/assessments/{assessmentId}/attempts",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07"
+      ],
+      "uc": [
+        "UC-04"
+      ],
+      "ac": [
+        "AC-11",
+        "AC-12",
+        "AC-14"
+      ]
+    },
+    {
+      "operationId": "listMyAttempts",
+      "method": "GET",
+      "path": "/api/v1/me/attempts",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07"
+      ],
+      "uc": [
+        "UC-04"
+      ],
+      "ac": [
+        "AC-12",
+        "AC-14"
+      ]
+    },
+    {
+      "operationId": "getAttempt",
+      "method": "GET",
+      "path": "/api/v1/attempts/{attemptId}",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07"
+      ],
+      "uc": [
+        "UC-04"
+      ],
+      "ac": [
+        "AC-12",
+        "AC-14"
+      ]
+    },
+    {
+      "operationId": "saveAnswers",
+      "method": "PUT",
+      "path": "/api/v1/attempts/{attemptId}/answers",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07"
+      ],
+      "uc": [
+        "UC-04"
+      ],
+      "ac": [
+        "AC-11",
+        "AC-14"
+      ]
+    },
+    {
+      "operationId": "submitAttempt",
+      "method": "POST",
+      "path": "/api/v1/attempts/{attemptId}/submit",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-06",
+        "PB-07",
+        "PB-08"
+      ],
+      "uc": [
+        "UC-03",
+        "UC-04"
+      ],
+      "ac": [
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15"
+      ]
+    },
+    {
+      "operationId": "getResult",
+      "method": "GET",
+      "path": "/api/v1/results/{resultId}",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-07",
+        "PB-08"
+      ],
+      "uc": [
+        "UC-04",
+        "UC-05"
+      ],
+      "ac": [
+        "AC-12"
+      ]
+    },
+    {
+      "operationId": "listResults",
+      "method": "GET",
+      "path": "/api/v1/me/results",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-07",
+        "PB-08"
+      ],
+      "uc": [
+        "UC-04",
+        "UC-05"
+      ],
+      "ac": [
+        "AC-12"
+      ]
+    },
+    {
+      "operationId": "adminListAssessments",
+      "method": "GET",
+      "path": "/api/v1/admin/assessments",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-11"
+      ],
+      "uc": [
+        "UC-09"
+      ],
+      "ac": [
+        "AC-17"
+      ]
+    },
+    {
+      "operationId": "createAssessment",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-11"
+      ],
+      "uc": [
+        "UC-09"
+      ],
+      "ac": [
+        "AC-17"
+      ]
+    },
+    {
+      "operationId": "adminGetAssessment",
+      "method": "GET",
+      "path": "/api/v1/admin/assessments/{assessmentId}",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-11"
+      ],
+      "uc": [
+        "UC-09"
+      ],
+      "ac": [
+        "AC-17"
+      ]
+    },
+    {
+      "operationId": "patchAssessment",
+      "method": "PATCH",
+      "path": "/api/v1/admin/assessments/{assessmentId}",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-11"
+      ],
+      "uc": [
+        "UC-09"
+      ],
+      "ac": [
+        "AC-17"
+      ]
+    },
+    {
+      "operationId": "createQuestion",
+      "method": "POST",
+      "path": "/api/v1/admin/assessments/{assessmentId}/questions",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-11"
+      ],
+      "uc": [
+        "UC-09"
+      ],
+      "ac": [
+        "AC-17"
+      ]
+    },
+    {
+      "operationId": "replaceQuestion",
+      "method": "PUT",
+      "path": "/api/v1/admin/assessments/{assessmentId}/questions/{questionId}",
+      "owner": "Assessment Service",
+      "pb": [
+        "PB-11"
+      ],
+      "uc": [
+        "UC-09"
+      ],
+      "ac": [
+        "AC-17"
+      ]
+    },
+    {
+      "operationId": "getProgress",
+      "method": "GET",
+      "path": "/api/v1/me/progress",
+      "owner": "Progress Service",
+      "pb": [
+        "PB-08"
+      ],
+      "uc": [
+        "UC-05"
+      ],
+      "ac": [
+        "AC-15"
+      ]
+    },
+    {
+      "operationId": "getHistory",
+      "method": "GET",
+      "path": "/api/v1/me/history",
+      "owner": "Progress Service",
+      "pb": [
+        "PB-08"
+      ],
+      "uc": [
+        "UC-05"
+      ],
+      "ac": [
+        "AC-12",
+        "AC-15"
+      ]
+    },
+    {
+      "operationId": "getDashboard",
+      "method": "GET",
+      "path": "/api/v1/me/dashboard",
+      "owner": "Progress Service",
+      "pb": [
+        "PB-08"
+      ],
+      "uc": [
+        "UC-05"
+      ],
+      "ac": [
+        "AC-15"
+      ]
+    },
+    {
+      "operationId": "getStatistics",
+      "method": "GET",
+      "path": "/api/v1/admin/statistics",
+      "owner": "Progress Service",
+      "pb": [
+        "PB-12"
+      ],
+      "uc": [
+        "UC-10"
+      ],
+      "ac": [
+        "AC-18"
+      ]
+    },
+    {
+      "operationId": "importVocabulary",
+      "method": "POST",
+      "path": "/api/v1/admin/imports/vocabulary",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-13"
+      ],
+      "uc": [
+        "UC-11"
+      ],
+      "ac": [
+        "AC-23"
+      ]
+    },
+    {
+      "operationId": "uploadAudio",
+      "method": "POST",
+      "path": "/api/v1/admin/media/audio",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-10",
+        "PB-13"
+      ],
+      "uc": [
+        "UC-08",
+        "UC-11"
+      ],
+      "ac": []
+    },
+    {
+      "operationId": "playAudio",
+      "method": "GET",
+      "path": "/api/v1/media/audio/{audioId}",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-04",
+        "PB-10"
+      ],
+      "uc": [
+        "UC-03",
+        "UC-08"
+      ],
+      "ac": []
+    },
+    {
+      "operationId": "importLessons",
+      "method": "POST",
+      "path": "/api/v1/admin/imports/lessons",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-13"
+      ],
+      "uc": [
+        "UC-11"
+      ],
+      "ac": [
+        "AC-23"
+      ]
+    },
+    {
+      "operationId": "getTemplateVocabulary",
+      "method": "GET",
+      "path": "/api/v1/admin/import-templates/vocabulary",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-13"
+      ],
+      "uc": [
+        "UC-11"
+      ],
+      "ac": [
+        "AC-23"
+      ]
+    },
+    {
+      "operationId": "getTemplateLessons",
+      "method": "GET",
+      "path": "/api/v1/admin/import-templates/lessons",
+      "owner": "Learning Content Service",
+      "pb": [
+        "PB-13"
+      ],
+      "uc": [
+        "UC-11"
+      ],
+      "ac": [
+        "AC-23"
+      ]
+    }
+  ]
+}

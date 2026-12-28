@@ -1,0 +1,15 @@
+# Develop integration review — 19 December 2026
+
+Reviewed source: `7fa988190b8d9cef1c27f9dfc5edbe5d38279173` against develop `450e1989da1fe7c4d87b310e13b9e0ecb4a68bfb`. The owner requested pausing testing and proceeding with develop integration. This is a Codex technical review, not a member approval or full acceptance.
+
+The eight closeout commits add portable Git-blob evidence checks, cross-browser accessibility audits, a neutral badge contrast fix and delivery documentation. Public/internal/event contracts, service code and migrations have no changes. The verifier pins the tested commit/tree, checks artifact and delivery digests and sizes, and rejects invalid references. Its real-Git tests exercise LF/CRLF normalization and tampering. The axe dependency exists in package.json/lockfile and the installed version was verified. Browser assertions cover actual API state and explicitly label the two injection scenarios. No confirmed architectural or API defect was found in this delta.
+
+The additional test-only commit verifies the Lesson input, exact PATCH request payload, HTTP 200 and returned content before the existing persisted-content assertion (`frontend/tests/final/admin.spec.ts:68`). Assertions, scenario coverage, timeouts and retry settings were not weakened. ESLint and typecheck passed; the strengthened Admin case passed 3/3 targeted WebKit mobile executions.
+
+Two complete runs at `50ddf6e` each passed 65/66. One WebKit desktop Listening case failed at `frontend/tests/final/listening.spec.ts:90` because currentTime remained zero; its unchanged targeted backcheck passed. The other failure read original Lesson content after a UI success notice at the then-current `frontend/tests/final/admin.spec.ts:74`. Three direct WebKit mobile save diagnostics sent, returned and persisted the intended content. The exact causes of the two original failures are not established; the original failing Lesson PATCH was not captured.
+
+A third run at `7fa9881` was stopped after accumulated fixtures exceeded Firefox's 32767px screenshot height limit. A fresh isolated stack was built from `7fa9881`; its run was stopped at the owner's explicit request after six completed cases passed. No complete 66/66 PASS was obtained in this session, and the separate runs are not combined. Further tests and post-merge smoke are paused by that instruction.
+
+Earlier in this session, frontend lint/build and 70 unit/UI tests, 15 tooling tests, contract/event/layout/SDK checks and both historical publication verifiers passed. These checks do not replace the incomplete browser run. Axe incomplete rules, four WebKit keyboard manual checks and Khoa/Huy/Hưng acceptance remain separate. The existing build bundle-size warning is advisory.
+
+The owner explicitly authorized develop integration despite the incomplete current run. No submitted member reviews were present when inspected; no approval or signature is created or implied. Main release remains outside this integration. The [sanitized receipt](../../docs/evidence/browser-e2e-2026-12-19/integration-status.json) preserves observed results; local raw logs remain ignored.

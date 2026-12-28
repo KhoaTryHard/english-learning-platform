@@ -1,0 +1,216 @@
+{
+  "status": "PASS",
+  "environment": "ISOLATED_DOCKER_TEST",
+  "project": "khoa-backlog-demo-final5-20261210",
+  "startedAt": "2026-12-10T14:54:01.687222+00:00",
+  "checks": [
+    {
+      "case": "PROFILE persistence",
+      "expected": "Final persistence",
+      "actual": "Final persistence"
+    },
+    {
+      "case": "CSRF rejection leaves profile",
+      "expected": "Final persistence",
+      "actual": "Final persistence"
+    },
+    {
+      "case": "Dashboard no setup",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "case": "PROG 0 percent",
+      "expected": 0,
+      "actual": 0.0
+    },
+    {
+      "case": "GET Lesson does not complete",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "PROG 50 then 100 0",
+      "expected": 50,
+      "actual": 50.0
+    },
+    {
+      "case": "PROG 50 then 100 1",
+      "expected": 100,
+      "actual": 100.0
+    },
+    {
+      "case": "retake creates History",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "case": "retake no duplicate completion",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "case": "zero score Exercise completes",
+      "expected": 0,
+      "actual": 0.0
+    },
+    {
+      "case": "same key reuses attempt",
+      "expected": "0af6f7d7-aea9-4fb8-a096-b722ac45de67",
+      "actual": "0af6f7d7-aea9-4fb8-a096-b722ac45de67"
+    },
+    {
+      "case": "false roundtrips",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "server timeout status",
+      "expected": "TIMEOUT",
+      "actual": "TIMEOUT"
+    },
+    {
+      "case": "resume deadline immutable",
+      "expected": "2026-12-10T14:54:17.922246Z",
+      "actual": "2026-12-10T14:54:17.922246Z"
+    },
+    {
+      "case": "concurrent submit one result",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": "all Results reach History",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "case": "history owner isolated",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": "one Result per submission DB",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": "draft included denominator",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "case": "invalid import atomic",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "case": "vocabulary duplicate save",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": "saved source stays live",
+      "expected": "Updated final source",
+      "actual": "Updated final source"
+    },
+    {
+      "case": "real learning endpoint readable",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "Statistics includes blocked cohort",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "case": "Statistics draft denominator and zero learners",
+      "expected": 22.22,
+      "actual": 22.22
+    },
+    {
+      "case": "Statistics first completions",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "case": "Statistics all result counts",
+      "expected": {
+        "EXERCISE": 3,
+        "QUIZ": 3,
+        "TEST": 1
+      },
+      "actual": {
+        "TEST": 1,
+        "QUIZ": 3,
+        "EXERCISE": 3
+      }
+    },
+    {
+      "case": "Statistics raw ratios all quiz test Results",
+      "expected": 29.17,
+      "actual": 29.17
+    },
+    {
+      "case": "Statistics null empty Course",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "case": "Statistics null no results",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "case": "current cohort changes",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "case": "current cohort includes zero",
+      "expected": 0,
+      "actual": 0.0
+    },
+    {
+      "case": "completion snapshot survives setup change",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "case": "result snapshot survives setup change",
+      "expected": {
+        "TEST": 1,
+        "QUIZ": 3,
+        "EXERCISE": 3
+      },
+      "actual": {
+        "TEST": 1,
+        "QUIZ": 3,
+        "EXERCISE": 3
+      }
+    },
+    {
+      "case": "global total ignores filters",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "case": "History paging total",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "case": "History snapshot",
+      "expected": "10000000-0000-4000-8000-000000000001",
+      "actual": "10000000-0000-4000-8000-000000000001"
+    },
+    {
+      "case": "Logout success",
+      "expected": true,
+      "actual": true
+    }
+  ],
+  "sourceSha": "24a1342ed6ec0bbc1ec6483ad3e02200c9a67bdc",
+  "finishedAt": "2026-12-10T14:54:23.577953+00:00"
+}
