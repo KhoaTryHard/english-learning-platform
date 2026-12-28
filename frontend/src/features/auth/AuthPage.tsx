@@ -18,6 +18,12 @@ import {
   PASSWORD_TOO_LONG,
 } from './validation';
 
+/** The remembered page may belong to the previous account, so keep it only if this role can open it. */
+function landingPath(role: 'LEARNER' | 'ADMIN', returnTo: string) {
+  const home = role === 'ADMIN' ? '/admin' : '/';
+  return returnTo.startsWith('/admin') === (role === 'ADMIN') ? returnTo : home;
+}
+
 export function AuthPage({ register = false }: { register?: boolean }) {
   const { user, setUser } = useAuth();
   const [error, setError] = useState<unknown>();
@@ -40,13 +46,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       ? from
       : '/';
 
-  if (user)
-    return (
-      <Navigate
-        to={user.role === 'ADMIN' && !returnTo.startsWith('/admin') ? '/admin' : returnTo}
-        replace
-      />
-    );
+  if (user) return <Navigate to={landingPath(user.role, returnTo)} replace />;
 
   const charCount = [...passwordDraft].length;
   const byteCount = new TextEncoder().encode(passwordDraft).length;
@@ -76,10 +76,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         const result = await api.login({ email, password });
         setUser(result.user);
         notifySessionChange();
-        navigate(
-          result.user.role === 'ADMIN' && !returnTo.startsWith('/admin') ? '/admin' : returnTo,
-          { replace: true },
-        );
+        navigate(landingPath(result.user.role, returnTo), { replace: true });
       }
     } catch (e) {
       setError(e);
