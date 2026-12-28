@@ -3,6 +3,7 @@ import type { Schema } from './client';
 
 const id = encodeURIComponent;
 export const api = {
+  currentUser: (signal?: AbortSignal) => request<Schema<'Profile'>>('/auth/me', { signal }),
   profile: (signal?: AbortSignal) => request<Schema<'Profile'>>('/me/profile', { signal }),
   login: async (data: Schema<'LoginRequest'>) => {
     const result = await mutate<Schema<'LoginResponse'>>('/auth/login', 'POST', data);
@@ -23,8 +24,6 @@ export const api = {
   courses: (signal?: AbortSignal) => allPages<Schema<'Course'>>('/courses', signal),
   course: (courseId: string, signal?: AbortSignal) =>
     request<Schema<'Course'>>(`/courses/${id(courseId)}`, { signal }),
-  levels: (courseId: string, signal?: AbortSignal) =>
-    allPages<Schema<'Level'>>(`/courses/${id(courseId)}/levels`, signal),
   modules: (courseId: string, signal?: AbortSignal) =>
     allPages<Schema<'Module'>>(`/courses/${id(courseId)}/modules`, signal),
   lessons: (moduleId: string, signal?: AbortSignal) =>

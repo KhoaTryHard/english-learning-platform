@@ -67,8 +67,6 @@ class ProgressHttpTest {
         Json.nullable(
             "courseId",
             ProgressServiceTest.COURSE.toString(),
-            "levelId",
-            ProgressServiceTest.LEVEL.toString(),
             "updatedAt",
             null);
     api = new TokenCodec(keys.toString(), "api");
@@ -197,7 +195,7 @@ class ProgressHttpTest {
 
   @Test
   void dashboardWithoutSetupHasNullProgress() throws Exception {
-    sources.setup = Json.nullable("courseId", null, "levelId", null, "updatedAt", null);
+    sources.setup = Json.nullable("courseId", null, "updatedAt", null);
     var response =
         mvc.perform(signed("/api/v1/me/dashboard", ProgressServiceTest.USER, "LEARNER"))
             .andExpect(status().isOk())

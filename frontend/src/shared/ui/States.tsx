@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { AlertCircle, RefreshCw, ShieldAlert, WifiOff } from 'lucide-react';
 import { ApiFailure } from '../api/client';
 import { EmptyIllustration, LinguaTrackLogo } from './Illustrations';
+import { failureText, fieldIssueText, UserFacingError } from './messages';
 import { Breadcrumb } from './Primitives';
 import type { BreadcrumbItem } from './Primitives';
 
@@ -16,7 +17,6 @@ export function Loading({ text = 'Đang tải nội dung…' }: { text?: string 
 
 export function ErrorState({ error, retry }: { error: unknown; retry?: () => void }) {
   const status = error instanceof ApiFailure ? error.status : 0;
-  const detail = error instanceof ApiFailure ? error.message.trim() : '';
   const title =
     status === 403
       ? 'Bạn chưa có quyền truy cập.'
@@ -27,17 +27,7 @@ export function ErrorState({ error, retry }: { error: unknown; retry?: () => voi
           : 'Chưa thực hiện được yêu cầu.';
   const Icon =
     status === 403 ? ShieldAlert : status === 503 || status === 0 ? WifiOff : AlertCircle;
-  const fallbackMessage =
-    status === 403
-      ? 'Bạn hãy đăng nhập bằng tài khoản có quyền phù hợp rồi thử lại.'
-      : status === 404
-        ? 'Nội dung này có thể đã được ẩn hoặc không còn tồn tại.'
-        : status === 503
-          ? 'Kết nối đang gặp vấn đề. Bạn hãy thử lại sau ít phút.'
-          : status === 0
-            ? 'Không thể kết nối. Bạn hãy kiểm tra mạng rồi thử lại.'
-            : 'Bạn hãy thử lại sau ít phút.';
-  const message = detail || fallbackMessage;
+  const message = failureText(error);
   return (
     <div className="state error-state" role="alert">
       <div className="state-icon error" aria-hidden="true">
@@ -67,26 +57,61 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   );
 }
 
+export function useFieldFeedback(error: unknown, fields: readonly string[]) {
+  const id = useId();
+  const messages = new Map<string, string>();
+  if (error instanceof UserFacingError && error.field && fields.includes(error.field))
+    messages.set(error.field, error.message);
+  if (error instanceof ApiFailure)
+    for (const issue of error.fields) {
+      const text = fieldIssueText(issue);
+      if (text && fields.includes(issue.field)) messages.set(issue.field, text);
+    }
+  const first = fields.find((field) => messages.has(field));
+  useEffect(() => {
+    if (!first) return;
+    const el = document.getElementById(id + first);
+    el?.focus({ preventScroll: true });
+    el?.scrollIntoView?.({ block: 'center' });
+  }, [first, id, error]);
+  return {
+    summary: first ? undefined : error,
+    props: (field: string, hint?: string) => ({
+      id: id + field,
+      'aria-invalid': messages.has(field) || undefined,
+      'aria-describedby':
+        [hint, messages.has(field) ? id + field + '-error' : null].filter(Boolean).join(' ') ||
+        undefined,
+    }),
+    hint: (field: string) =>
+      messages.has(field) ? (
+        <span className="field-feedback" id={id + field + '-error'} role="alert">
+          {messages.get(field)}
+        </span>
+      ) : null,
+  };
+}
+
 export function FormError({ error }: { error: unknown }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) ref.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [error]);
   if (!error) return null;
+  const issues =
+    error instanceof ApiFailure
+      ? [...new Set(error.fields.map(fieldIssueText).filter(Boolean))]
+      : [];
   return (
-    <div className="form-error" role="alert">
+    <div className="form-error" role="alert" ref={ref}>
       <div className="form-error-row">
         <AlertCircle size={18} aria-hidden="true" className="form-error-icon" />
         <div className="stack form-error-body">
-          <p>
-            {error instanceof Error && error.message.trim()
-              ? error.message
-              : error instanceof ApiFailure
-                ? friendlyFailureMessage(error)
-                : 'Bạn hãy thử lại.'}
-          </p>
-          {error instanceof ApiFailure && error.fields.length > 0 && (
+          <p>{failureText(error)}</p>
+          {issues.length > 0 && (
             <ul>
-              {error.fields.map((f, i) => (
-                <li key={i}>
-                  {f.field}: {f.message}
-                </li>
+              {issues.map((issue) => (
+                <li key={issue}>{issue}</li>
               ))}
             </ul>
           )}
@@ -94,17 +119,6 @@ export function FormError({ error }: { error: unknown }) {
       </div>
     </div>
   );
-}
-
-function friendlyFailureMessage(error: ApiFailure) {
-  if (error.status === 401) return 'Phiên đăng nhập đã hết. Bạn hãy đăng nhập lại.';
-  if (error.status === 403) return 'Bạn chưa có quyền thực hiện thao tác này.';
-  if (error.status === 404) return 'Nội dung không còn khả dụng.';
-  if (error.status === 409)
-    return 'Lựa chọn hiện tại chưa phù hợp. Bạn hãy kiểm tra lại rồi thử lại.';
-  if (error.status === 503 || error.status === 0)
-    return 'Kết nối đang gặp vấn đề. Bạn hãy thử lại sau.';
-  return 'Bạn hãy kiểm tra lại thông tin rồi thử lại.';
 }
 
 export function BrandMark({
@@ -130,13 +144,11 @@ export function BrandMark({
 }
 
 export function PageHeading({
-  eyebrow,
   title,
   breadcrumb,
   actions,
   children,
 }: {
-  eyebrow?: string;
   title: string;
   breadcrumb?: BreadcrumbItem[];
   actions?: ReactNode;
@@ -146,7 +158,6 @@ export function PageHeading({
     <header className={`page-heading ${actions ? 'has-actions' : ''}`}>
       <div className="page-heading-main">
         {breadcrumb && <Breadcrumb items={breadcrumb} />}
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1>{title}</h1>
         {children && <p className="muted">{children}</p>}
       </div>

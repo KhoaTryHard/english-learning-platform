@@ -152,7 +152,7 @@ def retry(manifest, admin, report, origin):
         'email': email, 'password': password, 'fullName': 'W6 LIVE retry'}, 201)
     learner.login(email, password)
     learner.call('learner setup', 'PUT', '/api/v1/me/learning-setup', {
-        'courseId': manifest['courseId'], 'levelId': manifest['levelId']})
+        'courseId': manifest['courseId']})
     learner.call('learner denied Admin API', 'GET', '/api/v1/admin/assessments', expected=403)
     admin.call('Admin denied Learner API', 'GET', f'/api/v1/assessments/{assessment_id}', expected=403)
     before = learner.call('attempt count before rejected start', 'GET', '/api/v1/me/attempts')['totalElements']

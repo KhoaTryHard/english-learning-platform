@@ -6,9 +6,7 @@ import { resolve } from 'node:path';
 test.skip(process.env.RUN_KHOA_W8_LIVE !== '1', 'Requires the isolated Khoa TEST stack.');
 const origin = 'http://127.0.0.1:5173';
 const courseId = '10000000-0000-4000-8000-000000000001';
-const levelId = '10000000-0000-4000-8000-000000000002';
 const otherCourseId = '20000000-0000-4000-8000-000000000001';
-const otherLevelId = '20000000-0000-4000-8000-000000000002';
 const checks: { method: string; path: string; expected: number; actual: number }[] = [];
 test.beforeEach(({ page }) => { checks.length = 0; test.setTimeout(120000); page.setDefaultTimeout(15000); });
 test.afterEach(async ({}, info) => {
@@ -124,7 +122,7 @@ test('LIVE reproduction: owner accepts 0.001 but Admin Question form blocks its 
   });
 });
 
-test('LIVE W8 History keeps retakes and Level snapshot after setup change; Progress refresh uses current course', async ({ page }, info) => {
+test('LIVE W8 History keeps retakes and original course after setup change; Progress refresh uses current course', async ({ page }, info) => {
   await admin(page);
   const l = await lesson(page);
   const { a } = await exercise(page, l.lessonId);
@@ -135,7 +133,7 @@ test('LIVE W8 History keeps retakes and Level snapshot after setup change; Progr
   const credentials = { email: `khoa-w8-${crypto.randomUUID()}@example.com`, password: crypto.randomUUID() + '-Aa1' };
   await call(page.request, 'POST', '/auth/register', credentials, 201);
   await call(page.request, 'POST', '/auth/login', credentials);
-  await call(page.request, 'PUT', '/me/learning-setup', { courseId, levelId });
+  await call(page.request, 'PUT', '/me/learning-setup', { courseId });
   await call(page.request, 'GET', '/admin/assessments', undefined, 403);
   await call(page.request, 'GET', '/admin/statistics', undefined, 403);
   const attempts: string[] = [];
@@ -149,17 +147,17 @@ test('LIVE W8 History keeps retakes and Level snapshot after setup change; Progr
   await expect.poll(async () => (await call(page.request, 'GET', '/me/history?size=100')).totalElements,
     { timeout: 30000 }).toBe(2);
   expect((await call(page.request, 'GET', `/me/progress?courseId=${courseId}`)).completedLessons).toBe(1);
-  await call(page.request, 'PUT', '/me/learning-setup', { courseId: otherCourseId, levelId: otherLevelId });
+  await call(page.request, 'PUT', '/me/learning-setup', { courseId: otherCourseId });
   await page.goto('/history');
-  await expect(page.getByText(levelId, { exact: true })).toHaveCount(2);
+  await expect(page.locator('tbody tr')).toHaveCount(2);
   await expect(page.getByRole('link', { name: '0/1 · 0% →' })).toHaveCount(2);
   await page.getByRole('button', { name: 'Làm mới lịch sử' }).click();
-  await expect(page.getByText(levelId, { exact: true })).toHaveCount(2);
+  await expect(page.locator('tbody tr')).toHaveCount(2);
   await page.goto('/progress');
   await expect(page.getByRole('button', { name: 'Làm mới tiến độ' })).toBeVisible();
   await page.getByRole('button', { name: 'Làm mới tiến độ' }).click();
   const progress = await call(page.request, 'GET', `/me/progress?courseId=${otherCourseId}`);
   await expect(page.getByText(`0/${progress.totalLessons} bài học hoàn thành`)).toBeVisible();
   await info.attach('fixture', { body: JSON.stringify({ assessmentId: a.assessmentId, attempts,
-    oldCourse: courseId, oldLevel: levelId, newCourse: otherCourseId, newLevel: otherLevelId }), contentType: 'application/json' });
+    oldCourse: courseId, newCourse: otherCourseId }), contentType: 'application/json' });
 });

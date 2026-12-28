@@ -13,7 +13,7 @@ Monorepo cho nhóm 3 người, một frontend responsive, 4 backend domain servi
 | frontend/src/features | auth, profile, learning-setup, learning, assessment, progress, vocabulary, admin | Hưng |
 | frontend/src/shared | UI primitives, API client, hooks, styles, assets | Hưng |
 | backend/api-gateway | route/auth forwarding/errors, không DB nghiệp vụ | Khoa |
-| backend/services/user-service | auth/profile/currentCourseLevel/Admin User | Khoa |
+| backend/services/user-service | auth/profile/course enrollments and preferred course/Admin User | Khoa |
 | backend/services/learning-content-service | Course/Module/Lesson/Content/My Vocabulary/Import | Khoa |
 | backend/services/assessment-service | Questions/Attempt/Result/deadline/readiness/Outbox | Huy |
 | backend/services/progress-service | completion/history/Progress/Stats aggregator/consumer | Huy |

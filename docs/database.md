@@ -32,8 +32,18 @@ All UUID references across services are external, without physical FK. Business 
 |---|---|---|
 | user_id | uuid | PRIMARY KEY REFERENCES app_user(user_id) ON DELETE RESTRICT |
 | current_course_id | uuid | NOT NULL |
-| current_level_id | uuid | NOT NULL |
 | updated_at | timestamptz | NOT NULL DEFAULT now() |
+
+### course_enrollment
+
+| Column | Type | Constraints |
+|---|---|---|
+| user_id | uuid | REFERENCES learning_setup(user_id) ON DELETE CASCADE |
+| course_id | uuid | NOT NULL |
+| updated_at | timestamptz | NOT NULL DEFAULT now() |
+
+Khóa chính ghép `(user_id, course_id)` đảm bảo mỗi học viên chỉ đăng ký một lần cho mỗi khóa. Việc đổi khóa đang xem giữ nguyên các đăng ký trước đó.
+
 ### revoked_token
 
 | Column | Type | Constraints |
@@ -73,16 +83,6 @@ SQL migration is the authoritative executable definition; indexes, grants and tr
 | published | boolean | NOT NULL DEFAULT false |
 | created_at | timestamptz | NOT NULL DEFAULT now() |
 | updated_at | timestamptz | NOT NULL DEFAULT now() |
-### level
-
-| Column | Type | Constraints |
-|---|---|---|
-| level_id | uuid | PRIMARY KEY DEFAULT gen_random_uuid() |
-| course_id | uuid | NOT NULL REFERENCES course(course_id) ON DELETE RESTRICT |
-| name | varchar(200) | NOT NULL CHECK(char_length(btrim(name))>0) |
-| name_normalized | text | NOT NULL CHECK(char_length(name_normalized)>0) |
-| created_at | timestamptz | NOT NULL DEFAULT now() |
-| updated_at | timestamptz | NOT NULL DEFAULT now(),UNIQUE(course_id,name_normalized) |
 ### course_module
 
 | Column | Type | Constraints |
@@ -152,7 +152,7 @@ SQL migration is the authoritative executable definition; indexes, grants and tr
 API-02/IS-01: Vocabulary belongs Lesson, normalized import key unique. Course derived through Lesson/Module, no redundant course_id.
 API-03/IS-02–04: password_hash varchar(255), fullName→display_name, revoked token, current setup and JDBC CSRF state. Assessment snapshots/Result/outbox and Progress processed-event/history are external dependencies, not tables added here.
 API-09: UUID IDs, ACTIVE/BLOCKED and paging/order match API. Constraints reject null/blank and invalid lengths/types.
-API-10: Levels are children of Course supplied by Content seed CLI. No implicit Level→Lesson/Assessment filter.
+Đăng ký và thống kê dựa trên mã khóa học. Mỗi bài học thuộc một chương trong khóa.
 API-12: Grammar/Reading text; Listening HTTPS resource with explicit availability.
 API-13: FR-17 forbids delete/soft-delete Course/Module/Lesson. No Vocabulary delete endpoint in v0.1; no runtime DELETE grant is a least-privilege choice, not a permanent business prohibition. Internal FK protects saved references.
 
@@ -160,4 +160,4 @@ Bootstrap owns privileged provisioning; migration owns schema; runtime has SELEC
 
 ## Assessment/Progress final
 
-Assessment và Progress dùng database riêng, PostgreSQL17. Physical V1 giữ nguyên; Assessment V2 thêm `outbox_event.claim_token UUID`, `claim_until timestamptz` và index phục vụ lease. Tham khảo [Assessment mapping](architecture/assessment-data-mapping.md) và [Progress mapping](architecture/progress-data-mapping.md). External refs không có FK hoặc SQL xuyên database.
+Assessment và Progress dùng database riêng, PostgreSQL17. Khi nâng cấp, giữ nguyên các migration cũ. Assessment V3 chuyển snapshot và kết quả sang dữ liệu theo khóa, giữ nguyên outbox cũ. Progress V2 giữ lịch sử và lần hoàn thành đầu theo khóa. Xem [quy trình nâng cấp](contracts/course-enrollment-v0.3.md). Physical V1 giữ nguyên; Assessment V2 thêm `outbox_event.claim_token UUID`, `claim_until timestamptz` và index phục vụ lease. Tham khảo [Assessment mapping](architecture/assessment-data-mapping.md) và [Progress mapping](architecture/progress-data-mapping.md). External refs không có FK hoặc SQL xuyên database.

@@ -17,7 +17,7 @@ class InputTest {
         ApiError.class,
         () ->
             Input.check(
-                "SetupWrite", Map.of("courseId", "bad", "levelId", UUID.randomUUID().toString())));
+                "SetupWrite", Map.of("courseId", "bad")));
   }
 
   @Test

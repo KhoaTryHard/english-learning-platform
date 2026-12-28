@@ -11,14 +11,6 @@ export const courses: Schema<'Course'>[] = [
   { courseId: demoId(2), name: 'Tiếng Anh giao tiếp', published: true },
   { courseId: demoId(3), name: 'Tiếng Anh Công sở', published: true },
 ];
-export const levels: Schema<'Level'>[] = [
-  { levelId: demoId(11), courseId: demoId(1), name: 'B1' },
-  { levelId: demoId(12), courseId: demoId(1), name: 'B2' },
-  { levelId: demoId(21), courseId: demoId(2), name: 'A1' },
-  { levelId: demoId(22), courseId: demoId(2), name: 'A2' },
-  { levelId: demoId(31), courseId: demoId(3), name: 'B1' },
-  { levelId: demoId(32), courseId: demoId(3), name: 'B2' },
-];
 export const modules: Schema<'Module'>[] = [
   {
     moduleId: demoId(101),
@@ -533,7 +525,6 @@ export async function createDemoStore(): Promise<DemoStore> {
     setups: {
       [demoId(900)]: {
         courseId: demoId(1),
-        levelId: demoId(11),
         updatedAt: new Date().toISOString(),
       },
     },
@@ -560,7 +551,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     email: string;
     status: 'ACTIVE' | 'BLOCKED';
     courseId: string;
-    levelId: string;
     completed: string[];
   }> = [
     {
@@ -569,7 +559,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
       email: 'minhanh.demo@example.com',
       status: 'ACTIVE',
       courseId: demoId(1),
-      levelId: demoId(12),
       completed: [demoId(201), demoId(202)],
     },
     {
@@ -578,7 +567,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
       email: 'quocbao.demo@example.com',
       status: 'ACTIVE',
       courseId: demoId(2),
-      levelId: demoId(22),
       completed: [demoId(203), demoId(204)],
     },
     {
@@ -587,7 +575,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
       email: 'thuha.demo@example.com',
       status: 'ACTIVE',
       courseId: demoId(3),
-      levelId: demoId(31),
       completed: [demoId(206)],
     },
     {
@@ -596,7 +583,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
       email: 'giahuy.demo@example.com',
       status: 'BLOCKED',
       courseId: demoId(2),
-      levelId: demoId(21),
       completed: [],
     },
   ];
@@ -614,7 +600,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     };
     store.setups[userId] = {
       courseId: item.courseId,
-      levelId: item.levelId,
       updatedAt: hoursAgo(48),
     };
     if (item.completed.length) {
@@ -684,7 +669,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     assessmentId: string;
     assessmentType: Schema<'Assessment'>['type'];
     courseId: string;
-    levelIdAtStart: string;
     lessonId: string | null;
     earnedPoints: number;
     maxPoints: number;
@@ -701,7 +685,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
       assessmentId: params.assessmentId,
       assessmentType: params.assessmentType,
       courseId: params.courseId,
-      levelIdAtStart: params.levelIdAtStart,
       lessonId: params.lessonId,
       status: 'SUBMITTED',
       earnedPoints: params.earnedPoints,
@@ -719,7 +702,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
         submissionId,
         resultId,
         courseId: params.courseId,
-        levelIdAtStart: params.levelIdAtStart,
         lessonId: params.lessonId,
         earnedPoints: params.earnedPoints,
         maxPoints: params.maxPoints,
@@ -736,7 +718,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     assessmentId: demoId(510),
     assessmentType: 'QUIZ',
     courseId: demoId(1),
-    levelIdAtStart: demoId(11),
     lessonId: null,
     earnedPoints: 2,
     maxPoints: 2,
@@ -749,7 +730,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     assessmentId: demoId(501),
     assessmentType: 'EXERCISE',
     courseId: demoId(1),
-    levelIdAtStart: demoId(11),
     lessonId: demoId(201),
     earnedPoints: 2,
     maxPoints: 2,
@@ -762,7 +742,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     assessmentId: demoId(511),
     assessmentType: 'TEST',
     courseId: demoId(1),
-    levelIdAtStart: demoId(11),
     lessonId: null,
     earnedPoints: 1,
     maxPoints: 2,
@@ -775,7 +754,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     assessmentId: demoId(503),
     assessmentType: 'EXERCISE',
     courseId: demoId(2),
-    levelIdAtStart: demoId(21),
     lessonId: demoId(203),
     earnedPoints: 2,
     maxPoints: 2,
@@ -790,7 +768,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     assessmentId: demoId(502),
     assessmentType: 'EXERCISE',
     courseId: demoId(1),
-    levelIdAtStart: demoId(12),
     lessonId: demoId(202),
     earnedPoints: 2,
     maxPoints: 2,
@@ -802,7 +779,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     assessmentId: demoId(511),
     assessmentType: 'TEST',
     courseId: demoId(1),
-    levelIdAtStart: demoId(12),
     lessonId: null,
     earnedPoints: 2,
     maxPoints: 2,
@@ -814,7 +790,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     assessmentId: demoId(504),
     assessmentType: 'EXERCISE',
     courseId: demoId(2),
-    levelIdAtStart: demoId(22),
     lessonId: demoId(204),
     earnedPoints: 2,
     maxPoints: 2,
@@ -826,7 +801,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     assessmentId: demoId(512),
     assessmentType: 'QUIZ',
     courseId: demoId(2),
-    levelIdAtStart: demoId(22),
     lessonId: null,
     earnedPoints: 2,
     maxPoints: 2,
@@ -838,7 +812,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     assessmentId: demoId(506),
     assessmentType: 'EXERCISE',
     courseId: demoId(3),
-    levelIdAtStart: demoId(31),
     lessonId: demoId(206),
     earnedPoints: 2,
     maxPoints: 2,
@@ -850,7 +823,6 @@ export async function createBrowserDemoStore(): Promise<DemoStore> {
     assessmentId: demoId(513),
     assessmentType: 'QUIZ',
     courseId: demoId(3),
-    levelIdAtStart: demoId(31),
     lessonId: null,
     earnedPoints: 1,
     maxPoints: 2,

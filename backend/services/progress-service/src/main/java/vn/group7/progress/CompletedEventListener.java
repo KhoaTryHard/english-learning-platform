@@ -16,7 +16,7 @@ public class CompletedEventListener {
   }
 
   @KafkaListener(
-      topics = "assessment.completed.v1",
+      topics = {"assessment.completed.v1", "assessment.completed.v2"},
       containerFactory = "completedEventContainerFactory")
   public void receive(ConsumerRecord<String, String> record, Acknowledgment acknowledgment) {
     service.consume(

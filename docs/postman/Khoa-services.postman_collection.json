@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Khoa — User and Learning Content v0.1",
+    "name": "LinguaTrack — User and Learning Content v0.3",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -234,7 +234,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/me/learning-setup",
-            "description": "User-owned currentCourseId/currentLevelId; validate selected Level belongs Course through internal Content API and Course available. Missing setup =>200 with null IDs/timestamp. No Goal, no clearing History/My Vocabulary. New validation dependency fails503 before write. Version/snapshot of setup at attempt start needs Huy review."
+            "description": "Read or save enrollment by course. Other course enrollments and learning history are retained."
           },
           "event": [
             {
@@ -264,10 +264,10 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/me/learning-setup",
-            "description": "User-owned currentCourseId/currentLevelId; validate selected Level belongs Course through internal Content API and Course available. Missing setup =>200 with null IDs/timestamp. No Goal, no clearing History/My Vocabulary. New validation dependency fails503 before write. Version/snapshot of setup at attempt start needs Huy review.",
+            "description": "Read or save enrollment by course. Other course enrollments and learning history are retained.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"courseId\": \"{{courseId}}\",\n  \"levelId\": \"{{levelId}}\"\n}",
+              "raw": "{\n  \"courseId\": \"{{courseId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -395,7 +395,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/courses",
-            "description": "Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. Level belongs Course; no assumed Level-to-Lesson filter until Huy confirms model. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read."
+            "description": "Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read."
           },
           "event": [
             {
@@ -421,33 +421,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/courses/{{courseId}}",
-            "description": "Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. Level belongs Course; no assumed Level-to-Lesson filter until Huy confirms model. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Successful response\", () => pm.expect(pm.response.code).to.be.oneOf([200,201,204]));",
-                  "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"json\")) { const b=pm.response.json(); if(b.csrfToken) pm.environment.set(\"csrfToken\",b.csrfToken); for(const k of [\"userId\",\"courseId\",\"moduleId\",\"lessonId\",\"contentId\",\"vocabularyId\"]) if(b[k]) pm.environment.set(k,b[k]); }"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "listLevels",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Origin",
-                "value": "{{frontendOrigin}}"
-              }
-            ],
-            "url": "{{baseUrl}}/api/v1/courses/{{courseId}}/levels",
-            "description": "Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. Level belongs Course; no assumed Level-to-Lesson filter until Huy confirms model. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read."
+            "description": "Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read."
           },
           "event": [
             {
@@ -473,7 +447,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/courses/{{courseId}}/modules",
-            "description": "Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. Level belongs Course; no assumed Level-to-Lesson filter until Huy confirms model. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read."
+            "description": "Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read."
           },
           "event": [
             {
@@ -499,7 +473,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/modules/{{moduleId}}/lessons",
-            "description": "Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. Level belongs Course; no assumed Level-to-Lesson filter until Huy confirms model. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read."
+            "description": "Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read."
           },
           "event": [
             {
@@ -525,7 +499,7 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/lessons/{{lessonId}}",
-            "description": "Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. Level belongs Course; no assumed Level-to-Lesson filter until Huy confirms model. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read."
+            "description": "Browsing only published objects whose ancestors are published. Hidden direct ID =>404 CONTENT_UNAVAILABLE. No completion by GET. GET Lesson includes ready Exercise external ID; required readiness source failure503, no cross-service DB read."
           },
           "event": [
             {

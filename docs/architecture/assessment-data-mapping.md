@@ -1,5 +1,11 @@
 # Assessment: database và mapping triển khai
 
+## Phiên bản v0.3
+
+Flyway V3 cập nhật JSON trong `submission.snapshot` và `result.payload`, giữ khóa học gốc, câu hỏi, đáp án và hạn nộp. Outbox giữ nguyên sự kiện cũ và cho phép phiên bản 1 và 2. Kết quả mới phát lên `assessment.completed.v2`. Xem [ERD](../erd.md).
+
+## Mốc triển khai trước v0.3
+
 Owner: Huy. Nguồn: W5-02/#4, #20, #25; DD v0.2, approved API v0.1.
 Huy chọn PostgreSQL 17 trong phiên triển khai. Peer review schema/ERD và quyết
 định tương thích chung vẫn được theo dõi ở #20. Khoa chấp nhận physical V1/JSON
@@ -12,7 +18,7 @@ cross-review dictionary. Internal auth0.1.1 đã baselined tại #42.
 | Exercise cuối Lesson | `exercise_lesson`: lesson_id PK, assessment_id unique FK nội bộ |
 | Question/Option/answer key | `question.definition`: JSON TEXT questionId/type/content/points/options/key |
 | Attempt/Submission | `submission`: ID, user/assessment, key, started/deadline/status |
-| Snapshot | `submission.snapshot`: JSON TEXT Question/key/points, Course/Level/time lúc start |
+| Snapshot | `submission.snapshot`: JSON TEXT Question/key/points, Course/time lúc start |
 | Saved answers | `submission.answers`: JSON TEXT answer-set, full replacement |
 | Idempotency | UNIQUE(user_id,idempotency_key); assessment ID là fingerprint của start không body |
 | Start lock | `learner_lock`: user_id PK; serialize key reuse giữa các Assessment |
@@ -34,7 +40,7 @@ Start khóa Assessment và per-user row; retry có key không gọi User/Content
 Key không được tái sử dụng cho Assessment khác.
 
 Readiness chỉ đọc Assessment DB. Start mới kiểm tra Content visibility và User
-setup bằng owner APIs, validate Level thuộc Course. Nguồn lỗi trả 503 và không
+setup bằng owner APIs, kiểm tra học viên đã đăng ký khóa học. Nguồn lỗi trả 503 và không
 tạo submission. Event không chứa câu hỏi/đáp án chấm.
 
 Progress/History/ProcessedEvent thuộc #34/#35. Kafka broker/relay thuộc #30;

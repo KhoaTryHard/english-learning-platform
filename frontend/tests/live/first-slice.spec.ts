@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // This suite requires real User/Content/Gateway + databases and published test content.
 // Assessment readiness may be simulated; that is reported separately from the scope exercised here.
-test('LIVE: Register → Login → Profile → Course/Level → Lesson → save/remove word → Logout', async ({
+test('LIVE: Register → Login → Profile → Course → Lesson → save/remove word → Logout', async ({
   page,
 }, testInfo) => {
   test.skip(
@@ -29,11 +29,11 @@ test('LIVE: Register → Login → Profile → Course/Level → Lesson → save/
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByLabel('Xác nhận mật khẩu').fill(password);
   await page.getByRole('button', { name: /Tạo tài khoản/ }).click();
-  await expect(page.getByText('Tài khoản đã được tạo. Bạn có thể đăng nhập ngay.')).toBeVisible();
+  await expect(page.getByText('Đã tạo tài khoản. Vui lòng đăng nhập.')).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
-  await expect(page.getByRole('heading', { name: /mình bắt đầu nhé/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chào Lê Tiến Hưng' })).toBeVisible();
   await page.goto('/profile');
   await page.getByLabel('Họ tên', { exact: true }).fill('Lê Tiến Hưng — W6');
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
@@ -41,9 +41,8 @@ test('LIVE: Register → Login → Profile → Course/Level → Lesson → save/
   await page.reload();
   await expect(page.getByLabel('Họ tên', { exact: true })).toHaveValue('Lê Tiến Hưng — W6');
   await page.goto('/setup');
-  await page.getByRole('radio', { name: new RegExp(courseName) }).check();
-  await page.getByRole('radio', { name: 'A1', exact: true }).check();
-  await page.getByRole('button', { name: /Bắt đầu học/ }).click();
+  await page.getByRole('article').filter({ hasText: courseName }).getByRole('button', { name: 'Đăng ký học' }).click();
+  await expect(page).toHaveURL(/\/courses\/[^/]+$/);
   await page.getByRole('link', { name: new RegExp(lessonTitle) }).click();
   await expect(page.getByRole('heading', { name: lessonTitle, exact: true }).last()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'hello', exact: true })).toBeVisible();
@@ -56,10 +55,9 @@ test('LIVE: Register → Login → Profile → Course/Level → Lesson → save/
   await expect(page.getByRole('heading', { name: 'Bạn chưa lưu từ nào.' })).toBeVisible();
   await page.goto('/profile');
   await expect(page.getByRole('heading', { name: 'Hồ sơ học viên' })).toBeVisible();
-  const menu = page.getByRole('button', { name: 'Menu', exact: true });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Chào mừng trở lại.' })).toBeVisible();
+  await page.locator('.learner-shell .ui-dropdown-trigger:visible').click();
+  await page.getByRole('menuitem', { name: 'Đăng xuất tài khoản' }).click();
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
   expect(
     apiResponses.some((r) => r.path === '/api/v1/auth/register' && r.status === 201),
   ).toBeTruthy();

@@ -58,7 +58,7 @@ final class ReadinessAcceptance {
           && uri.getUserInfo() == null && uri.getQuery() == null && uri.getFragment() == null
           && (uri.getPath().isEmpty() || uri.getPath().equals("/")), "Invalid service base URL: " + key);
     }
-    uuid(manifest, "courseId"); uuid(manifest, "levelId");
+    uuid(manifest, "courseId");
     require(text(manifest, "backendSha").matches("[0-9a-f]{40}"), "Record full backend SHA");
     if (!prepared) return;
     var assessment = object(manifest.get("assessment"));
@@ -227,8 +227,7 @@ final class ReadinessAcceptance {
     learner.gateway("POST", "/api/v1/auth/register", Map.of("email", email, "password", password,
         "fullName", "Readiness acceptance"), 201, "register learner");
     learner.login(email, password);
-    learner.gateway("PUT", "/api/v1/me/learning-setup", Map.of("courseId", uuid(manifest, "courseId"),
-        "levelId", uuid(manifest, "levelId")), 200, "learner setup");
+    learner.gateway("PUT", "/api/v1/me/learning-setup", Map.of("courseId", uuid(manifest, "courseId")), 200, "learner setup");
     var lesson = learner.gateway("GET", "/api/v1/lessons/" + uuid(fixture(name), "lessonId"), null, 200, "learner reads " + name);
     require(fixture(name).get("exerciseId").equals(lesson.get("exerciseId")), "Learner exerciseId differs");
     learner.gateway("POST", "/api/v1/auth/logout", null, 204, "logout learner");

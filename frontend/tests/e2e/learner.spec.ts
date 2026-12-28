@@ -8,25 +8,21 @@ async function login(page: Page) {
   await page.getByLabel('Email', { exact: true }).fill('hung.demo@example.com');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
-  await expect(page.getByRole('heading', { name: 'Chào Hưng, tiếp tục học nhé!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chào Hưng' })).toBeVisible();
 }
 
-test('enrolled courses retain their levels and progress after switching and reloading', async ({
+test('enrolled courses retain their progress after switching and reloading', async ({
   page,
 }) => {
   await login(page);
   await page.goto('/courses');
   const card = (name: string) => page.getByRole('article').filter({ hasText: name });
-  await card('Tiếng Anh giao tiếp').getByRole('link', { name: 'Tham gia khóa học' }).click();
-  await page.getByRole('radio', { name: 'A2', exact: true }).check();
-  await page.getByRole('button', { name: 'Bắt đầu học' }).click();
+  await card('Tiếng Anh giao tiếp').getByRole('button', { name: 'Đăng ký học' }).click();
   await expect(page.getByRole('heading', { name: 'Tiếng Anh giao tiếp', level: 1 })).toBeVisible();
   await page.goto('/courses');
-  await expect(card('Tiếng Anh giao tiếp')).toContainText('A2');
+  await expect(card('Tiếng Anh giao tiếp')).toContainText('Tiếp tục học');
   await expect(card('Tiếng Anh B1')).toContainText('/2 bài hoàn thành');
-  await card('Tiếng Anh B1').getByRole('link', { name: 'Đổi trình độ' }).click();
-  await page.getByRole('radio', { name: 'B2', exact: true }).check();
-  await page.getByRole('button', { name: 'Lưu và vào học' }).click();
+  await card('Tiếng Anh B1').getByRole('link', { name: 'Tiếp tục học' }).click();
   await expect(page.getByRole('heading', { name: 'Tiếng Anh B1', level: 1 })).toBeVisible();
   await page.goto('/progress');
   const switcher = page.getByRole('combobox', { name: 'Chuyển khóa học' });
@@ -35,8 +31,8 @@ test('enrolled courses retain their levels and progress after switching and relo
   await expect(switcher).toHaveValue(uid(2));
   await expect(page.getByRole('heading', { name: 'Tiếng Anh giao tiếp' })).toBeVisible();
   await page.goto('/courses');
-  await expect(card('Tiếng Anh B1')).toContainText('B2');
-  await expect(card('Tiếng Anh giao tiếp')).toContainText('A2');
+  await expect(card('Tiếng Anh B1')).toContainText('Tiếp tục học');
+  await expect(card('Tiếng Anh giao tiếp')).toContainText('Tiếp tục học');
   await page.goto(`/lessons/${uid(203)}`);
   await expect(
     page.getByRole('heading', { name: 'A friendly conversation', level: 1 }),
@@ -54,14 +50,13 @@ test('register → login → setup → lesson → Exercise/Result, save vocabula
   await page.getByLabel('Mật khẩu', { exact: true }).fill('12345678');
   await page.getByLabel('Xác nhận mật khẩu', { exact: true }).fill('12345678');
   await page.getByRole('button', { name: /Tạo tài khoản/ }).click();
-  await expect(page.getByText('Tài khoản đã được tạo. Bạn có thể đăng nhập ngay.')).toBeVisible();
+  await expect(page.getByText('Đã tạo tài khoản. Vui lòng đăng nhập.')).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill('12345678');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
-  await page.getByRole('link', { name: /Chọn khóa học và trình độ/ }).click();
-  await page.getByRole('radio', { name: /Tiếng Anh B1/ }).check();
-  await page.getByRole('radio', { name: 'B1', exact: true }).check();
-  await page.getByRole('button', { name: /Bắt đầu học/ }).click();
+  await page.getByRole('link', { name: /Chọn khóa học/ }).click();
+  await page.getByRole('article').filter({ hasText: 'Tiếng Anh B1' }).getByRole('button', { name: 'Đăng ký học' }).click();
+  await expect(page).toHaveURL(/\/courses\/[^/]+$/);
   await page.getByRole('link', { name: /Bắt đầu học/ }).click();
   await expect(page.getByRole('heading', { name: 'restaurant', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Lưu từ', exact: true }).click();
@@ -132,12 +127,11 @@ test('Quiz deadline and saved FALSE survive refresh and logout/login', async ({ 
   await prompt.getByRole('button', { name: 'Bỏ qua' }).click();
   await expect(prompt).not.toBeVisible();
   await expect(page.getByRole('heading', { name: 'Hồ sơ học viên' })).toBeVisible();
-  const menu = page.getByRole('button', { name: 'Menu', exact: true });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Chào mừng trở lại.' })).toBeVisible();
+  await page.locator('.learner-shell .ui-dropdown-trigger:visible').click();
+  await page.getByRole('menuitem', { name: 'Đăng xuất tài khoản' }).click();
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
   await page.goto('/vocabulary');
-  await expect(page.getByRole('heading', { name: 'Chào mừng trở lại.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill('hung.demo@example.com');
   await page.getByLabel('Mật khẩu', { exact: true }).fill('LearningDemo2026!');
   await page.getByRole('button', { name: /Đăng nhập/ }).click();
@@ -182,6 +176,7 @@ test('responsive screens and assets have no horizontal overflow', async ({ page 
     ['dashboard', '/'],
     ['courses', '/courses'],
     ['profile', '/profile'],
+    ['history', '/history'],
     ['lesson', `/lessons/${uid(201)}`],
   ]) {
     await page.goto(path);
@@ -190,6 +185,12 @@ test('responsive screens and assets have no horizontal overflow', async ({ page 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
+    if (name === 'history') {
+      const table = page.getByRole('region', { name: 'Bảng lịch sử học tập' });
+      await expect(table.getByRole('link').first()).toBeVisible();
+      expect(await table.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+      await expect(table.getByRole('link').first()).toBeInViewport();
+    }
     const broken = await page.locator('img').evaluateAll((images) =>
       images
         .filter((img): img is HTMLImageElement => img instanceof HTMLImageElement)

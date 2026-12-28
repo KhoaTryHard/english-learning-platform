@@ -28,7 +28,6 @@ if (Test-Path -LiteralPath $statePath) {
 }
 $suffix=[guid]::NewGuid().ToString('N').Substring(0,8)
 $course='10000000-0000-4000-8000-000000000001'
-$level='10000000-0000-4000-8000-000000000002'
 $null=Call-Demo $admin PATCH "/admin/courses/$course" @{published=$true}
 $module=Call-Demo $admin POST '/admin/modules' @{courseId=$course;title="Khoa Final Demo $suffix";orderNo=[int]([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())}
 $null=Call-Demo $admin PATCH "/admin/modules/$($module.moduleId)" @{published=$true}
@@ -71,9 +70,9 @@ $secret=[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::Ge
 & "$PSScriptRoot/protect-test-secrets.ps1"
 $user=Call-Demo $learner POST '/auth/register' @{email=$email;password=$secret;fullName='Khoa Demo Learner'}
 $null=Call-Demo $learner POST '/auth/login' @{email=$email;password=$secret}
-$null=Call-Demo $learner PUT '/me/learning-setup' @{courseId=$course;levelId=$level}
+$null=Call-Demo $learner PUT '/me/learning-setup' @{courseId=$course}
 $null=Call-Demo $learner GET "/lessons/$($lesson.lessonId)"
-$state=@{project=$Project;createdAt=[DateTimeOffset]::UtcNow.ToString('o');courseId=$course;levelId=$level;moduleId=$module.moduleId;lessonId=$lesson.lessonId;assessmentId=$exercise.assessmentId;questionId=$question.questionId;vocabularyIds=$import.createdIds;learnerId=$user.userId;learnerEmail=$email;passwordFile=$secretPath}
+$state=@{project=$Project;createdAt=[DateTimeOffset]::UtcNow.ToString('o');courseId=$course;moduleId=$module.moduleId;lessonId=$lesson.lessonId;assessmentId=$exercise.assessmentId;questionId=$question.questionId;vocabularyIds=$import.createdIds;learnerId=$user.userId;learnerEmail=$email;passwordFile=$secretPath}
 New-Item -ItemType Directory -Force "$root/.tools" | Out-Null
 $state | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 -LiteralPath $statePath
 Write-Host "Demo fixture ready: $statePath; learner $email. Password stays in .secrets."

@@ -1,5 +1,8 @@
 # Event contract — Huy
 
+Kết quả mới dùng [AssessmentCompleted v2](AssessmentCompleted_v2.schema.json) với khóa Kafka là mã học viên. Progress tiếp tục xử lý v1 để nhận các bản ghi đang chờ. Kiểm tra cả hai phiên bản bằng `python scripts/check-huy-contracts.py` trước khi triển khai.
+
+
 AssessmentCompleted theo DD-10/API v0.1. Huy đã đưa schema và example approved từ
 Drive W3 vào thư mục này, giữ nguyên bytes và nhãn lịch sử trong file.
 

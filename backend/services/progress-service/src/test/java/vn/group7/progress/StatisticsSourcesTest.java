@@ -8,7 +8,7 @@ import org.junit.jupiter.api.*;
 import vn.group7.core.*;
 
 class StatisticsSourcesTest {
-  static final UUID COURSE = UUID.randomUUID(), LEVEL = UUID.randomUUID();
+  static final UUID COURSE = UUID.randomUUID();
   static final String NOW = "2026-12-08T10:00:00Z";
   FakeClient client;
   StatisticsSources sources;
@@ -32,23 +32,22 @@ class StatisticsSourcesTest {
     sources = new StatisticsSources(client, "http://user", "http://content", "http://assessment");
   }
 
-  @Test void validSupplementaryUnicodeLevelNameUsesCodePoints() {
-    var value = course(COURSE);
-    value.put("levels", List.of(Map.of("levelId", LEVEL.toString(), "courseId", COURSE.toString(),
-        "name", "😀".repeat(200))));
-    client.responses.put("/internal/v1/courses/" + COURSE + "/context", value);
-    assertEquals(Set.of(LEVEL), sources.courses(COURSE).getFirst().levels());
+  @Test void rejectsDuplicateAdditionalCourses() {
+    var user = learner(UUID.randomUUID(), COURSE);
+    user.put("otherCourses", List.of(COURSE.toString()));
+    var data = page(List.of(user), 0, 1);
+    data.put("totalLearnersGlobal", 1);
+    client.responses.put(cohortPage(0), data);
+    assert503(() -> sources.cohort(null));
   }
 
   static Map<String, Object> course(UUID id) {
     return Json.nullable("courseId", id.toString(), "published", false, "totalLessons", 3,
-        "levels", List.of(Map.of("levelId", LEVEL.toString(), "courseId", id.toString(), "name", "A1")),
         "generatedAt", NOW);
   }
 
-  static Map<String, Object> learner(UUID id, UUID course, UUID level) {
-    return Json.nullable("userId", id.toString(), "currentCourseId", course == null ? null : course.toString(),
-        "currentLevelId", level == null ? null : level.toString());
+  static Map<String, Object> learner(UUID id, UUID course) {
+    return Json.nullable("userId", id.toString(), "currentCourseId", course == null ? null : course.toString());
   }
 
   static Map<String, Object> page(List<?> items, int page, long total) {
@@ -56,7 +55,7 @@ class StatisticsSourcesTest {
   }
 
   static Map<String, Object> metrics() {
-    return Json.nullable("courseId", COURSE.toString(), "levelId", null,
+    return Json.nullable("courseId", COURSE.toString(),
         "attemptCounts", Map.of("EXERCISE", 4, "QUIZ", 2, "TEST", 1),
         "quizTestScoreSum", new BigDecimal("100.014"), "quizTestResultCount", 3);
   }
@@ -70,7 +69,7 @@ class StatisticsSourcesTest {
     var learners = new ArrayList<Map<String, Object>>();
     for (int i = 0; i < 101; i++) {
       courses.add(course(UUID.randomUUID()));
-      learners.add(learner(UUID.randomUUID(), null, null));
+      learners.add(learner(UUID.randomUUID(), null));
     }
     client.responses.put(coursePage(0), page(courses.subList(0, 100), 0, 101));
     client.responses.put(coursePage(1), page(courses.subList(100, 101), 1, 101));
@@ -79,35 +78,35 @@ class StatisticsSourcesTest {
     client.responses.get(cohortPage(0)).put("totalLearnersGlobal", 101);
     client.responses.get(cohortPage(1)).put("totalLearnersGlobal", 101);
     assertEquals(101, sources.courses(null).size());
-    var cohort = sources.cohort(null, null);
+    var cohort = sources.cohort(null);
     assertEquals(101, cohort.learners().size());
     assertEquals(101, cohort.totalLearners());
     assertEquals(List.of(coursePage(0), coursePage(1), cohortPage(0), cohortPage(1)), client.requests);
   }
 
   @Test void countsEachCourseMembershipWithoutDuplicatingTheGlobalLearner() {
-    UUID user = UUID.randomUUID(), other = UUID.randomUUID(), otherLevel = UUID.randomUUID();
-    var row = learner(user, COURSE, LEVEL);
-    row.put("otherCourses", Map.of(other.toString(), otherLevel.toString()));
+    UUID user = UUID.randomUUID(), other = UUID.randomUUID();
+    var row = learner(user, COURSE);
+    row.put("otherCourses", List.of(other.toString()));
     var response = page(List.of(row), 0, 1);
     response.put("totalLearnersGlobal", 1);
     client.responses.put(cohortPage(0), response);
-    var cohort = sources.cohort(null, null);
+    var cohort = sources.cohort(null);
     assertEquals(1, cohort.totalLearners());
     assertEquals(2, cohort.learners().size());
-    assertTrue(cohort.learners().contains(new StatisticsSources.Learner(user, other, otherLevel)));
+    assertTrue(cohort.learners().contains(new StatisticsSources.Learner(user, other)));
   }
 
   @Test void filterQueriesPreserveGlobalCountAndUseApprovedMetricsShape() {
-    String filter = "?courseId=" + COURSE + "&levelId=" + LEVEL;
+    String filter = "?courseId=" + COURSE;
     String path = "/internal/v1/learners/cohort" + filter + "&page=0&size=100";
-    var cohort = page(List.of(learner(UUID.randomUUID(), COURSE, LEVEL)), 0, 1);
+    var cohort = page(List.of(learner(UUID.randomUUID(), COURSE)), 0, 1);
     cohort.put("totalLearnersGlobal", 12);
     client.responses.put(path, cohort);
-    var row = metrics(); row.put("levelId", LEVEL.toString());
+    var row = metrics();
     client.responses.put(METRICS + filter, Map.of("courses", List.of(row), "generatedAt", NOW));
-    assertEquals(12, sources.cohort(COURSE, LEVEL).totalLearners());
-    var actual = sources.metrics(COURSE, LEVEL).get(COURSE);
+    assertEquals(12, sources.cohort(COURSE).totalLearners());
+    var actual = sources.metrics(COURSE).get(COURSE);
     assertEquals(4L, actual.attempts().get("EXERCISE"));
     assertEquals(new BigDecimal("100.014"), actual.scoreSum());
     assertEquals(3, actual.resultCount());
@@ -129,50 +128,50 @@ class StatisticsSourcesTest {
 
   @Test void malformedCohortAndFilteredLeakageCannotBecomeSuccess() {
     String path = "/internal/v1/learners/cohort?courseId=" + COURSE + "&page=0&size=100";
-    var body = page(List.of(learner(UUID.randomUUID(), UUID.randomUUID(), LEVEL)), 0, 1);
+    var body = page(List.of(learner(UUID.randomUUID(), UUID.randomUUID())), 0, 1);
     body.put("totalLearnersGlobal", 3);
     client.responses.put(path, body);
-    assert503(() -> sources.cohort(COURSE, null));
-    body.put("items", List.of(learner(UUID.randomUUID(), COURSE, null)));
-    assert503(() -> sources.cohort(COURSE, null));
-    body.put("items", List.of(learner(UUID.randomUUID(), COURSE, LEVEL)));
+    assert503(() -> sources.cohort(COURSE));
+    body.put("items", List.of(learner(UUID.randomUUID(), null)));
+    assert503(() -> sources.cohort(COURSE));
+    body.put("items", List.of(learner(UUID.randomUUID(), COURSE)));
     body.put("totalLearnersGlobal", 0);
-    assert503(() -> sources.cohort(COURSE, null));
+    assert503(() -> sources.cohort(COURSE));
     body.put("totalLearnersGlobal", 3);
     body.put("generatedAt", "invalid");
-    assert503(() -> sources.cohort(COURSE, null));
+    assert503(() -> sources.cohort(COURSE));
   }
 
   @Test void malformedNumbersIdsAndConflictingMetricsAre503() {
     for (Object bad : List.of(-1, "3", 1.5)) {
       var row = metrics(); row.put("quizTestResultCount", bad);
       client.responses.put(METRICS, Map.of("courses", List.of(row), "generatedAt", NOW));
-      assert503(() -> sources.metrics(null, null));
+      assert503(() -> sources.metrics(null));
     }
     var row = metrics(); row.put("quizTestScoreSum", 301);
     client.responses.put(METRICS, Map.of("courses", List.of(row), "generatedAt", NOW));
-    assert503(() -> sources.metrics(null, null));
+    assert503(() -> sources.metrics(null));
     row.put("quizTestScoreSum", 0); row.put("quizTestResultCount", 0);
-    assert503(() -> sources.metrics(null, null));
+    assert503(() -> sources.metrics(null));
     client.responses.put(METRICS, Map.of("courses", List.of(metrics(), metrics()), "generatedAt", NOW));
-    assert503(() -> sources.metrics(null, null));
+    assert503(() -> sources.metrics(null));
     row = metrics(); row.put("courseId", "not-uuid");
     client.responses.put(METRICS, Map.of("courses", List.of(row), "generatedAt", NOW));
-    assert503(() -> sources.metrics(null, null));
-    row = metrics(); row.put("levelId", LEVEL.toString());
+    assert503(() -> sources.metrics(null));
+    row = metrics(); row.put("courseId", UUID.randomUUID().toString()); row.put("unexpected", true);
     client.responses.put(METRICS, Map.of("courses", List.of(row), "generatedAt", NOW));
-    assert503(() -> sources.metrics(null, null));
+    assert503(() -> sources.metrics(null));
     client.responses.put(METRICS, Map.of("courses", List.of(), "generatedAt", NOW));
-    assertEquals(Map.of(), sources.metrics(null, null));
+    assertEquals(Map.of(), sources.metrics(null));
   }
 
-  @Test void courseContextMustHaveRealLessonCountAndLevelReferences() {
+  @Test void courseContextMustHaveRealLessonCountAndVisibility() {
     String path = "/internal/v1/courses/" + COURSE + "/context";
     var row = course(COURSE); client.responses.put(path, row);
     assertEquals(3, sources.courses(COURSE).getFirst().totalLessons());
     row.put("totalLessons", "3"); assert503(() -> sources.courses(COURSE));
     row.put("totalLessons", 3);
-    row.put("levels", List.of(Map.of("levelId", LEVEL.toString(), "courseId", UUID.randomUUID().toString(), "name", "A1")));
+    row.put("published", "true");
     assert503(() -> sources.courses(COURSE));
   }
 
@@ -185,9 +184,9 @@ class StatisticsSourcesTest {
       client.failures.put(METRICS, error);
       client.failures.put(coursePage(0), error);
       client.failures.put(cohortPage(0), error);
-      assert503(() -> sources.metrics(null, null));
+      assert503(() -> sources.metrics(null));
       assert503(() -> sources.courses(null));
-      assert503(() -> sources.cohort(null, null));
+      assert503(() -> sources.cohort(null));
     }
   }
 

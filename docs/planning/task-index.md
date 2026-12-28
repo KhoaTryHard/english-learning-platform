@@ -4,7 +4,7 @@
 
 [Kế hoạch đầy đủ](w5-w8-plan.md) · [Dữ liệu issue/coverage/workload](w5-w8-issues.json) · [Kế hoạch vận hành W6](w6-plan.md).
 
-39 issue: giữ 19 issue cũ, thêm #23–#42. Baseline SRS/UC-AC 0.4, DD 0.2, API 0.1, UI 0.6. Hưng PM/FE; Khoa User/Content/Gateway; Huy Assessment/Progress/Kafka. Không CI/CD; [Trello t5d](https://trello.com/b/2sSouPca/t5d) chỉ đọc.
+39 issue: giữ 19 issue cũ, thêm #23–#42. Baseline SRS/UC-AC 0.4, DD 0.2, API 0.1, UI 0.6. Hưng PM/FE; Khoa User/Content/Gateway; Huy Assessment/Progress/Kafka. Không CI/CD; [Trello Nhóm 7](https://trello.com/b/q0Cyhale/). Xem [phạm vi hiện hành](../delivery/course-only-v0.3.md).
 
 | Issue | Milestone đích | Responsible | Loại/phạm vi |
 |---|---|---|---|

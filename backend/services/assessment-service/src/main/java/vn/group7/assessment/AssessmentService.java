@@ -264,12 +264,11 @@ public class AssessmentService {
     if (!Boolean.TRUE.equals(a.get("ready")))
       throw new ApiError(409, "ASSESSMENT_NOT_READY", "Assessment is draft");
     if (!visible(a)) throw ApiError.missing();
-    String level = content.level(user, str(a.get("course_id")));
+    content.requireEnrollment(user, str(a.get("course_id")));
     var qs = questions(id);
     if (qs.isEmpty()) throw new ApiError(409, "ASSESSMENT_NOT_READY", "No questions");
     var snap = metadata(a);
     snap.put("questions", qs);
-    snap.put("levelIdAtStart", level);
     String attempt = UUID.randomUUID().toString();
     Instant now = clock.instant();
     Integer seconds = (Integer) a.get("time_limit_seconds");
@@ -324,8 +323,6 @@ public class AssessmentService {
         snap.get("assessmentId"),
         "courseId",
         snap.get("courseId"),
-        "levelIdAtStart",
-        snap.get("levelIdAtStart"),
         "status",
         row.get("status"),
         "startedAt",
@@ -443,8 +440,6 @@ public class AssessmentService {
             snap.get("type"),
             "courseId",
             snap.get("courseId"),
-            "levelIdAtStart",
-            snap.get("levelIdAtStart"),
             "lessonId",
             snap.get("lessonId"),
             "status",
@@ -473,7 +468,7 @@ public class AssessmentService {
             "correlationId",
             Input.id(trace).toString(),
             "schemaVersion",
-            1,
+            2,
             "eventType",
             "AssessmentCompleted",
             "payload",
@@ -489,7 +484,7 @@ public class AssessmentService {
     db.update(
         "INSERT INTO"
             + " outbox_event(event_id,submission_id,event_type,schema_version,topic,partition_key,payload,occurred_at,status)"
-            + " VALUES(?,?,'AssessmentCompleted',1,'assessment.completed.v1',?,?,?,'PENDING')",
+            + " VALUES(?,?,'AssessmentCompleted',2,'assessment.completed.v2',?,?,?,'PENDING')",
         uuid(eventId),
         uuid(id),
         str(row.get("user_id")),
@@ -507,19 +502,10 @@ public class AssessmentService {
 
   /** Every stored Result, grouped by its immutable start snapshot. */
   @Transactional(readOnly = true)
-  public Map<String, Object> statistics(String course, String level) {
-    if (course != null) uuid(course);
-    if (level != null) {
-      uuid(level);
-      if (course == null) throw ApiError.bad("levelId", "courseId is required");
-    }
+  public Map<String, Object> statistics(String course) {
     if (course != null) {
-      var context = content.context(course, null);
-      if (level != null) {
-        boolean belongs = Validation.list(context.get("levels")).stream()
-            .anyMatch(item -> level.equals(Validation.uuid(Validation.object(item).get("levelId"))));
-        if (!belongs) throw ApiError.bad("levelId", "Level must belong to Course");
-      }
+      uuid(course);
+      content.context(course, null);
     }
     var grouped = new TreeMap<String, Metric>();
     db.query("SELECT payload FROM result ORDER BY result_id", (org.springframework.jdbc.core.RowCallbackHandler) rs -> {
@@ -532,9 +518,7 @@ public class AssessmentService {
         throw ApiError.dependency();
       }
       String snapshotCourse = Validation.uuid(result.get("courseId"));
-      String snapshotLevel = Validation.nullableId(result.get("levelIdAtStart"));
-      if (course != null && !course.equals(snapshotCourse)
-          || level != null && !level.equals(snapshotLevel)) return;
+      if (course != null && !course.equals(snapshotCourse)) return;
       String type = result.get("assessmentType").toString();
       if (!Validation.TYPES.contains(type)) throw ApiError.dependency();
       var metric = grouped.computeIfAbsent(snapshotCourse, unused -> new Metric());
@@ -550,7 +534,7 @@ public class AssessmentService {
     });
     var rows = new ArrayList<Map<String, Object>>();
     grouped.forEach((id, metric) -> rows.add(Json.nullable(
-        "courseId", id, "levelId", level, "attemptCounts", metric.counts,
+        "courseId", id, "attemptCounts", metric.counts,
         "quizTestScoreSum", metric.sum(), "quizTestResultCount", metric.scored)));
     return Map.of("courses", rows, "generatedAt", clock.instant().toString());
   }

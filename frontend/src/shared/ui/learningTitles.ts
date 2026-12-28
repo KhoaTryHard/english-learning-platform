@@ -21,6 +21,14 @@ export function moduleTitle(module: {
   return `${skill} · Bài ${first}${last === first ? '' : `–${last}`}`;
 }
 
+export function assessmentDuration(seconds: number | null) {
+  if (seconds === null) return 'Không giới hạn';
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  if (!minutes) return rest + ' giây';
+  return minutes + ' phút' + (rest ? ' ' + rest + ' giây' : '');
+}
+
 export function assessmentTitle(title: string) {
   const exercise = /^RD [123]\.(\d{2}) - (.+) - Exercise$/.exec(title);
   if (exercise) return `Bài ${Number(exercise[1])} · ${exercise[2]}`;

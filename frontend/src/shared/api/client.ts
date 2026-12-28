@@ -19,9 +19,11 @@ export class ApiFailure extends Error {
 
 const http = axios.create({ baseURL: '/api/v1', withCredentials: true, timeout: 15000 });
 let csrf: string | undefined;
+let sessionVersion = 0;
 let csrfRequest: Promise<string> | undefined;
 
 export function resetCsrf() {
+  sessionVersion++;
   csrf = undefined;
   csrfRequest = undefined;
 }
@@ -29,23 +31,29 @@ export function resetCsrf() {
 export async function getCsrf(): Promise<string> {
   if (csrf) return csrf;
   if (!csrfRequest) {
+    const version = sessionVersion;
     csrfRequest = request<Schema<'CsrfResponse'>>('/auth/csrf')
       .then((data) => {
+        if (version !== sessionVersion) throw new axios.CanceledError('Session changed');
         csrf = data.csrfToken;
         return csrf;
       })
       .finally(() => {
-        csrfRequest = undefined;
+        if (version === sessionVersion) csrfRequest = undefined;
       });
   }
   return csrfRequest;
 }
 
 export async function request<T>(path: string, config: AxiosRequestConfig = {}): Promise<T> {
+  const version = sessionVersion;
   try {
-    return (await http.request<T>({ url: path, ...config })).data;
+    const result = await http.request<T>({ url: path, ...config });
+    if (version !== sessionVersion) throw new axios.CanceledError('Session changed');
+    return result.data;
   } catch (cause) {
     if (axios.isCancel(cause)) throw cause;
+    if (version !== sessionVersion) throw new axios.CanceledError('Session changed');
     if (axios.isAxiosError<Schema<'Error'> & { import?: Schema<'ImportOutcome'> }>(cause)) {
       const status = cause.response?.status || 0;
       const body = cause.response?.data;

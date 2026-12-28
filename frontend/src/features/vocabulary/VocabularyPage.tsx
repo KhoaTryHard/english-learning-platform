@@ -1,3 +1,4 @@
+import { useToast } from '../../shared/ui/Primitives';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -5,7 +6,6 @@ import { LayoutGroup, motion } from 'motion/react';
 import {
   ArrowLeft,
   BookOpen,
-  Check,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -31,6 +31,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { useAnkiStore } from './ankiStore';
 import type { AnkiBucket, AnkiMap } from './ankiStore';
 import { removeWord, saveWord } from './collectionWrites';
+import { normalizeText, savedWordKey, uniqueSavedWords, wordKey } from './wordIdentity';
 
 type SavedWord = Schema<'SavedVocabulary'>;
 type DeckScope = 'all' | AnkiBucket;
@@ -103,15 +104,12 @@ interface AnkiColumnProps {
   titleId: string;
   title: string;
   emptyText: string;
-  reviewButtonLabel: string;
   items: SavedWord[];
   page: number;
-  playableCount: number;
   records: AnkiMap;
   hideMeaning: boolean;
   busyId?: string;
   onToggleMeaning: () => void;
-  onReviewBucket: () => void;
   onReviewWord: (vocabularyId: string) => void;
   onMoveWord: (vocabularyId: string, target: AnkiBucket) => void;
   onRemoveWord: (vocabularyId: string) => void;
@@ -122,15 +120,12 @@ function AnkiColumn({
   titleId,
   title,
   emptyText,
-  reviewButtonLabel,
   items,
   page,
-  playableCount,
   records,
   hideMeaning,
   busyId,
   onToggleMeaning,
-  onReviewBucket,
   onReviewWord,
   onMoveWord,
   onRemoveWord,
@@ -165,16 +160,6 @@ function AnkiColumn({
             )}
             {hideMeaning ? 'Hiện nghĩa' : 'Ẩn nghĩa'}
           </button>
-          {bucket !== 'all' && (
-            <button
-              type="button"
-              className="button secondary sm"
-              disabled={!playableCount}
-              onClick={onReviewBucket}
-            >
-              {reviewButtonLabel}
-            </button>
-          )}
         </div>
       </div>
 
@@ -231,9 +216,7 @@ function AnkiColumn({
                 {!playable ? (
                   <p className="notice">Từ này hiện chưa có đủ thông tin. Bạn vẫn có thể bỏ lưu.</p>
                 ) : hideMeaning ? (
-                  <p className="muted">
-                    Đã ẩn nghĩa — bấm “Hiện nghĩa” hoặc “Ôn thẻ này” để tự kiểm tra.
-                  </p>
+                  <p className="muted">Đã ẩn nghĩa</p>
                 ) : (
                   <div className="saved-word-detail">
                     <p className="saved-word-meaning">{word.content.meaning}</p>
@@ -298,13 +281,14 @@ function VocabularyCollection({ userId }: { userId: string }) {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState<string>();
   const [importing, setImporting] = useState(false);
-  const [importNotice, setImportNotice] = useState('');
+  const toast = useToast();
   const [error, setError] = useState<unknown>();
 
   const [studying, setStudying] = useState(false);
   const [filter, setFilter] = useState<DeckScope>('all');
   const [scope, setScope] = useState<DeckScope>('all');
   const [roundIds, setRoundIds] = useState<string[] | null>(null);
+  const [singleWordId, setSingleWordId] = useState<string>();
   const [cursor, setCursor] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -333,12 +317,23 @@ function VocabularyCollection({ userId }: { userId: string }) {
 
   async function remove(id: string) {
     const signal = lifetime.current?.signal;
-    if (!signal || signal.aborted) return;
+    if (!signal || signal.aborted || !list.data) return;
+    const target = list.data.find((w) => w.vocabularyId === id);
+    if (!target) return;
+    const copies = list.data.filter((w) => savedWordKey(w) === savedWordKey(target));
     setBusy(id);
     setError(undefined);
     try {
-      await removeWord(id, signal);
+      const results = await Promise.allSettled(
+        copies.map((w) => removeWord(w.vocabularyId, signal)),
+      );
       signal.throwIfAborted();
+      const failed = results.find((r) => r.status === 'rejected');
+      if (failed) {
+        list.retry();
+        throw failed.reason;
+      }
+      toast.push('Đã bỏ lưu từ khỏi sổ từ.', 'success');
       list.retry();
     } catch (e) {
       if (!signal.aborted) setError(e);
@@ -352,39 +347,56 @@ function VocabularyCollection({ userId }: { userId: string }) {
     if (!signal || signal.aborted || importing || !list.data) return;
     setImporting(true);
     setError(undefined);
-    setImportNotice('');
+
     try {
       if (learning.error) throw learning.error;
       const courseId = learning.course?.courseId;
       if (!courseId) {
-        setImportNotice('Hãy chọn khóa học trước khi nạp từ vựng.');
+        toast.push('Chọn khóa học để thêm từ vựng.');
         return;
       }
-      const existing = new Set(list.data.map((w) => w.vocabularyId));
+      const existing = new Set(list.data.map(savedWordKey));
+      const existingIds = new Set(list.data.map((w) => w.vocabularyId));
       const tree = await loadCourseTree(courseId, signal);
       signal.throwIfAborted();
       const lessonIds = tree.modules.flatMap((m) => m.lessons.map((l) => l.lessonId));
       const lessons = await Promise.all(lessonIds.map((id) => api.lesson(id, signal)));
       signal.throwIfAborted();
-      const toSave = new Set<string>();
+      const toSave = new Map<string, string>();
       for (const lesson of lessons) {
         for (const word of lesson.vocabulary) {
-          if (!existing.has(word.vocabularyId)) toSave.add(word.vocabularyId);
+          const key = wordKey(word);
+          if (existingIds.has(word.vocabularyId) || existing.has(key) || toSave.has(key)) continue;
+          toSave.set(key, word.vocabularyId);
         }
       }
       if (!toSave.size) {
-        setImportNotice(
-          `Tất cả từ vựng trong khóa ${learning.course?.name} đã nằm trong sổ từ của bạn.`,
+        toast.push(`Sổ từ đã có đủ từ vựng của khóa ${learning.course?.name}.`);
+        return;
+      }
+      const results = await Promise.allSettled(
+        [...toSave.values()].map((id) => saveWord(id, signal)),
+      );
+      signal.throwIfAborted();
+      const added = results.filter((r) => r.status === 'fulfilled').length;
+      if (added !== results.length) {
+        list.retry();
+        toast.push(
+          'Đã xác nhận lưu ' +
+            added +
+            '/' +
+            results.length +
+            ' từ. Hãy kiểm tra sổ từ trước khi thử lại.',
+          'warning',
         );
         return;
       }
-      await Promise.all([...toSave].map((id) => saveWord(id, signal)));
-      signal.throwIfAborted();
       setRoundIds(null);
+      setSingleWordId(undefined);
       setCursor(0);
       setFlipped(false);
       setRoundStats({ learning: 0, remembered: 0 });
-      setImportNotice(`Đã nạp thêm ${toSave.size} từ vựng từ khóa ${learning.course?.name}.`);
+      toast.push(`Đã thêm ${toSave.size} từ của khóa ${learning.course?.name}.`, 'success');
       list.retry();
     } catch (e) {
       if (!signal.aborted) setError(e);
@@ -396,7 +408,7 @@ function VocabularyCollection({ userId }: { userId: string }) {
   if (list.loading) return <Loading />;
   if (list.error) return <ErrorState error={list.error} retry={list.retry} />;
 
-  const allSaved = list.data!;
+  const allSaved = uniqueSavedWords(list.data!, records);
   const playableAll = allSaved.filter(isPlayable);
   const playableLearning = playableAll.filter(
     (v) => records[v.vocabularyId]?.bucket !== 'remembered',
@@ -425,20 +437,18 @@ function VocabularyCollection({ userId }: { userId: string }) {
       ? activeDeck[Math.min(cursor, activeDeck.length - 1)]
       : undefined;
 
-  function startRound(nextScope: DeckScope, focusWordId?: string, shuffle = false) {
+  function startRound(nextScope: DeckScope, onlyWordId?: string) {
     const baseCards =
       nextScope === 'learning'
         ? playableLearning
         : nextScope === 'remembered'
           ? playableRemembered
           : playableAll;
-    const baseIds = baseCards.map((v) => v.vocabularyId);
-    const ids = shuffle ? shuffleIds(baseIds) : baseIds;
-    const startIndex = focusWordId ? Math.max(0, ids.indexOf(focusWordId)) : 0;
     setStudying(true);
     setScope(nextScope);
-    setRoundIds(ids);
-    setCursor(startIndex);
+    setRoundIds(onlyWordId ? [onlyWordId] : baseCards.map((v) => v.vocabularyId));
+    setSingleWordId(onlyWordId);
+    setCursor(0);
     setFlipped(false);
     setDirection(1);
     setLastAction('step');
@@ -505,13 +515,13 @@ function VocabularyCollection({ userId }: { userId: string }) {
     }
   }
 
-  const normalizedSearch = search.toLocaleLowerCase('vi');
+  const normalizedSearch = normalizeText(search);
   const filteredWords = allSaved.filter((word) => {
     const bucket = records[word.vocabularyId]?.bucket ?? 'learning';
     if (filter !== 'all' && bucket !== filter) return false;
-    return `${word.content?.word || ''} ${word.content?.meaning || ''}`
-      .toLocaleLowerCase('vi')
-      .includes(normalizedSearch);
+    return normalizeText(`${word.content?.word || ''} ${word.content?.meaning || ''}`).includes(
+      normalizedSearch,
+    );
   });
   const pages = Math.ceil(filteredWords.length / WORDS_PER_PAGE);
   const page = Math.max(1, Math.min(wordPage, pages));
@@ -526,25 +536,12 @@ function VocabularyCollection({ userId }: { userId: string }) {
   const selectedPlayableCount = (
     filter === 'all' ? playableAll : filter === 'learning' ? playableLearning : playableRemembered
   ).length;
-  const filterLabel =
-    filter === 'learning' ? 'Chưa nhớ' : filter === 'remembered' ? 'Đã nhớ' : 'Tất cả';
 
   return (
     <>
-      {!studying && (
-        <PageHeading eyebrow="SỔ TỪ VỰNG & FLASHCARD" title="Từ vựng của tôi">
-          Xem các từ đã lưu hoặc chọn Học để ôn bằng flashcard.
-        </PageHeading>
-      )}
+      {!studying && <PageHeading title="Từ vựng của tôi" />}
 
       <FormError error={error} />
-      {!studying && importNotice && (
-        <p className="notice success" role="status">
-          <Check size={17} aria-hidden="true" />
-          <span>{importNotice}</span>
-        </p>
-      )}
-
       {allSaved.length > 0 && !studying && (
         <section className="panel vocab-hub stack" aria-label="Bộ từ">
           <div className="between vocab-hub-bar">
@@ -593,7 +590,7 @@ function VocabularyCollection({ userId }: { userId: string }) {
                 onClick={() => startRound(filter)}
               >
                 <Sparkles size={16} aria-hidden="true" />
-                Học
+                Học Flashcard
               </button>
             </div>
             <button
@@ -603,13 +600,41 @@ function VocabularyCollection({ userId }: { userId: string }) {
               onClick={() => void importFromCourses()}
             >
               <Download size={16} aria-hidden="true" />
-              {importing ? 'Đang nạp…' : 'Nạp thêm từ khóa học'}
+              {importing ? 'Đang thêm…' : 'Lấy từ vựng từ khóa học'}
             </button>
           </div>
-          <p className="muted">
-            Đang xem <strong>{filterLabel}</strong> ({selectedPlayableCount} từ khả dụng) · Bấm{' '}
-            <strong>Học</strong> để mở Flashcard lật thẻ.
-          </p>
+          <div className="vocab-toolbar" ref={toolbarRef}>
+            <div className="search-field-wrap">
+              <label htmlFor="vocab-search" className="sr-only">
+                Tìm từ đã lưu
+              </label>
+              <div className="input-shell has-trailing">
+                <Search size={17} className="input-icon" aria-hidden="true" />
+                <input
+                  id="vocab-search"
+                  placeholder="Tìm từ hoặc nghĩa…"
+                  value={search}
+                  onChange={(e) => changeSearch(e.target.value)}
+                />
+                {search && (
+                  <button
+                    type="button"
+                    className="input-trailing-btn"
+                    aria-label="Xóa từ khóa tìm kiếm"
+                    onClick={() => changeSearch('')}
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+            <WordPagination
+              page={page}
+              pages={pages}
+              onChange={showWordList}
+              label="Phân trang đầu danh sách"
+            />
+          </div>
         </section>
       )}
 
@@ -647,7 +672,7 @@ function VocabularyCollection({ userId }: { userId: string }) {
                     ['remembered', 'Đã nhớ', playableRemembered.length],
                   ] as const
                 ).map(([key, label, count]) => {
-                  const active = scope === key;
+                  const active = !singleWordId && scope === key;
                   return (
                     <button
                       key={key}
@@ -686,8 +711,8 @@ function VocabularyCollection({ userId }: { userId: string }) {
               <button
                 type="button"
                 className="button secondary sm"
-                disabled={!scopeCards.length}
-                onClick={() => startRound(scope)}
+                disabled={!singleWordId && !scopeCards.length}
+                onClick={() => startRound(scope, singleWordId)}
               >
                 <RotateCcw size={15} aria-hidden="true" />
                 Ôn lại từ đầu
@@ -696,7 +721,7 @@ function VocabularyCollection({ userId }: { userId: string }) {
           </div>
 
           {!activeDeck.length ? (
-            <Empty title="Chưa có từ khả dụng trong bộ thẻ này.">
+            <Empty title="Chưa có từ để ôn trong bộ thẻ này.">
               <button type="button" className="button secondary" onClick={() => startRound('all')}>
                 Chuyển sang Tất cả ({playableAll.length})
               </button>
@@ -723,9 +748,9 @@ function VocabularyCollection({ userId }: { userId: string }) {
                 <button
                   type="button"
                   className="button secondary"
-                  onClick={() => startRound(scope)}
+                  onClick={() => startRound(scope, singleWordId)}
                 >
-                  Học lại bộ thẻ này
+                  {singleWordId ? 'Ôn lại thẻ này' : 'Học lại bộ thẻ này'}
                 </button>
               </div>
             </motion.div>
@@ -756,9 +781,7 @@ function VocabularyCollection({ userId }: { userId: string }) {
                     }}
                   >
                     <span className="between flashcard-card-meta">
-                      <span className="eyebrow">
-                        {flipped ? 'MẶT SAU · NGHĨA & VÍ DỤ' : 'MẶT TRƯỚC · TIẾNG ANH'}
-                      </span>
+                      <span className="eyebrow">{flipped ? 'Nghĩa và ví dụ' : 'Tiếng Anh'}</span>
                       <Badge
                         tone={
                           activeEntry?.bucket === 'remembered'
@@ -890,41 +913,6 @@ function VocabularyCollection({ userId }: { userId: string }) {
         </section>
       )}
 
-      {!studying && allSaved.length > 0 && (
-        <div className="vocab-toolbar" ref={toolbarRef}>
-          <div className="search-field-wrap">
-            <label htmlFor="vocab-search" className="sr-only">
-              Tìm từ đã lưu
-            </label>
-            <div className="input-shell has-trailing">
-              <Search size={17} className="input-icon" aria-hidden="true" />
-              <input
-                id="vocab-search"
-                placeholder="Tìm từ hoặc nghĩa…"
-                value={search}
-                onChange={(e) => changeSearch(e.target.value)}
-              />
-              {search && (
-                <button
-                  type="button"
-                  className="input-trailing-btn"
-                  aria-label="Xóa từ khóa tìm kiếm"
-                  onClick={() => changeSearch('')}
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          </div>
-          <WordPagination
-            page={page}
-            pages={pages}
-            onChange={showWordList}
-            label="Phân trang đầu danh sách"
-          />
-        </div>
-      )}
-
       {!studying &&
         (!allSaved.length || (search && !filteredWords.length) ? (
           <Empty title={search ? 'Không tìm thấy từ phù hợp.' : 'Bạn chưa lưu từ nào.'}>
@@ -941,11 +929,11 @@ function VocabularyCollection({ userId }: { userId: string }) {
                   onClick={() => void importFromCourses()}
                 >
                   <Download size={16} aria-hidden="true" />
-                  {importing ? 'Đang nạp…' : 'Nạp từ vựng từ khóa học để học Flashcard'}
+                  {importing ? 'Đang thêm…' : 'Lấy từ vựng từ khóa học'}
                 </button>
                 <Link className="button secondary" to="/courses">
                   <BookOpen size={16} aria-hidden="true" />
-                  Mở bài học và chọn “Lưu từ” →
+                  Mở khóa học →
                 </Link>
               </div>
             )}
@@ -959,15 +947,12 @@ function VocabularyCollection({ userId }: { userId: string }) {
                   titleId="anki-col-all"
                   title="Tất cả từ đã lưu"
                   emptyText="Chưa có từ đã lưu."
-                  reviewButtonLabel="Học"
                   items={filteredWords}
                   page={page}
-                  playableCount={playableAll.length}
                   records={records}
                   hideMeaning={hideAllMeaning}
                   busyId={busy}
                   onToggleMeaning={() => setHideAllMeaning((v) => !v)}
-                  onReviewBucket={() => startRound('all')}
                   onReviewWord={(id) => startRound('all', id)}
                   onMoveWord={mark}
                   onRemoveWord={(id) => void remove(id)}
@@ -978,16 +963,13 @@ function VocabularyCollection({ userId }: { userId: string }) {
                   bucket="learning"
                   titleId="anki-col-learning"
                   title="Chưa nhớ"
-                  emptyText="Tuyệt vời! Hiện không còn từ nào trong mục Chưa nhớ."
-                  reviewButtonLabel="Ôn lại mục Chưa nhớ"
+                  emptyText="Không còn từ cần ôn."
                   items={filteredWords}
                   page={page}
-                  playableCount={playableLearning.length}
                   records={records}
                   hideMeaning={hideLearningMeaning}
                   busyId={busy}
                   onToggleMeaning={() => setHideLearningMeaning((v) => !v)}
-                  onReviewBucket={() => startRound('learning')}
                   onReviewWord={(id) => startRound('learning', id)}
                   onMoveWord={(id, target) => mark(id, target)}
                   onRemoveWord={(id) => void remove(id)}
@@ -998,16 +980,13 @@ function VocabularyCollection({ userId }: { userId: string }) {
                   bucket="remembered"
                   titleId="anki-col-remembered"
                   title="Đã nhớ"
-                  emptyText="Chưa có từ nào được đánh dấu Đã nhớ. Bấm “Học” để ôn bằng Flashcard hoặc chọn “Đánh dấu Đã nhớ” ở mục Chưa nhớ."
-                  reviewButtonLabel="Ôn lại mục Đã nhớ"
+                  emptyText="Đánh dấu “Đã nhớ” khi ôn để thêm từ vào đây."
                   items={filteredWords}
                   page={page}
-                  playableCount={playableRemembered.length}
                   records={records}
                   hideMeaning={hideRememberedMeaning}
                   busyId={busy}
                   onToggleMeaning={() => setHideRememberedMeaning((v) => !v)}
-                  onReviewBucket={() => startRound('remembered')}
                   onReviewWord={(id) => startRound('remembered', id)}
                   onMoveWord={(id, target) => mark(id, target)}
                   onRemoveWord={(id) => void remove(id)}

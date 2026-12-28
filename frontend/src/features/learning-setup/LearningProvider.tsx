@@ -77,7 +77,6 @@ export function LearningProvider({
         setup: setup.data && {
           ...setup.data,
           courseId: active?.courseId ?? null,
-          levelId: active?.levelId ?? null,
         },
         enrollments,
         enrolledCourses,

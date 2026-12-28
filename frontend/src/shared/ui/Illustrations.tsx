@@ -173,18 +173,19 @@ export function AuthHeroIllustration() {
         fontWeight="600"
         fontFamily="Be Vietnam Pro, sans-serif"
       >
-        Hoàn thành bài tập · Tiến bộ mỗi ngày
+        Bài tập cuối bài
       </text>
       <rect x="336" y="159" width="52" height="20" rx="10" fill="rgba(20,184,166,0.24)" />
       <text
-        x="348"
+        x="362"
+        textAnchor="middle"
         y="173"
         fill="#5EEAD4"
         fontSize="10.5"
         fontWeight="700"
         fontFamily="Be Vietnam Pro, sans-serif"
       >
-        SẴN SÀNG
+        8/10
       </text>
     </svg>
   );

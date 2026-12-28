@@ -13,6 +13,7 @@ import {
   Loader2,
   Send,
 } from 'lucide-react';
+import { UserFacingError } from '../../shared/ui/messages';
 import type { Schema } from '../../shared/api/client';
 import { useCourseEnrollment } from '../learning-setup/LearningProvider';
 import { api } from '../../shared/api/platform';
@@ -43,6 +44,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
   const [submitting, setSubmitting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState<unknown>();
+  const [submitError, setSubmitError] = useState<UserFacingError>();
   const [syncError, setSyncError] = useState<unknown>();
   const [clock, setClock] = useState(() => {
     const now = performance.now();
@@ -105,6 +107,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
     try {
       accept(await api.attempt(initial.attemptId));
       setSyncError(undefined);
+      setSubmitError(undefined);
     } catch (e) {
       setSyncError(e);
     }
@@ -182,7 +185,17 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
       setError(undefined);
       accept(saved);
       if (!saved.result) {
-        const result = await api.submit(initial.attemptId);
+        let result;
+        try {
+          result = await api.submit(initial.attemptId);
+        } catch {
+          setSubmitError(
+            new UserFacingError(
+              'Đã lưu đáp án nhưng chưa xác nhận được kết quả nộp bài. Chọn “Cập nhật bài làm” để kiểm tra trước khi nộp lại.',
+            ),
+          );
+          return;
+        }
         navigate(`/results/${result.resultId}`, { replace: true });
       }
     } catch (e) {
@@ -199,7 +212,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
   if (!question)
     return (
       <ErrorState
-        error={new Error('Lượt làm không có câu hỏi hợp lệ.')}
+        error={new UserFacingError('Lượt làm không có câu hỏi hợp lệ.')}
         retry={() => void synchronize()}
       />
     );
@@ -247,9 +260,9 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
         <aside className="panel question-navigation">
           <div className="between">
             <h2>Câu hỏi</h2>
-            <Badge tone="neutral">
-              {answers.length}/{attempt.questions.length}
-            </Badge>
+            {unansweredIndices.length > 0 && (
+              <Badge tone="neutral">Còn {unansweredIndices.length} câu</Badge>
+            )}
           </div>
 
           <LayoutGroup id="attempt-grid">
@@ -282,10 +295,6 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
             </nav>
           </LayoutGroup>
 
-          <p className="muted">
-            {answers.length} đã trả lời · {attempt.questions.length - answers.length} còn lại
-          </p>
-
           <div className="question-legend" aria-hidden="true">
             <span>
               <i className="legend-dot current" /> Đang chọn
@@ -298,27 +307,29 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
             </span>
           </div>
 
-          <p
-            role="status"
-            className={`save-status ${pending ? 'saving' : error ? 'failed' : 'synced'}`}
-          >
-            {pending ? (
-              <>
-                <Loader2 size={14} className="spin-icon" aria-hidden="true" />
-                Đang lưu đáp án…
-              </>
-            ) : error ? (
-              <>
-                <CloudOff size={14} aria-hidden="true" />
-                Đáp án mới chưa lưu.
-              </>
-            ) : (
-              <>
-                <CloudCheck size={14} aria-hidden="true" />
-                Đáp án đã được lưu.
-              </>
-            )}
-          </p>
+          {!!(answers.length || pending || error) && (
+            <p
+              role="status"
+              className={`save-status ${pending ? 'saving' : error ? 'failed' : 'synced'}`}
+            >
+              {pending ? (
+                <>
+                  <Loader2 size={14} className="spin-icon" aria-hidden="true" />
+                  Đang lưu đáp án…
+                </>
+              ) : error ? (
+                <>
+                  <CloudOff size={14} aria-hidden="true" />
+                  Đáp án mới chưa lưu.
+                </>
+              ) : (
+                <>
+                  <CloudCheck size={14} aria-hidden="true" />
+                  Đáp án đã được lưu.
+                </>
+              )}
+            </p>
+          )}
 
           <Link className="text-button" to={`/assessments/${attempt.assessmentId}`}>
             <ArrowLeft size={14} aria-hidden="true" />
@@ -350,7 +361,10 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
 
             <QuestionPrompt content={question.content} />
 
-            <fieldset className="answer-options" disabled={submitting || expired || terminal}>
+            <fieldset
+              className="answer-options"
+              disabled={submitting || expired || terminal || !!submitError}
+            >
               <legend className="sr-only">Đáp án câu {index + 1}</legend>
               {question.questionType === 'SINGLE_CHOICE'
                 ? question.options.map((option, i) => {
@@ -415,19 +429,20 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
             </fieldset>
           </motion.section>
 
-          <FormError error={error} />
-          <FormError error={syncError} />
+          <FormError error={error || syncError || submitError} />
 
-          {!!(error || syncError) && (
+          {!!(error || syncError || submitError) && (
             <div className="inline-actions">
-              <button
-                type="button"
-                className="button secondary"
-                disabled={submitting || pending > 0 || expired}
-                onClick={() => void persist(answers)}
-              >
-                Lưu lại đáp án
-              </button>
+              {!!error && (
+                <button
+                  type="button"
+                  className="button secondary"
+                  disabled={submitting || pending > 0 || expired}
+                  onClick={() => void persist(answers)}
+                >
+                  Lưu lại đáp án
+                </button>
+              )}
               <button type="button" className="button secondary" onClick={() => void synchronize()}>
                 Cập nhật bài làm
               </button>
@@ -459,7 +474,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
             <button
               type="button"
               className="button"
-              disabled={submitting || terminal || expired}
+              disabled={submitting || terminal || expired || !!submitError}
               onClick={() => setConfirmOpen(true)}
             >
               <Send size={15} aria-hidden="true" />
@@ -467,20 +482,20 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
             </button>
           </div>
 
-          <p className="muted" role={expired ? 'status' : undefined}>
-            {expired
-              ? 'Thời gian đã hết. Bài làm được chấm theo những đáp án bạn đã lưu.'
-              : attempt.deadlineAt === null
-                ? 'Có thể làm lại không giới hạn. Mỗi lượt hợp lệ được lưu kết quả riêng.'
-                : 'Khi hết giờ, bài sẽ được chấm theo những đáp án bạn đã lưu. Tải lại trang không làm lại thời gian.'}
-          </p>
+          {attempt.deadlineAt !== null && (
+            <p className="muted" role={expired ? 'status' : undefined}>
+              {expired
+                ? 'Hết giờ. Bài được chấm theo đáp án đã lưu.'
+                : 'Khi hết giờ, chỉ các đáp án đã lưu được chấm.'}
+            </p>
+          )}
         </div>
       </main>
 
       <ConfirmDialog
         open={confirmOpen}
         title="Xác nhận nộp bài?"
-        description={`Bạn đã trả lời ${answers.length}/${attempt.questions.length} câu hỏi. Sau khi nộp, bài làm sẽ kết thúc và bạn sẽ xem được kết quả.`}
+        description="Bạn không thể sửa đáp án sau khi nộp."
         confirmLabel={submitting ? 'Đang nộp bài…' : 'Xác nhận nộp bài'}
         cancelLabel="Quay lại làm bài"
         busy={submitting}
@@ -493,7 +508,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
               <AlertTriangle size={18} aria-hidden="true" />
               <strong>Còn {unansweredIndices.length} câu hỏi chưa trả lời</strong>
             </div>
-            <p className="muted">Nhấn vào số câu bên dưới để quay lại kiểm tra trước khi nộp:</p>
+            <p className="muted">Chọn số câu để quay lại.</p>
             <div className="unanswered-chips">
               {unansweredIndices.map((qIdx) => (
                 <button
@@ -513,7 +528,7 @@ export function AttemptEditor({ initial }: { initial: Schema<'Attempt'> }) {
         ) : (
           <div className="all-answered-notice">
             <CheckCircle2 size={18} aria-hidden="true" />
-            <span>Bạn đã chọn đáp án cho tất cả {attempt.questions.length} câu hỏi.</span>
+            <span>Đã trả lời đủ {attempt.questions.length} câu hỏi.</span>
           </div>
         )}
       </ConfirmDialog>

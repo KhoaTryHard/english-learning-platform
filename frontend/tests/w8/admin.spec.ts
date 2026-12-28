@@ -38,7 +38,10 @@ test('Assessment authoring and Statistics error/filter/keyboard states (MOCK con
       totalElements: items.length,
       totalPages: items.length ? 1 : 0,
     });
-    if (p === '/me/profile') {
+    if (p === '/auth/me') {
+      status = loggedIn ? 200 : 401;
+      data = loggedIn ? profile : { code: 'AUTH_REQUIRED', message: 'Admin session fixture' };
+    } else if (p === '/me/profile') {
       status = loggedIn ? 403 : 401;
       data = { code: 'AUTH_REQUIRED', message: 'Admin session fixture' };
     } else if (p === '/auth/csrf') data = { csrfToken: 'w8-mock-csrf' };
@@ -48,8 +51,6 @@ test('Assessment authoring and Statistics error/filter/keyboard states (MOCK con
     } else if (p.startsWith('/admin/users/')) data = profile;
     else if (p === '/admin/courses')
       data = paged([{ courseId: id(1), name: 'Khóa W8 MOCK', published: true }]);
-    else if (p === `/admin/courses/${id(1)}/levels`)
-      data = paged([{ courseId: id(1), levelId: id(2), name: 'A1' }]);
     else if (p === '/admin/lessons')
       data = paged([
         {
@@ -86,7 +87,6 @@ test('Assessment authoring and Statistics error/filter/keyboard states (MOCK con
           courses: [
             {
               courseId: id(1),
-              levelId: url.searchParams.get('levelId'),
               currentLearnerCount: 2,
               averageProgressPercent: null,
               completedLessonCount: 1,
@@ -121,15 +121,14 @@ test('Assessment authoring and Statistics error/filter/keyboard states (MOCK con
   await page.goto('/admin/statistics');
   await expect(page.getByText('Tiến độ trung bình: Chưa đủ dữ liệu')).toBeVisible();
   await page.getByRole('combobox', { name: 'Khóa học', exact: true }).selectOption(id(1));
-  await page.getByRole('combobox', { name: 'Trình độ' }).selectOption(id(2));
   await page.getByRole('button', { name: 'Áp dụng bộ lọc' }).click();
-  await expect.poll(() => queries.some((q) => q.includes(`levelId=${id(2)}`))).toBe(true);
+  await expect.poll(() => queries.some((q) => q.includes(`courseId=${id(1)}`))).toBe(true);
   await expect(page.getByText('Điểm Quiz/Test trung bình: 0%')).toBeVisible();
   await page.screenshot({ path: info.outputPath('statistics.png'), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   statsDown = true;
   await page.getByRole('button', { name: 'Làm mới thống kê' }).click();
-  await expect(page.getByText('Nguồn MOCK tạm ngừng')).toBeVisible();
+  await expect(page.getByText('Vui lòng thử lại sau ít phút.')).toBeVisible();
   await expect(page.getByText('Điểm Quiz/Test trung bình: 0%')).toHaveCount(0);
   statsDown = false;
   await page.getByRole('button', { name: 'Thử lại' }).click();

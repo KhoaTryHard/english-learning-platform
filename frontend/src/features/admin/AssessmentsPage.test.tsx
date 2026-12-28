@@ -21,6 +21,8 @@ beforeEach(() => {
     questions: [],
   };
   server.use(
+    http.get('*/api/v1/admin/courses/:id', () => HttpResponse.json(courses[0])),
+    http.get('*/api/v1/admin/lessons/:id', () => HttpResponse.json(lessons[0])),
     http.get('*/api/v1/admin/assessments', () =>
       HttpResponse.json({ items: [detail], page: 0, size: 100, totalElements: 1, totalPages: 1 }),
     ),
@@ -84,6 +86,8 @@ it('preserves false answer and server-generated question identity with POST then
   await user.clear(screen.getByLabelText('Điểm'));
   await user.type(screen.getByLabelText('Điểm'), '0.001');
   await user.click(screen.getByRole('button', { name: 'Lưu câu hỏi' }));
+  await screen.findByText('Đã lưu câu hỏi.');
+  await screen.findByText('0.001 điểm');
   await waitFor(() => expect(writes).toHaveLength(2));
   expect(writes[0]).toMatchObject({ method: 'POST', body: { correctAnswer: false, points: 1 } });
   expect(writes[1]).toMatchObject({
@@ -112,7 +116,7 @@ it('keeps invalid readiness draft on 409 and locks navigation during the write',
   await user.click(screen.getByRole('button', { name: 'Lưu cấu hình' }));
   expect(screen.getByRole('button', { name: 'Tạo bài mới' })).toBeDisabled();
   expect(screen.getByRole('button', { name: 'Đóng chỉnh sửa' })).toBeDisabled();
-  expect(await screen.findByText('Cần câu hỏi hợp lệ')).toBeInTheDocument();
+  expect(await screen.findByText('Cần ít nhất một câu hỏi hợp lệ.')).toBeInTheDocument();
   expect(patch).toEqual({ title: detail.title, timeLimitSeconds: null, ready: true });
   expect(screen.getByRole('dialog')).toBeVisible();
   expect(screen.getByRole('table')).toBeInTheDocument();

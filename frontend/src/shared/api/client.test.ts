@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { server, demoStore } from '../../../tests/setup';
 import { DEMO_EMAIL, DEMO_PASSWORD } from '../../mocks/data';
 import { api } from './platform';
-import { allPages, ApiFailure, getCsrf, request } from './client';
+import { allPages, ApiFailure, getCsrf, request, resetCsrf } from './client';
 
 it('preserves the import rejection summary and trace ID from an HTTP error', async () => {
   const summary = {
@@ -107,4 +107,24 @@ it('preserves HTTP 403 separately from unauthenticated 401', async () => {
   }
   expect(failure).toBeInstanceOf(ApiFailure);
   expect(failure).toMatchObject({ status: 403, code: 'FORBIDDEN' });
+});
+
+it('ignores a stale 401 from a previous session', async () => {
+  let expired = false;
+  const onExpire = () => {
+    expired = true;
+  };
+  window.addEventListener('linguatrack:session-expired', onExpire);
+  try {
+    server.use(
+      http.get('*/api/v1/me/profile', () => {
+        resetCsrf();
+        return HttpResponse.json({}, { status: 401 });
+      }),
+    );
+    await expect(api.profile()).rejects.toMatchObject({ code: 'ERR_CANCELED' });
+    expect(expired).toBe(false);
+  } finally {
+    window.removeEventListener('linguatrack:session-expired', onExpire);
+  }
 });

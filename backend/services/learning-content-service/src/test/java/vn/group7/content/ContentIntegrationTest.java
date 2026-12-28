@@ -89,7 +89,6 @@ class ContentIntegrationTest {
     db.run("DELETE FROM learning_content");
     db.run("DELETE FROM lesson");
     db.run("DELETE FROM course_module");
-    db.run("DELETE FROM level");
     db.run("DELETE FROM course");
     course = (UUID) store.create("courses", Map.of("name", "English")).get("courseId");
     module =

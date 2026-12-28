@@ -14,13 +14,23 @@ import org.springframework.util.backoff.*;
 @ConditionalOnProperty(name = "progress.kafka.enabled", havingValue = "true")
 public class KafkaConfiguration {
   @Bean
-  NewTopic completedTopic() {
+  NewTopic legacyCompletedTopic() {
     return TopicBuilder.name("assessment.completed.v1").partitions(1).replicas(1).build();
   }
 
   @Bean
-  NewTopic completedDeadLetterTopic() {
+  NewTopic legacyCompletedDeadLetterTopic() {
     return TopicBuilder.name("assessment.completed.v1.DLT").partitions(1).replicas(1).build();
+  }
+
+  @Bean
+  NewTopic completedTopic() {
+    return TopicBuilder.name("assessment.completed.v2").partitions(1).replicas(1).build();
+  }
+
+  @Bean
+  NewTopic completedDeadLetterTopic() {
+    return TopicBuilder.name("assessment.completed.v2.DLT").partitions(1).replicas(1).build();
   }
 
   @Bean

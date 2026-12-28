@@ -4,7 +4,7 @@ Foundation BE-P1/P2/K2 cho #4/#16/#17: History, Completion, Progress/Dashboard A
 ProcessedEvent và Kafka consumer idempotent. PostgreSQL 17 triển khai theo hướng
 Assessment. Khoa chấp nhận PostgreSQL17/physical V1/count projection cho foundation
 ngày28/11/2026; dictionary/ERD/cross-review còn lại giữ tại #20.
-Java25/Spring Boot4.0.8, internal auth0.1.1; publicv0.1 giữ nguyên.
+Java25/Spring Boot4.0.8, internal auth0.1.1; API hiện hành dùng v0.3.
 
 ## Build và test độc lập
 
@@ -55,7 +55,7 @@ Kafka mặc định tắt. Để consume thật, bật `KAFKA_ENABLED=true` và 
 Docker: copy `.env.example` thành `.env`, điền password/keys rồi chạy
 `docker compose up --build -d`. Stop giữ volume `progress_data`.
 
-## API theo approved v0.1
+## API v0.3
 
 - `GET /api/v1/me/progress?courseId=<UUID>`: denominator từ Content gồm tất cả
   persisted Lessons, không chỉ published. Course rỗng trả null; source lỗi 503.
@@ -63,18 +63,17 @@ Docker: copy `.env.example` thành `.env`, điền password/keys rồi chạy
   chọn, chỉ lịch sử principal, completedAt giảm dần + historyId ổn định.
 - `GET /api/v1/me/dashboard`: User setup + own Progress + tối đa 5 recentHistory;
   chưa setup thì progress=null. Không thêm Goal/recommendation.
-- `GET /api/v1/admin/statistics?courseId=<UUID>&levelId=<UUID>`: chỉ ADMIN qua
-  signed Gateway assertion. Hai filter tùy chọn; Level cần Course và thuộc Course
-  (400), Course UUID hợp lệ không tồn tại trả 404.
+- `GET /api/v1/admin/statistics?courseId=<UUID>`: chỉ ADMIN qua
+  signed Gateway assertion. Bộ lọc khóa học là tùy chọn. Mã sai định dạng trả 400. Mã hợp lệ nhưng không tồn tại trả 404.
 
 Statistics đọc signed owner APIs User cohort và Content contexts đủ mọi trang
 (size100), gồm BLOCKED/chưa setup và Course/Lesson ẩn. `totalLearners` dùng global
-count nguồn, độc lập filter. Current cohort dùng setup hiện tại; average progress
+count nguồn, độc lập filter. Mỗi khóa tính tất cả học viên đã đăng ký; average progress
 gồm người chưa hoàn thành, denominator là mọi Lesson của Course. Completion count
-dùng unique first-completion Course/Level snapshot, không đổi khi Learner đổi setup.
+dùng unique first-completion Course snapshot, không đổi khi Learner đổi setup.
 Attempt counts và Quiz/Test score sum/count lấy từ Assessment
 `GET /internal/v1/statistics/assessment-results`, gồm retake/TIMEOUT theo snapshot
-lúc start. Mỗi Course nguồn trả một dòng (levelId là filter hoặc null); Course
+lúc start. Mỗi Course nguồn trả một dòng; Course
 không Result được bổ sung từ Content với counts0 và score average null.
 Hai average chỉ làm tròn HALF_UP hai chữ số ở DTO; thiếu cohort/Lesson hoặc không
 Quiz/Test Result trả null. Owner HTTP giữ decimal precision. Lỗi/malformed nguồn,
@@ -106,7 +105,7 @@ History. Dữ liệu projection chỉ tạo từ AssessmentCompleted hợp lệ.
 
 Schema máy đọc là bản sao approved event giữ nguyên bytes. Validator bổ sung
 UUID/time/UTC, key=userId, earned<=max và immutable references trong projection.
-Assessment chịu trách nhiệm xác minh nguồn Course/Level/Lesson khi start; broker
+Assessment chịu trách nhiệm xác minh nguồn Course/Lesson khi start; broker
 ACL là boundary tin cậy producer, không dùng schema như bằng chứng nguồn tồn tại.
 
 ProcessedEvent + History + Exercise-only Completion + count projection commit

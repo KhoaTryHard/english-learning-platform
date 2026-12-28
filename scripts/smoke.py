@@ -6,7 +6,7 @@ import yaml,jsonschema
 ROOT=Path(__file__).resolve().parents[1]
 BASE=os.environ.get('GATEWAY_URL','http://localhost:8080')
 ORIGIN=os.environ.get('FRONTEND_ORIGIN','http://localhost:5173')
-SPEC=yaml.safe_load((ROOT/'docs/contracts/public-v0.1.yaml').read_text(encoding='utf-8'))
+SPEC=yaml.safe_load((ROOT/'contracts/http/public-v0.3.yaml').read_text(encoding='utf-8'))
 OPS={}
 for path,methods in SPEC['paths'].items():
     for method,op in methods.items():
@@ -60,15 +60,28 @@ class Client:
         segments.append(f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{file}"\r\nContent-Type: {mime}\r\n\r\n'.encode()+(ROOT/'docs/fixtures'/file).read_bytes()+f'\r\n--{boundary}--\r\n'.encode())
         return self.request(method,path,b''.join(segments),expected,'multipart/form-data; boundary='+boundary,name if expected==201 else None)
 
+def check_session_and_audio(admin):
+    admin.op('getCurrentSessionProfile')
+    boundary = 'linguatrack-' + uuid.uuid4().hex
+    wav = (ROOT/'docs/fixtures/final-listening-greetings.wav').read_bytes()
+    header = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="greetings.wav"'
+              '\r\nContent-Type: audio/wav\r\n\r\n').encode()
+    body = header + wav + f'\r\n--{boundary}--\r\n'.encode()
+    item = admin.request('POST', OPS['uploadAudio'][1], body, 201,
+                         'multipart/form-data; boundary=' + boundary, operation='uploadAudio')
+    assert admin.op('playAudio', params={'audioId': item['audioId']}) == wav
+
+
 def main():
     learner=Client();learner.csrf_token();email='smoke-'+uuid.uuid4().hex+'@example.com';password='learner-password-12345'
     user=learner.op('register',{'email':email,'password':password,'fullName':'Khoa'})
     learner.login(email,password)
     learner.op('getMyProfile');learner.op('patchMyProfile',{'fullName':None});learner.op('getLearningSetup')
     admin=Client();admin.login(os.environ.get('ADMIN_EMAIL','admin@example.com'),(ROOT/'.secrets/admin_password').read_text().strip())
+    check_session_and_audio(admin)
     admin.op('listUsers',query='?q=smoke&status=ACTIVE');admin.op('getUser',params={'userId':user['userId']});admin.op('patchUser',{'fullName':'Khoa Test'},params={'userId':user['userId']})
     created=admin.op('createCourse',{'name':'Smoke '+uuid.uuid4().hex});admin.op('adminListCourses');admin.op('adminGetCourse',params={'courseId':created['courseId']});admin.op('patchCourse',{'name':'Renamed '+uuid.uuid4().hex},params={'courseId':created['courseId']})
-    seed=json.loads((ROOT/'backend/services/learning-content-service/deploy/course-levels.json').read_text());course=seed['courses'][0]['courseId'];level=seed['levels'][0]['levelId'];admin.op('patchCourse',{'published':True},params={'courseId':course})
+    seed=json.loads((ROOT/'backend/services/learning-content-service/deploy/course-levels.json').read_text());course=seed['courses'][0]['courseId'];admin.op('patchCourse',{'published':True},params={'courseId':course})
     module=admin.op('createModule',{'courseId':course,'title':'Smoke '+uuid.uuid4().hex,'orderNo':int(time.time())});mid=module['moduleId']
     admin.op('adminListModules');admin.op('adminGetModule',params={'moduleId':mid});admin.op('patchModule',{'published':True},params={'moduleId':mid})
     lesson=admin.op('createLesson',{'moduleId':mid,'title':'Lesson','content':'Learn greetings','orderNo':1});lid=lesson['lessonId']
@@ -79,7 +92,7 @@ def main():
     admin.op('adminListLearningContent');admin.op('adminGetLearningContent',params={'contentId':cid});admin.op('patchLearningContent',{'published':True},params={'contentId':cid})
     admin.upload('importLessons','lesson-leading-empty.docx','moduleId',mid,2);admin.upload('importLessons','lesson-missing-title.docx','moduleId',mid,3,422)
     assert admin.op('getTemplateVocabulary');assert admin.op('getTemplateLessons')
-    learner.op('putLearningSetup',{'courseId':course,'levelId':level});learner.op('listCourses');learner.op('getCourse',params={'courseId':course});learner.op('listLevels',params={'courseId':course});learner.op('listModules',params={'courseId':course});learner.op('listLessons',params={'moduleId':mid});learner.op('getLessonLearning',params={'lessonId':lid})
+    learner.op('putLearningSetup',{'courseId':course});learner.op('listCourses');learner.op('getCourse',params={'courseId':course});learner.op('listModules',params={'courseId':course});learner.op('listLessons',params={'moduleId':mid});learner.op('getLessonLearning',params={'lessonId':lid})
     learner.op('saveVocabulary',params={'vocabularyId':vid});learner.op('saveVocabulary',params={'vocabularyId':vid});assert len(learner.op('listSavedVocabulary')['items'])==1
     admin.op('patchCourse',{'published':False},params={'courseId':course});learner.op('saveVocabulary',params={'vocabularyId':vid});assert learner.op('listSavedVocabulary')['items'][0]['availability']=='AVAILABLE'
     admin.op('patchVocabulary',{'meaning':'updated source'},params={'vocabularyId':vid});assert learner.op('listSavedVocabulary')['items'][0]['content']['meaning']=='updated source'

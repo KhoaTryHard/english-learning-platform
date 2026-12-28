@@ -1,5 +1,7 @@
+import { writeFailure } from '../../shared/ui/messages';
+import { useToast } from '../../shared/ui/Primitives';
 import { useCallback, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -15,12 +17,48 @@ import type { Schema } from '../../shared/api/client';
 import { useCourseEnrollment, useLearning } from '../learning-setup/LearningProvider';
 import { api } from '../../shared/api/platform';
 import { useResource } from '../../shared/hooks/useResource';
-import { Empty, ErrorState, Loading, PageHeading } from '../../shared/ui/States';
+import { Empty, ErrorState, FormError, Loading, PageHeading } from '../../shared/ui/States';
 import { Badge } from '../../shared/ui/Primitives';
 import { CourseCoverArt } from '../../shared/ui/Illustrations';
 import { EASE_OUT_QUINT, MotionProgress, ProgressRing } from '../../shared/ui/Motion';
 import { loadCourseTree } from './courseTree';
 import { lessonDisplay, moduleTitle } from '../../shared/ui/learningTitles';
+
+function EnrollButton({ courseId, name }: { courseId: string; name?: string }) {
+  const toast = useToast();
+  const { saveEnrollment } = useLearning();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>();
+
+  async function enroll() {
+    if (busy) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      await saveEnrollment({ courseId });
+      toast.push(
+        name
+          ? 'Đã đăng ký khóa học “' + name + '”.'
+          : 'Đã đăng ký khóa học. Bạn có thể bắt đầu học ngay.',
+        'success',
+      );
+      navigate(`/courses/${courseId}`);
+    } catch (cause) {
+      setError(writeFailure(cause, 'việc đăng ký khóa học'));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <button type="button" className="button" disabled={busy} onClick={enroll}>
+        {busy ? 'Đang đăng ký…' : 'Đăng ký học'} <ArrowRight size={16} aria-hidden="true" />
+      </button>
+      <FormError error={error} />
+    </>
+  );
+}
 
 function CourseCard({ course, index }: { course: Schema<'Course'>; index: number }) {
   const { enrollments, setup } = useLearning();
@@ -34,14 +72,6 @@ function CourseCard({ course, index }: { course: Schema<'Course'>; index: number
       [courseId, joined],
     ),
   );
-  const levels = useResource(
-    useCallback(
-      (signal: AbortSignal) => (joined ? api.levels(courseId, signal) : Promise.resolve([])),
-      [courseId, joined],
-    ),
-  );
-  const level = levels.data?.find((item) => item.levelId === enrollment?.levelId);
-  const setupUrl = `/setup?courseId=${encodeURIComponent(courseId)}`;
   return (
     <motion.article
       className={`panel course-card${current ? ' current' : ''}`}
@@ -54,7 +84,6 @@ function CourseCard({ course, index }: { course: Schema<'Course'>; index: number
       <div className="course-card-body">
         <div className="course-card-heading">
           <h3>{name}</h3>
-          {level && <Badge tone="primary">{level.name}</Badge>}
         </div>
         {joined && (
           <div className="course-card-progress">
@@ -85,18 +114,11 @@ function CourseCard({ course, index }: { course: Schema<'Course'>; index: number
         )}
         <div className="course-card-footer inline-actions">
           {joined ? (
-            <>
-              <Link className="button" to={`/courses/${courseId}`}>
-                Vào khóa học <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link className="text-link-action" to={setupUrl}>
-                Đổi trình độ
-              </Link>
-            </>
-          ) : (
-            <Link className="button secondary" to={setupUrl}>
-              Tham gia khóa học <ArrowRight size={16} aria-hidden="true" />
+            <Link className="button" to={`/courses/${courseId}`}>
+              Tiếp tục học <ArrowRight size={16} aria-hidden="true" />
             </Link>
+          ) : (
+            <EnrollButton courseId={courseId} name={name} />
           )}
         </div>
       </div>
@@ -111,10 +133,8 @@ export function CoursesPage() {
   const other = courses.filter((course) => !enrolledCourses.includes(course));
   return (
     <>
-      <PageHeading eyebrow="DANH MỤC KHÓA HỌC" title="Khóa học của tôi">
-        Học nhiều khóa song song, mỗi khóa có trình độ và tiến độ riêng.
-      </PageHeading>
-      {!courses.length && <Empty title="Chưa có khóa học khả dụng." />}
+      <PageHeading title="Khóa học của tôi" />
+      {!courses.length && <Empty title="Chưa có khóa học nào." />}
       {[enrolledCourses, other].map(
         (group, index) =>
           group.length > 0 && (
@@ -173,14 +193,9 @@ export function CoursePage() {
 
   if (!selected)
     return (
-      <Empty title="Hãy chọn khóa học này trước khi vào học.">
-        <p className="muted">
-          Chọn trình độ để tham gia khóa học này. Các khóa bạn đang học vẫn được giữ nguyên.
-        </p>
+      <Empty title="Bạn chưa tham gia khóa học này.">
         <div className="inline-actions">
-          <Link className="button" to={`/setup?courseId=${encodeURIComponent(courseId)}`}>
-            Chọn khóa học này →
-          </Link>
+          <EnrollButton courseId={courseId} />
           <Link className="button secondary" to="/courses">
             Về danh sách khóa học
           </Link>
@@ -198,7 +213,8 @@ export function CoursePage() {
       .filter((h) => h.courseId === courseId && h.assessmentType === 'EXERCISE' && h.lessonId)
       .map((h) => h.lessonId as string),
   );
-  const nextLesson = allLessons.find((l) => !completedLessonIds.has(l.lessonId)) || allLessons[0];
+  const unfinished = allLessons.find((l) => !completedLessonIds.has(l.lessonId));
+  const nextLesson = unfinished ?? allLessons[0];
   const progressData = progress.data;
 
   function toggleModule(moduleId: string) {
@@ -208,16 +224,15 @@ export function CoursePage() {
   return (
     <>
       <motion.section
-        className="course-hero"
+        className="course-hero learning-course-hero"
         initial={{ opacity: 0.92, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: EASE_OUT_QUINT }}
       >
         <div className="course-hero-main">
           <div className="stack course-hero-copy">
-            <span className="hero-eyebrow-pill">KHÔNG GIAN HỌC</span>
             <h1>{data.course.name}</h1>
-            <p className="hero-subtext">Học theo bài. Luyện tập và kiểm chứng sau mỗi chặng.</p>
+
             <div className="course-hero-meta">
               <span>
                 <Layers size={15} aria-hidden="true" />
@@ -225,7 +240,7 @@ export function CoursePage() {
               </span>
               <span>
                 <BookOpen size={15} aria-hidden="true" />
-                {allLessons.length} bài học đang công bố
+                {allLessons.length} bài học
               </span>
               {progressData && (
                 <span>
@@ -238,7 +253,11 @@ export function CoursePage() {
               <div className="inline-actions">
                 <Link className="button hero-primary-btn" to={`/lessons/${nextLesson.lessonId}`}>
                   <Play size={16} aria-hidden="true" />
-                  Bắt đầu học
+                  {!unfinished
+                    ? 'Ôn lại bài'
+                    : completedLessonIds.size
+                      ? 'Tiếp tục học'
+                      : 'Bắt đầu học'}
                 </Link>
                 <Link
                   className="button hero-secondary-btn"
@@ -251,6 +270,7 @@ export function CoursePage() {
           </div>
           {progressData?.progressPercent != null && (
             <ProgressRing
+              ariaLabel="Tiến độ khóa học"
               percent={progressData.progressPercent}
               size={96}
               strokeWidth={8}
@@ -261,15 +281,10 @@ export function CoursePage() {
         </div>
       </motion.section>
 
-      <div className="section-header-row">
-        <div>
-          <h2>Lộ trình bài học</h2>
-          <p className="muted">Mở từng chủ đề để chọn bài học bạn muốn bắt đầu hoặc ôn lại.</p>
-        </div>
-      </div>
+      <h2>Lộ trình bài học</h2>
 
       {!data.modules.length ? (
-        <Empty title="Khóa học chưa có chủ đề khả dụng." />
+        <Empty title="Khóa học chưa có chủ đề." />
       ) : (
         <div className="learning-path-list stack">
           {data.modules.map((module, index) => {
@@ -315,7 +330,7 @@ export function CoursePage() {
 
                 {!isCollapsed &&
                   (!module.lessons.length ? (
-                    <p className="muted module-empty-note">Chưa có bài học khả dụng.</p>
+                    <p className="muted module-empty-note">Chủ đề này chưa có bài học.</p>
                   ) : (
                     <div className="module-lessons-path">
                       {module.lessons.map((lesson) => {
@@ -366,9 +381,7 @@ export function CoursePage() {
 
       <p className="notice">
         <Info size={18} aria-hidden="true" />
-        <span>
-          Mở bài học chưa tính hoàn thành. Hoàn thành bài tập cuối bài để ghi nhận tiến độ.
-        </span>
+        <span>Nộp bài tập cuối bài để hoàn thành bài học.</span>
       </p>
     </>
   );

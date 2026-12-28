@@ -17,8 +17,7 @@ class ContentContextTest {
   HttpServer server;
   ContentContext context;
   String course = UUID.randomUUID().toString(),
-      lesson = UUID.randomUUID().toString(),
-      level = UUID.randomUUID().toString();
+      lesson = UUID.randomUUID().toString();
   final Map<String, Map<String, Object>> responses = new HashMap<>();
   AtomicInteger failure = new AtomicInteger(0);
   AtomicInteger calls = new AtomicInteger(0);
@@ -73,19 +72,20 @@ class ContentContextTest {
   }
 
   @Test
-  void signedOwnerCallsValidateSetupAndLevel() {
+  void signedOwnerCallsValidateCourseEnrollment() {
     String user = UUID.randomUUID().toString();
     responses.put(
         "/internal/v1/users/" + user + "/learning-setup?courseId=" + course,
-        Map.of("courseId", course, "levelId", level));
+        Map.of("courseId", course));
     responses.put(
         "/internal/v1/courses/" + course + "/context",
-        Map.of("courseId", course, "published", true, "levels", List.of(Map.of("levelId", level))));
+        Map.of("courseId", course, "published", true));
     responses.put(
         "/internal/v1/lessons/" + lesson + "/context",
         Map.of("courseId", course, "lessonId", lesson, "visibleToLearner", true));
     assertEquals(true, context.context(course, lesson).get("visibleToLearner"));
-    assertEquals(level, context.level(user, course));
+    context.requireEnrollment(user, course);
+    assertEquals(true, context.context(course, null).get("published"));
     assertEquals(3, calls.get());
   }
 
@@ -98,11 +98,11 @@ class ContentContextTest {
   }
 
   @Test
-  void wrongSetupNeverInventsLevel() {
+  void wrongCourseCannotStartAttempt() {
     String user = UUID.randomUUID().toString();
     responses.put(
         "/internal/v1/users/" + user + "/learning-setup?courseId=" + course,
-        Map.of("courseId", UUID.randomUUID().toString(), "levelId", level));
-    assertEquals(409, assertThrows(ApiError.class, () -> context.level(user, course)).status);
+        Map.of("courseId", UUID.randomUUID().toString()));
+    assertEquals(409, assertThrows(ApiError.class, () -> context.requireEnrollment(user, course)).status);
   }
 }

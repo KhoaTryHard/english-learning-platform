@@ -5,7 +5,7 @@ import { demoStore, server } from '../../../tests/setup';
 import { courses, demoId } from '../../mocks/data';
 import { StatisticsPage } from './StatisticsPage';
 
-it('filters at the owner API, never requests Learner-only Level data, clears Level on Course change', async () => {
+it('filters statistics by course and clears the filter', async () => {
   demoStore.currentUserId = demoId(901);
   const queries: URLSearchParams[] = [];
   let forbiddenCalls = 0;
@@ -27,16 +27,12 @@ it('filters at the owner API, never requests Learner-only Level data, clears Lev
   const user = userEvent.setup();
   render(<StatisticsPage />);
   await screen.findByText('Chưa có thống kê phù hợp.');
-  const level = screen.getByRole('combobox', { name: 'Trình độ' });
-  expect(level).toBeDisabled();
+  expect(screen.getAllByRole('combobox')).toHaveLength(1);
   await user.selectOptions(screen.getByRole('combobox', { name: 'Khóa học' }), courses[0].courseId);
-  await screen.findByRole('option', { name: 'B1' });
-  await user.selectOptions(level, demoId(11));
   await user.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }));
-  await waitFor(() => expect(queries.at(-1)?.get('levelId')).toBe(demoId(11)));
-  expect(queries.at(-1)?.get('courseId')).toBe(courses[0].courseId);
+  await waitFor(() => expect(queries.at(-1)?.get('courseId')).toBe(courses[0].courseId));
+  expect(queries.at(-1)?.has('levelId')).toBe(false);
   await user.selectOptions(screen.getByRole('combobox', { name: 'Khóa học' }), '');
-  expect(level).toHaveValue('');
   await user.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }));
   await waitFor(() => expect(queries.at(-1)?.has('courseId')).toBe(false));
   expect(queries.at(-1)?.has('levelId')).toBe(false);

@@ -1,7 +1,7 @@
 import { enrollmentsOf } from '../features/learning-setup/enrollments';
 import { http, HttpResponse } from 'msw';
 import type { Schema } from '../shared/api/client';
-import { createAdminAssessments, levels } from './data';
+import { createAdminAssessments } from './data';
 import type { DemoStore } from './data';
 import { recordId, recordTitle } from '../features/admin/api';
 import { isAdminKind } from '../features/admin/AdminPage';
@@ -34,26 +34,9 @@ export function adminHandlers(store: DemoStore, persist: () => void) {
           { status: 201 },
         );
       }
-      if (kind === 'courses' && sub === 'levels' && request.method === 'GET') {
-        const items = levels.filter((l) => l.courseId === id);
-        return HttpResponse.json({
-          items,
-          page: 0,
-          size: 100,
-          totalElements: items.length,
-          totalPages: 1,
-        });
-      }
       if (kind === 'statistics') {
         if (request.method !== 'GET') return error(405, 'Thống kê chỉ hỗ trợ đọc.');
         const courseFilter = url.searchParams.get('courseId') || '';
-        const levelFilter = url.searchParams.get('levelId') || '';
-        if (
-          levelFilter &&
-          (!courseFilter ||
-            !levels.some((l) => l.levelId === levelFilter && l.courseId === courseFilter))
-        )
-          return error(400, 'Trình độ phải thuộc khóa học đã chọn.');
         const learners = Object.values(store.users).filter((u) => u.profile.role === 'LEARNER');
         const allCourses = store.adminData.courses as Schema<'Course'>[];
         const allLessons = store.adminData.lessons as Schema<'Lesson'>[];
@@ -65,7 +48,7 @@ export function adminHandlers(store: DemoStore, persist: () => void) {
               const setup = enrollmentsOf(store.setups[u.profile.userId]).find(
                 (item) => item.courseId === c.courseId,
               );
-              return !!setup && (!levelFilter || setup.levelId === levelFilter);
+              return !!setup;
             });
             const courseLessonIds = new Set(
               allLessons.filter((l) => l.courseId === c.courseId).map((l) => l.lessonId),
@@ -84,10 +67,6 @@ export function adminHandlers(store: DemoStore, persist: () => void) {
                   )
                 : null;
             const completedLessonCount = learners.reduce((sum, u) => {
-              const setup = enrollmentsOf(store.setups[u.profile.userId]).find(
-                (item) => item.courseId === c.courseId,
-              );
-              if (levelFilter && setup?.levelId !== levelFilter) return sum;
               return (
                 sum +
                 (store.completed[u.profile.userId] || []).filter((lid) => courseLessonIds.has(lid))
@@ -96,12 +75,11 @@ export function adminHandlers(store: DemoStore, persist: () => void) {
             }, 0);
             const courseResults = allResults.filter(
               (r) =>
-                r.courseId === c.courseId && (!levelFilter || r.levelIdAtStart === levelFilter),
+                r.courseId === c.courseId,
             );
             const quizTestResults = courseResults.filter((r) => r.assessmentType !== 'EXERCISE');
             return {
               courseId: c.courseId,
-              levelId: levelFilter || null,
               currentLearnerCount: cohort.length,
               averageProgressPercent,
               completedLessonCount,
