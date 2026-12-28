@@ -1,26 +1,31 @@
-"""Import the team's extracted toeic-functional-v1 package into the local 5174 stack."""
+"""Import the team's extracted toeic-courses-v2 package through the public API.
+
+The package describes everything: courses, lessons, questions and what each learner did.
+Running it again continues from the checkpoint. Existing courses are left alone.
+"""
 
 import argparse
 import hashlib
 import json
 import os
 import secrets
+import threading
 import time
 import uuid
-import zipfile
-from collections import Counter
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import requests
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / ".local/real-data"
 SECRETS = ROOT / ".secrets"
-ORIGIN = "http://127.0.0.1:5174"
-CHECKPOINT = DATA / "checkpoint.json"
-PASSWORDS = SECRETS / "khoa-backlog-demo-realdata-learners.json"
+VERSION = "toeic-courses-v2"
+WORKERS = 4
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def require(condition, message):
@@ -38,20 +43,15 @@ def save(path, value):
     temp.replace(path)
 
 
-def check_package():
-    manifest_path = DATA.parent / "package-checksums.json"
-    if manifest_path.exists():
-        manifest = read(manifest_path)
-    else:
-        with zipfile.ZipFile(DATA.parent / "TOEIC-system-seed-v1.zip") as archive:
-            manifest = json.loads(archive.read("package-checksums.json").decode("utf-8-sig"))
+def check_package(folder):
+    manifest = read(folder / "package-checksums.json")
     require("seed-data.json" in manifest, "Missing dataset checksum")
     for name, digest in manifest.items():
-        path = (DATA / name).resolve()
-        require(path.is_relative_to(DATA.resolve()), "Unexpected archive path")
+        path = (folder / name).resolve()
+        require(path.is_relative_to(folder.resolve()), "Unexpected package path")
         require(hashlib.sha256(path.read_bytes()).hexdigest() == digest, f"Checksum: {name}")
-    data = read(DATA / "seed-data.json")
-    require(data["datasetVersion"] == "toeic-functional-v1", "Unknown dataset")
+    data = read(folder / "seed-data.json")
+    require(data["datasetVersion"] == VERSION, "Unknown dataset")
     return data
 
 
@@ -68,19 +68,25 @@ def lock_seed(file):
 
 
 class Client:
-    def __init__(self):
+    def __init__(self, origin):
+        self.origin = origin
         self.session = requests.Session()
         self.session.trust_env = False
-        self.session.headers["Origin"] = ORIGIN
+        self.session.headers["Origin"] = origin
+        self.csrf = None
 
     def call(self, method, path, body=None, expected=200, **options):
         headers = options.pop("headers", {})
         if method != "GET":
-            headers["X-CSRF-Token"] = self.get("/auth/csrf")["csrfToken"]
+            if not self.csrf:
+                self.csrf = self.get("/auth/csrf")["csrfToken"]
+            headers["X-CSRF-Token"] = self.csrf
         response = self.session.request(
-            method, ORIGIN + "/api/v1" + path, json=body, headers=headers,
+            method, self.origin + "/api/v1" + path, json=body, headers=headers,
             timeout=40, allow_redirects=False, **options,
         )
+        if path.startswith("/auth/") and method != "GET":
+            self.csrf = None  # Signing in or out starts a new session.
         if response.status_code != expected:
             code = response.json().get("code") if "json" in response.headers.get("Content-Type", "") else ""
             raise RuntimeError(f"{method} {path}: {response.status_code} {code}")
@@ -105,351 +111,366 @@ class Client:
         return self.call("POST", "/auth/login", dict(email=email, password=password), expected)
 
 
-def publish(admin, kind, item, key, enabled=True):
-    if item["published"] != enabled:
-        admin.call("PATCH", f"/admin/{kind}/{item[key]}", {"published": enabled})
-        item["published"] = enabled
+class Seed:
+    def __init__(self, origin, folder):
+        self.origin = origin
+        self.folder = folder
+        self.data = check_package(folder)
+        site = urlsplit(origin)
+        self.checkpoint = folder / f"checkpoint-{site.hostname}-{site.port}.json"
+        self.password_file = SECRETS / f"{VERSION}-learners.json"
+        self.state = read(self.checkpoint) if self.checkpoint.exists() else {}
+        for name in ("ids", "words", "learners"):
+            self.state.setdefault(name, {})
+        self.assessments = {a["key"]: a for a in self.data["assessments"]}
+        self.quiz_locks = {key: threading.Lock() for key in self.assessments}
+        self.state_lock = threading.Lock()
+        self.local = threading.local()
 
+    @property
+    def admin(self):
+        """One signed-in Admin session per worker thread."""
+        if not hasattr(self.local, "admin"):
+            client = Client(self.origin)
+            client.login("admin@example.com", (SECRETS / "admin_password").read_text().strip())
+            self.local.admin = client
+        return self.local.admin
 
-def ensure_item(admin, kind, existing, body):
-    matches = [item for item in existing if item["title"] == body["title"]]
-    if not matches:
-        return admin.call("POST", "/admin/" + kind, body, 201)
-    require(len(matches) == 1, f"Duplicate {kind}: {body['title']}")
-    item = matches[0]
-    for key, value in body.items():
-        require(item[key] == value, f"Changed {kind} {key}: {body['title']}")
-    return item
+    def remember(self, section, key, value):
+        with self.state_lock:
+            self.state[section][key] = value
+        return value
 
+    def save_state(self):
+        with self.state_lock:
+            save(self.checkpoint, self.state)
 
-def vocabulary(admin, lesson, lesson_id):
-    path = "/admin/vocabulary?lessonId=" + lesson_id
-    words = admin.rows(path)
-    if not words:
-        name = lesson["key"].replace("/", "-") + ".xlsx"
-        mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        with (DATA / "imports" / name).open("rb") as file:
-            admin.call("POST", "/admin/imports/vocabulary", expected=201,
-                       data={"lessonId": lesson_id}, files={"file": (name, file, mime)})
-        words = admin.rows(path)
-    fields = ("word", "meaning", "example", "phonetic")
-    def values(items):
-        return Counter(tuple(item.get(k) for k in fields) for item in items)
-    require(values(words) == values(lesson["vocabulary"]), "Vocabulary differs: " + lesson["key"])
-    for word in words:
-        publish(admin, "vocabulary", word, "vocabularyId")
-    return [word["vocabularyId"] for word in words]
+    def each(self, action, items):
+        with ThreadPoolExecutor(WORKERS) as pool:
+            return list(pool.map(action, items))
 
+    # Catalog
 
-def sync_questions(admin, assessment, source):
-    path = "/admin/assessments/" + assessment["assessmentId"]
-    old = admin.get(path)["questions"]
-    fields = ("questionType", "content", "points", "options", "correctOptionId", "correctAnswer")
-    def definition(item):
-        return {key: item[key] for key in fields if key in item}
-    remaining = [definition(q) for q in source]
-    for question in old:
-        value = definition(question)
-        require(value in remaining, "Question differs: " + assessment["title"])
-        remaining.remove(value)
-    for value in remaining:
-        admin.call("POST", path + "/questions", value, 201)
-    if not assessment["ready"]:
-        admin.call("PATCH", path, {"ready": True})
+    def publish(self, kind, item, key):
+        if not item["published"]:
+            self.admin.call("PATCH", f"/admin/{kind}/{item[key]}", {"published": True})
+            item["published"] = True
 
+    def ensure(self, kind, existing, body, name="title", also=()):
+        """Create an item, or accept the one from an earlier run if it is unchanged."""
+        matches = [x for x in existing if all(x[k] == body[k] for k in (name, *also))]
+        if not matches:
+            return self.admin.call("POST", "/admin/" + kind, body, 201)
+        require(len(matches) == 1, f"Duplicate {kind}: {body[name]}")
+        for key, value in body.items():
+            require(matches[0][key] == value, f"Changed {kind} {key}: {body[name]}")
+        return matches[0]
 
-def catalog(admin, data, state):
-    courses = {c["courseId"]: c for c in admin.rows("/admin/courses")}
-    require(set(courses) == {c["courseId"] for c in data["courses"]}, "Check the isolated Course seed")
-    for source in data["courses"]:
-        course = courses[source["courseId"]]
-        require(course["name"] == source["name"], "Course name mismatch")
-        publish(admin, "courses", course, "courseId")
-        state["ids"][source["key"]] = source["courseId"]
-    ids = state["ids"]
-    for module in data["modules"]:
-        course_id = ids[module["courseKey"]]
-        item = ensure_item(admin, "modules", admin.rows("/admin/modules?courseId=" + course_id),
-                           dict(courseId=course_id, title=module["title"], orderNo=module["orderNo"]))
-        publish(admin, "modules", item, "moduleId")
-        ids[module["key"]] = item["moduleId"]
-    for lesson in data["lessons"]:
-        module_id = ids[lesson["moduleKey"]]
-        item = ensure_item(admin, "lessons", admin.rows("/admin/lessons?moduleId=" + module_id),
-                           dict(moduleId=module_id, title=lesson["title"],
-                                orderNo=lesson["orderNo"], content=lesson["introduction"]))
-        lesson_id = item["lessonId"]
-        ids[lesson["key"]] = lesson_id
-        for material in lesson["contents"]:
-            body = {k: material[k] for k in ("type", "title", "text", "resourceUrl")}
-            body["lessonId"] = lesson_id
-            rows = admin.rows("/admin/learning-contents?lessonId=" + lesson_id)
-            content = ensure_item(admin, "learning-contents", rows, body)
-            require(content["availability"] == "AVAILABLE", "Unavailable: " + material["key"])
-            publish(admin, "learning-contents", content, "contentId")
-            ids[material["key"]] = content["contentId"]
-        state["words"][lesson["key"]] = vocabulary(admin, lesson, lesson_id)
-        save(CHECKPOINT, state)
-        print("Lesson", lesson["key"], flush=True)
-    existing = admin.rows("/admin/assessments")
-    for source in data["assessments"]:
-        body = dict(courseId=ids[source["courseKey"]], lessonId=ids.get(source["lessonKey"]),
-                    title=source["title"], type=source["type"], timeLimitSeconds=source["timeLimitSeconds"])
-        item = ensure_item(admin, "assessments", existing, body)
-        sync_questions(admin, item, source["questions"])
-        ids[source["key"]] = item["assessmentId"]
-        save(CHECKPOINT, state)
-        print("Assessment", source["key"], flush=True)
-    for lesson in data["lessons"]:
-        item = admin.get("/admin/lessons/" + ids[lesson["key"]])
-        publish(admin, "lessons", item, "lessonId", lesson["published"] or not state.get("complete"))
-    state["catalog"] = True
-    save(CHECKPOINT, state)
+    def vocabulary(self, lesson, lesson_id):
+        path = "/admin/vocabulary?lessonId=" + lesson_id
+        words = self.admin.rows(path)
+        if not words:
+            name = lesson["key"].replace("/", "-") + ".xlsx"
+            with (self.folder / "imports" / name).open("rb") as file:
+                self.admin.call("POST", "/admin/imports/vocabulary", expected=201,
+                                data={"lessonId": lesson_id}, files={"file": (name, file, XLSX)})
+            words = self.admin.rows(path)
+        fields = ("word", "meaning", "example", "phonetic")
 
+        def values(items):
+            return Counter(tuple(item.get(k) for k in fields) for item in items)
 
-def take(admin, student, state, source, user, mode, correct):
-    key = source["key"]
-    assessment_id = state["ids"][key]
-    path = "/admin/assessments/" + assessment_id
-    token = uuid.uuid5(uuid.NAMESPACE_URL, f"toeic-functional-v1/{user}/{key}/{mode}")
-    if mode == "timeout":
-        admin.call("PATCH", path, {"timeLimitSeconds": 2})
-    try:
-        attempt = student.call("POST", f"/assessments/{assessment_id}/attempts",
-                               expected=201, headers={"Idempotency-Key": str(token)})
-    finally:
-        # The timer belongs to the attempt snapshot. Restore the normal quiz immediately.
-        if mode == "timeout":
-            admin.call("PATCH", path, {"timeLimitSeconds": source["timeLimitSeconds"]})
-    attempt_path = "/attempts/" + attempt["attemptId"]
-    if mode == "timeout":
-        for _ in range(12):
-            if attempt["status"] == "TIMEOUT":
-                return
-            time.sleep(0.3)
-            attempt = student.get(attempt_path)
-        raise RuntimeError("Timeout was not observed")
-    if attempt["status"] == "SUBMITTED" and mode != "open":
-        return
-    require(attempt["status"] == "IN_PROGRESS", "Unexpected attempt status")
-    questions = {q["content"].strip(): q for q in source["questions"]}
-    answers = []
-    for question in attempt["questions"][:correct]:
-        original = questions[question["content"]]
-        answer = dict(questionId=question["questionId"], questionType=question["questionType"])
-        if question["questionType"] == "TRUE_FALSE":
-            answer["value"] = original["correctAnswer"]
-        else:
-            answer["optionId"] = original["correctOptionId"]
-        answers.append(answer)
-    student.call("PUT", attempt_path + "/answers", {"answers": answers})
-    if mode != "open":
-        result = student.call("POST", attempt_path + "/submit")
-        require(result["earnedPoints"] == len(answers), f"Unexpected score: {key}")
+        require(values(words) == values(lesson["vocabulary"]), "Vocabulary differs: " + lesson["key"])
+        for word in words:
+            self.publish("vocabulary", word, "vocabularyId")
+        order = [v["word"] for v in lesson["vocabulary"]]
+        return [w["vocabularyId"] for w in sorted(words, key=lambda w: order.index(w["word"]))]
 
+    def questions(self, assessment, source):
+        path = "/admin/assessments/" + assessment["assessmentId"]
+        old = self.admin.get(path)["questions"]
+        fields = ("questionType", "content", "points", "options", "correctOptionId", "correctAnswer")
 
-def setup(student, course):
-    student.call("PUT", "/me/learning-setup", {"courseId": course["courseId"]})
+        def definition(item):
+            return {key: item[key] for key in fields if key in item}
 
+        remaining = [definition(q) for q in source]
+        for question in old:
+            value = definition(question)
+            require(value in remaining, "Question differs: " + assessment["title"])
+            remaining.remove(value)
+        for value in remaining:
+            self.admin.call("POST", path + "/questions", value, 201)
+        if not assessment["ready"]:
+            self.admin.call("PATCH", path, {"ready": True})
 
-def activity(admin, student, data, state, number):
-    course = data["courses"][(number - 1) % 3]
-    key = course["key"]
-    if number <= 5:
-        return
-    setup(student, course)
-    if number <= 10:
-        return
-    for word in state["words"][key + "/lesson-01"][:3]:
-        student.call("PUT", "/me/vocabulary/" + word)
-    assessments = {a["key"]: a for a in data["assessments"] if a["courseKey"] == key}
-    completed = 16 if 16 <= number <= 20 else 3
-    for i in range(1, completed + 1):
-        source = assessments[f"{key}/lesson-{i:02d}/exercise"]
-        score = 0 if number == 16 else (number + i) % 7
-        take(admin, student, state, source, number, "exercise", score)
-    if number <= 20:
-        take(admin, student, state, assessments[key + "/review-1"], number, "quiz", number % 11)
-        if number >= 16:
-            take(admin, student, state, assessments[key + "/review-2"], number, "quiz", number % 9)
-            take(admin, student, state, assessments[key + "/review-3"], number, "test", number)
-    else:
-        take(admin, student, state, assessments[key + "/lesson-01/exercise"], number, "retry", 6)
-        take(admin, student, state, assessments[key + "/review-2"], number, "timeout", 0)
-        take(admin, student, state, assessments[key + "/lesson-04/exercise"], number, "open", 2)
+    def course(self, course):
+        admin, ids = self.admin, self.state["ids"]
+        mine = lambda items: [x for x in items if x["courseKey"] == course["key"]]
+        course_id = ids[course["key"]]
+        existing = admin.rows("/admin/modules?courseId=" + course_id)
+        for module in mine(self.data["modules"]):
+            item = self.ensure("modules", existing,
+                               dict(courseId=course_id, title=module["title"], orderNo=module["orderNo"]))
+            self.publish("modules", item, "moduleId")
+            self.remember("ids", module["key"], item["moduleId"])
+        for lesson in mine(self.data["lessons"]):
+            module_id = ids[lesson["moduleKey"]]
+            item = self.ensure("lessons", admin.rows("/admin/lessons?moduleId=" + module_id),
+                               dict(moduleId=module_id, title=lesson["title"],
+                                    orderNo=lesson["orderNo"], content=lesson["introduction"]))
+            lesson_id = self.remember("ids", lesson["key"], item["lessonId"])
+            existing = admin.rows("/admin/learning-contents?lessonId=" + lesson_id)
+            for material in lesson["contents"]:
+                body = {k: material[k] for k in ("type", "title", "text", "resourceUrl")}
+                content = self.ensure("learning-contents", existing, dict(body, lessonId=lesson_id), also=("type",))
+                require(content["availability"] == "AVAILABLE", "Unavailable: " + material["key"])
+                self.publish("learning-contents", content, "contentId")
+                self.remember("ids", material["key"], content["contentId"])
+            self.remember("words", lesson["key"], self.vocabulary(lesson, lesson_id))
+        existing = admin.rows("/admin/assessments")
+        for source in mine(self.data["assessments"]):
+            body = dict(courseId=course_id, lessonId=ids.get(source["lessonKey"]),
+                        title=source["title"], type=source["type"], timeLimitSeconds=source["timeLimitSeconds"])
+            item = self.ensure("assessments", existing, body, also=("courseId",))
+            self.questions(item, source["questions"])
+            self.remember("ids", source["key"], item["assessmentId"])
+        # A lesson needs its ready exercise, and learners see a course only after all of it is ready.
+        for lesson in mine(self.data["lessons"]):
+            self.publish("lessons", admin.get("/admin/lessons/" + ids[lesson["key"]]), "lessonId")
+        self.publish("courses", admin.get("/admin/courses/" + course_id), "courseId")
+        self.save_state()
+        print("Course", course["name"], flush=True)
 
+    def catalog(self):
+        existing = self.admin.rows("/admin/courses")
+        for source in self.data["courses"]:
+            # content-seed may have created the course already, with the package's own ID.
+            course = self.ensure("courses", existing, dict(name=source["name"]), name="name")
+            self.remember("ids", source["key"], course["courseId"])
+        self.each(self.course, self.data["courses"])
+        self.state["catalog"] = True
+        self.save_state()
 
-def learners(admin, data, state):
-    require(state.get("catalog"), "Run catalog first")
-    if state.get("complete"):
-        print("Learner seed already complete")
-        return
-    accounts = {p["email"]: p for p in admin.rows("/admin/users")}
-    if not PASSWORDS.exists():
-        require(not any(name.startswith("realdata-") for name in accounts), "Missing learner passwords")
-        save(PASSWORDS, {f"learner-{i:02d}": secrets.token_hex(20) for i in range(1, 31)})
-    passwords = read(PASSWORDS)
-    finished = state.setdefault("learners", {})
-    for number in range(1, 31):
-        user = f"learner-{number:02d}"
-        email = f"realdata-{number:02d}@example.com"
-        if user in finished:
-            require(accounts[email]["userId"] == finished[user], "Changed user: " + user)
-            continue
-        student = Client()
-        account = accounts.get(email)
+    # Learners
+
+    def take(self, student, learner, step):
+        source = self.assessments[step["assessment"]]
+        assessment_id = self.state["ids"][source["key"]]
+        path = "/admin/assessments/" + assessment_id
+        token = uuid.uuid5(uuid.NAMESPACE_URL, f"{VERSION}/{learner['key']}/{source['key']}/{step['attempt']}")
+        timeout = step["do"] == "timeout"
+        with self.quiz_locks[source["key"]]:  # Nobody else may start this quiz while it is shortened.
+            if timeout:
+                self.admin.call("PATCH", path, {"timeLimitSeconds": 2})
+            try:
+                attempt = student.call("POST", f"/assessments/{assessment_id}/attempts",
+                                       expected=201, headers={"Idempotency-Key": str(token)})
+            finally:
+                # The timer belongs to the attempt snapshot. Restore the normal quiz immediately.
+                if timeout:
+                    self.admin.call("PATCH", path, {"timeLimitSeconds": source["timeLimitSeconds"]})
+        attempt_path = "/attempts/" + attempt["attemptId"]
+        if timeout:
+            for _ in range(20):
+                if attempt["status"] == "TIMEOUT":
+                    return
+                time.sleep(0.3)
+                attempt = student.get(attempt_path)
+            raise RuntimeError("Timeout was not observed")
+        if attempt["status"] == "SUBMITTED" and step["do"] == "submit":
+            return
+        require(attempt["status"] == "IN_PROGRESS", "Unexpected attempt status")
+        originals = {q["content"].strip(): q for q in source["questions"]}
+        shown = attempt["questions"]
+        correct = round(len(shown) * step["percent"] / 100)
+        if step["do"] == "open":
+            shown = shown[:correct]  # Left unfinished: only the first answers are saved.
+        answers = []
+        for number, question in enumerate(shown):
+            original = originals[question["content"]]
+            right = number < correct
+            answer = dict(questionId=question["questionId"], questionType=question["questionType"])
+            if question["questionType"] == "TRUE_FALSE":
+                answer["value"] = original["correctAnswer"] == right
+            else:
+                answer["optionId"] = original["correctOptionId"] if right else next(
+                    o["optionId"] for o in original["options"] if o["optionId"] != original["correctOptionId"])
+            answers.append(answer)
+        student.call("PUT", attempt_path + "/answers", {"answers": answers})
+        if step["do"] == "submit":
+            result = student.call("POST", attempt_path + "/submit")
+            require(result["earnedPoints"] == correct, f"Unexpected score: {source['key']}")
+
+    def learners(self):
+        require(self.state.get("catalog"), "Run catalog first")
+        accounts = {p["email"]: p for p in self.admin.rows("/admin/users")}
+        passwords = read(self.password_file) if self.password_file.exists() else {}
+        missing = [x["key"] for x in self.data["learners"] if x["key"] not in passwords]
+        if missing:
+            taken = [x["email"] for x in self.data["learners"] if x["key"] in missing and x["email"] in accounts]
+            require(not taken, "Missing learner passwords")
+            save(self.password_file, passwords | {key: secrets.token_hex(12) for key in missing})
+            passwords = read(self.password_file)
+        self.each(lambda learner: self.learner(learner, accounts.get(learner["email"]), passwords[learner["key"]]),
+                  self.data["learners"])
+
+    def learner(self, learner, account, password):
+        key, email, finished = learner["key"], learner["email"], self.state["learners"]
+        if key in finished:
+            require(account and account["userId"] == finished[key], "Changed user: " + key)
+            return
+        student = Client(self.origin)
         if not account:
             account = student.call("POST", "/auth/register", dict(
-                email=email, password=passwords[user], fullName=f"TOEIC Learner {number:02d}"), 201)
+                email=email, password=password, fullName=learner["fullName"]), 201)
         require(account["role"] == "LEARNER", "Unexpected account role")
-        if number > 25:
+        if learner["blocked"]:
             if account["status"] != "BLOCKED":
-                admin.call("PATCH", "/admin/users/" + account["userId"], {"status": "BLOCKED"})
+                self.admin.call("PATCH", "/admin/users/" + account["userId"], {"status": "BLOCKED"})
         else:
-            student.login(email, passwords[user])
-            activity(admin, student, data, state, number)
+            student.login(email, password)
+            for step in learner["steps"]:
+                if step["do"] == "enroll":
+                    student.call("PUT", "/me/learning-setup", {"courseId": self.state["ids"][step["course"]]})
+                elif step["do"] == "save":
+                    for word in self.state["words"][step["lesson"]][:step["count"]]:
+                        student.call("PUT", "/me/vocabulary/" + word)
+                else:
+                    self.take(student, learner, step)
             student.call("POST", "/auth/logout", expected=204)
-        finished[user] = account["userId"]
-        save(CHECKPOINT, state)
-        print("Seeded", user, flush=True)
-    for lesson in data["lessons"]:
-        if not lesson["published"]:
-            item = admin.get("/admin/lessons/" + state["ids"][lesson["key"]])
-            publish(admin, "lessons", item, "lessonId", False)
-    state["complete"] = True
-    save(CHECKPOINT, state)
+        self.remember("learners", key, account["userId"])
+        self.save_state()
+        print("Seeded", key, learner["scenario"], flush=True)
 
+    # Verification
 
-def verify_catalog(admin, data, state):
-    ids = state["ids"]
-    for kind, count, published in [
-        ("courses", 3, 3), ("modules", 12, 12), ("lessons", 48, 45),
-        ("vocabulary", 480, 480), ("learning-contents", 48, 48),
-    ]:
-        rows = admin.rows("/admin/" + kind)
-        require(len(rows) == count and sum(r["published"] for r in rows) == published, kind)
-    lessons = {r["lessonId"]: r for r in admin.rows("/admin/lessons")}
-    materials = {r["contentId"]: r for r in admin.rows("/admin/learning-contents")}
-    for lesson in data["lessons"]:
-        item = lessons[ids[lesson["key"]]]
-        require(item["published"] == lesson["published"], lesson["key"])
-        for source in lesson["contents"]:
-            actual = materials[ids[source["key"]]]
-            require(actual["availability"] == "AVAILABLE", source["key"])
-            require(actual["resourceUrl"] == source["resourceUrl"], source["key"])
-            if source["type"] == "LISTENING":
-                url = ORIGIN + source["resourceUrl"]
-                head = requests.head(url, timeout=8)
-                response = requests.get(url, headers={"Range": "bytes=0-63"}, timeout=8)
-                require(head.status_code == 200 and head.headers["Content-Type"] == "audio/mpeg", url)
-                require(response.status_code == 206 and len(response.content) == 64, url)
-    require(requests.head(ORIGIN + "/seed-media/toeic-upgrade/track-999.mp3", timeout=8).status_code == 404,
-            "Missing track must return 404")
-    tests = {row["assessmentId"]: row for row in admin.rows("/admin/assessments")}
-    require(len(tests) == 57 and sum(a["questionCount"] for a in tests.values()) == 438, "Assessments")
-    for source in data["assessments"]:
-        test = tests[ids[source["key"]]]
-        require(test["ready"] and test["questionCount"] == len(source["questions"]), source["key"])
-        require(test["timeLimitSeconds"] == source["timeLimitSeconds"], source["key"])
+    def verify_catalog(self):
+        ids, data = self.state["ids"], self.data
+        shown = {}
+        for kind, key, sources in [
+            ("courses", "courseId", data["courses"]), ("modules", "moduleId", data["modules"]),
+            ("lessons", "lessonId", data["lessons"]),
+            ("learning-contents", "contentId", [c for x in data["lessons"] for c in x["contents"]]),
+        ]:
+            shown[kind] = {r[key]: r for r in self.admin.rows("/admin/" + kind)}
+            for source in sources:
+                require(shown[kind][ids[source["key"]]]["published"], f"{kind}: {source['key']}")
+        words = {r["vocabularyId"]: r for r in self.admin.rows("/admin/vocabulary")}
+        for lesson in data["lessons"]:
+            found = [words[i] for i in self.state["words"][lesson["key"]]]
+            require([w["word"] for w in found] == [v["word"] for v in lesson["vocabulary"]], lesson["key"])
+            require(all(w["published"] for w in found), "Vocabulary: " + lesson["key"])
+            for source in lesson["contents"]:
+                actual = shown["learning-contents"][ids[source["key"]]]
+                require(actual["availability"] == "AVAILABLE", source["key"])
+                require(actual["resourceUrl"] == source["resourceUrl"], source["key"])
+                if source["resourceUrl"]:
+                    url = self.origin + source["resourceUrl"]
+                    head = requests.head(url, timeout=8)
+                    part = requests.get(url, headers={"Range": "bytes=0-63"}, timeout=8)
+                    require(head.status_code == 200 and head.headers["Content-Type"] == "audio/mpeg", url)
+                    require(part.status_code == 206 and len(part.content) == 64, url)
+        tests = {row["assessmentId"]: row for row in self.admin.rows("/admin/assessments")}
+        for source in data["assessments"]:
+            test = tests[ids[source["key"]]]
+            require(test["ready"] and test["questionCount"] == len(source["questions"]), source["key"])
+            require(test["timeLimitSeconds"] == source["timeLimitSeconds"], source["key"])
 
+    def verify(self):
+        require(self.state.get("catalog") and len(self.state["learners"]) == len(self.data["learners"]),
+                "Seed incomplete")
+        self.verify_catalog()
+        ids, passwords = self.state["ids"], read(self.password_file)
+        totals = self.each(lambda x: self.verify_learner(x, passwords[x["key"]]), self.data["learners"])
+        counts, completed, attempts = (sum(part, Counter()) for part in zip(*totals))
+        statistics = {r["courseId"]: r for r in self.admin.get("/admin/statistics")["courses"]}
+        for course in self.data["courses"]:
+            row = statistics[ids[course["key"]]]
+            require(row["completedLessonCount"] == completed[row["courseId"]], "Completions: " + course["name"])
+            for kind in ("EXERCISE", "QUIZ", "TEST"):
+                require(row["attemptCounts"][kind] == attempts[row["courseId"], kind], f"{kind}: {course['name']}")
+        report = dict(status="PASS", dataset=VERSION, origin=self.origin, counts=counts,
+                      completions=sum(completed.values()),
+                      verifiedAt=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+        save(self.folder / f"verification-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json", report)
+        print("PASS", dict(counts), "completions", report["completions"])
 
-def verify(admin, data, state):
-    require(state.get("complete"), "Learner seed incomplete")
-    verify_catalog(admin, data, state)
-    passwords = read(PASSWORDS)
-    counts = Counter()
-    completed = Counter()
-    attempts = Counter()
-    for number in range(1, 31):
-        student = Client()
-        user = f"learner-{number:02d}"
-        email = f"realdata-{number:02d}@example.com"
-        profile = admin.get("/admin/users/" + state["learners"][user])
-        require(profile["email"] == email, user)
-        if number > 25:
-            require(profile["status"] == "BLOCKED", user)
-            student.login(email, passwords[user], expected=401)
+    def verify_learner(self, learner, password):
+        ids, lessons = self.state["ids"], self.data["lessons"]
+        counts, completed, attempts = Counter(), Counter(), Counter()
+        key, email = learner["key"], learner["email"]
+        student = Client(self.origin)
+        profile = self.admin.get("/admin/users/" + self.state["learners"][key])
+        require(profile["email"] == email and profile["fullName"] == learner["fullName"], key)
+        if learner["blocked"]:
+            require(profile["status"] == "BLOCKED", key)
+            student.login(email, password, expected=401)
             counts["blocked"] += 1
-            continue
-        student.login(email, passwords[user])
-        setup_data = student.get("/me/learning-setup")
-        course = data["courses"][(number - 1) % 3]
-        course_id = course["courseId"]
-        require(setup_data["courseId"] == (course_id if number > 5 else None), user + " setup")
-        if 6 <= number <= 8:
-            require({"courseId": course_id} in setup_data["enrollments"], "Enrollment")
-            for lesson in data["lessons"]:
-                if lesson["courseKey"] != course["key"]:
-                    continue
-                key = lesson["key"]
-                path = "/lessons/" + state["ids"][key]
-                if not lesson["published"]:
-                    student.call("GET", path, expected=404)
-                    continue
-                view = student.get(path)
-                require(len(view["vocabulary"]) == 10 and len(view["contents"]) == 1, key)
-                require(view["exerciseId"] == state["ids"][key + "/exercise"], key)
+            return counts, completed, attempts
+        student.login(email, password)
+        courses = [s["course"] for s in learner["steps"] if s["do"] == "enroll"]
+        finished = [s for s in learner["steps"] if s["do"] in ("submit", "timeout")]
+        expected = Counter(self.assessments[s["assessment"]]["type"] for s in finished)
+        done = defaultdict(set)
+        for s in finished:
+            source = self.assessments[s["assessment"]]
+            if source["lessonKey"]:
+                done[source["courseKey"]].add(source["lessonKey"])
+        setup = student.get("/me/learning-setup")
+        require(setup["courseId"] == (ids[courses[-1]] if courses else None), key + " setup")
+        require({e["courseId"] for e in setup["enrollments"]} == {ids[c] for c in courses}, key + " enrollments")
+        if learner["scenario"] in ("enrolled", "multi-skill"):
+            for lesson in (x for x in lessons if x["courseKey"] in courses):
+                view = student.get("/lessons/" + ids[lesson["key"]])
+                require(len(view["vocabulary"]) == len(lesson["vocabulary"]), lesson["key"])
+                require(len(view["contents"]) == len(lesson["contents"]), lesson["key"])
+                require(view["exerciseId"] == ids[lesson["key"] + "/exercise"], lesson["key"])
         results = {r["resultId"]: r for r in student.rows("/me/results")}
+        require(Counter(r["assessmentType"] for r in results.values()) == expected, key + " results")
         deadline = time.monotonic() + 60
         history = student.rows("/me/history")
         while len(history) < len(results) and time.monotonic() < deadline:
             time.sleep(1)
             history = student.rows("/me/history")
-        require({h["resultId"] for h in history} == set(results), user + " history")
+        require({h["resultId"] for h in history} == set(results), key + " history")
         for entry in history:
             result = results[entry["resultId"]]
-            require(entry["scorePercent"] == result["scorePercent"], user + " score")
-            attempts[course_id, result["assessmentType"]] += 1
+            require(entry["scorePercent"] == result["scorePercent"], key + " score")
+            attempts[entry["courseId"], result["assessmentType"]] += 1
             counts[result["assessmentType"]] += 1
-            if result["status"] == "TIMEOUT":
-                counts["timeouts"] += 1
+            counts["timeouts"] += result["status"] == "TIMEOUT"
         ongoing = student.rows("/me/attempts?status=IN_PROGRESS")
-        require(len(ongoing) == int(number > 20), user + " in progress")
+        require(len(ongoing) == sum(s["do"] == "open" for s in learner["steps"]), key + " in progress")
         counts["open"] += len(ongoing)
-        if number > 5:
-            progress = student.get("/me/progress?courseId=" + course_id)
-            expected = 0 if number <= 10 else 16 if 16 <= number <= 20 else 3
-            require(progress["completedLessons"] == expected and progress["totalLessons"] == 16, user)
-            completed[course_id] += expected
-        if number > 10:
-            require(len(student.rows("/me/vocabulary")) == 3, user + " saved vocabulary")
-        if number > 20:
-            require(all(row["courseId"] == course_id for row in history), user + " course history")
+        for course in courses:
+            progress = student.get("/me/progress?courseId=" + ids[course])
+            total = sum(x["courseKey"] == course for x in lessons)
+            require(progress["completedLessons"] == len(done[course]), key + " progress " + course)
+            require(progress["totalLessons"] == total, key + " lessons " + course)
+            completed[ids[course]] += len(done[course])
+        require(len(student.rows("/me/vocabulary")) ==
+                sum(s["count"] for s in learner["steps"] if s["do"] == "save"), key + " saved vocabulary")
         student.call("POST", "/auth/logout", expected=204)
-        print("Verified", user, flush=True)
-    require(counts == Counter(EXERCISE=115, QUIZ=20, TEST=5, timeouts=5, open=5, blocked=5), str(counts))
-    stats = admin.get("/admin/statistics")
-    require(stats["totalLearners"] == 30 and len(stats["courses"]) == 3, "Statistics")
-    for row in stats["courses"]:
-        course_id = row["courseId"]
-        require(row["completedLessonCount"] == completed[course_id], "Completion count")
-        for kind in ("EXERCISE", "QUIZ", "TEST"):
-            require(row["attemptCounts"][kind] == attempts[course_id, kind], "Result count")
-    report = dict(status="PASS", dataset=data["datasetVersion"], counts=counts,
-                  completions=sum(completed.values()), statistics=stats)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    save(DATA / f"verification-{stamp}.json", report)
-    print("PASS", counts, "completions", report["completions"])
+        print("Verified", key, flush=True)
+        return counts, completed, attempts
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["catalog", "learners", "verify", "all"])
+    parser.add_argument("--data-dir", type=Path, default=ROOT / ".local/toeic-v2")
+    parser.add_argument("--origin", default="http://127.0.0.1:5174")
     args = parser.parse_args()
-    data = check_package()
-    state = read(CHECKPOINT) if CHECKPOINT.exists() else {"ids": {}, "words": {}}
-    admin = Client()
-    admin.login("admin@example.com", (SECRETS / "admin_password").read_text().strip())
-    if args.action in ("all", "catalog") and not state.get("complete"):
-        catalog(admin, data, state)
-    if args.action in ("all", "learners"):
-        learners(admin, data, state)
-    if args.action in ("all", "verify"):
-        verify(admin, data, state)
+    require(urlsplit(args.origin).hostname in ("127.0.0.1", "localhost"), "Local stacks only")
+    with (args.data_dir / "seed.lock").open("a+b") as lock:
+        lock.seek(0)
+        lock_seed(lock)
+        seed = Seed(args.origin.rstrip("/"), args.data_dir)
+        for action in ("catalog", "learners", "verify"):
+            if args.action in ("all", action):
+                getattr(seed, action)()
 
 
 if __name__ == "__main__":
-    with (DATA / "seed.lock").open("a+b") as lock:
-        lock.seek(0)
-        lock_seed(lock)
-        main()
+    main()
