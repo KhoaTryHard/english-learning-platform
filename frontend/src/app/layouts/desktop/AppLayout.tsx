@@ -63,7 +63,6 @@ const links: NavEntry[] = [
   },
   { path: '/progress', label: 'Tiến độ học tập', shortLabel: 'Tiến độ', icon: BarChart3 },
   { path: '/history', label: 'Lịch sử học tập', shortLabel: 'Lịch sử', icon: History },
-  { path: '/profile', label: 'Hồ sơ', shortLabel: 'Hồ sơ', icon: User },
 ];
 
 function currentPageLabel(pathname: string): string {
@@ -138,6 +137,37 @@ export function AppLayout() {
     </label>
   );
 
+  const accountMenu = (close: () => void) => (
+    <>
+      <div className="dropdown-header">
+        <strong>{displayName}</strong>
+        <small>{user?.email}</small>
+      </div>
+      <Link role="menuitem" className="dropdown-item" to="/profile" onClick={close}>
+        <User size={15} aria-hidden="true" />
+        Hồ sơ cá nhân
+      </Link>
+      <Link role="menuitem" className="dropdown-item" to="/courses" onClick={close}>
+        <Compass size={15} aria-hidden="true" />
+        Quản lý khóa học
+      </Link>
+      <div className="dropdown-divider" />
+      <button
+        role="menuitem"
+        type="button"
+        className="dropdown-item danger"
+        disabled={busy}
+        onClick={() => {
+          close();
+          void signOut();
+        }}
+      >
+        <LogOut size={15} aria-hidden="true" />
+        {busy ? 'Đang đăng xuất…' : 'Đăng xuất tài khoản'}
+      </button>
+    </>
+  );
+
   return (
     <div
       className={`app-shell learner-shell ${collapsed ? 'sidebar-collapsed' : ''}`}
@@ -167,6 +197,9 @@ export function AppLayout() {
             {menu ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
             <span>{menu ? 'Đóng' : 'Menu'}</span>
           </button>
+          <Dropdown label="Tài khoản" trigger={<Avatar name={displayName} size="sm" />}>
+            {accountMenu}
+          </Dropdown>
         </div>
       </div>
 
@@ -225,39 +258,6 @@ export function AppLayout() {
             ))}
           </nav>
         </LayoutGroup>
-
-        <div className="sidebar-bottom">
-          {!collapsed && (
-            <Link
-              to={course ? `/courses/${course.courseId}` : '/courses'}
-              className="sidebar-course-card"
-              onClick={() => setMenu(false)}
-            >
-              <span className="sidebar-course-icon" aria-hidden="true">
-                <Compass size={16} />
-              </span>
-              <span className="sidebar-course-copy">
-                <small>
-                  {enrolledCourses.length > 1
-                    ? `Đang học ${enrolledCourses.length} khóa`
-                    : 'Khóa đang học'}
-                </small>
-                <strong>{courseSubtitle}</strong>
-              </span>
-            </Link>
-          )}
-          <button
-            type="button"
-            className="logout"
-            disabled={busy}
-            title={collapsed ? 'Đăng xuất' : undefined}
-            onClick={() => void signOut()}
-          >
-            <LogOut size={18} aria-hidden="true" />
-            <span className="logout-label">{busy ? 'Đang đăng xuất…' : 'Đăng xuất'}</span>
-          </button>
-          <FormError error={error} />
-        </div>
       </aside>
 
       <div className="workspace">
@@ -287,41 +287,13 @@ export function AppLayout() {
                 </span>
               }
             >
-              {(close) => (
-                <>
-                  <div className="dropdown-header">
-                    <strong>{displayName}</strong>
-                    <small>{user?.email}</small>
-                  </div>
-                  <Link role="menuitem" className="dropdown-item" to="/profile" onClick={close}>
-                    <User size={15} aria-hidden="true" />
-                    Hồ sơ cá nhân
-                  </Link>
-                  <Link role="menuitem" className="dropdown-item" to="/courses" onClick={close}>
-                    <Compass size={15} aria-hidden="true" />
-                    Quản lý khóa học
-                  </Link>
-                  <div className="dropdown-divider" />
-                  <button
-                    role="menuitem"
-                    type="button"
-                    className="dropdown-item danger"
-                    disabled={busy}
-                    onClick={() => {
-                      close();
-                      void signOut();
-                    }}
-                  >
-                    <LogOut size={15} aria-hidden="true" />
-                    {busy ? 'Đang đăng xuất…' : 'Đăng xuất tài khoản'}
-                  </button>
-                </>
-              )}
+              {accountMenu}
             </Dropdown>
           </div>
         </header>
 
         <main id="main-content" className="page-content" ref={main} tabIndex={-1}>
+          <FormError error={error} />
           {switcher && <div className="mobile-course-switcher">{switcher}</div>}
           <PageTransition routeKey={location.pathname}>
             <Outlet />

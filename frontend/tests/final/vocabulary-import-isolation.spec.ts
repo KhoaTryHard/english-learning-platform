@@ -82,9 +82,8 @@ test('LIVE_WITH_DELAY_INJECTION: an A import cannot save into B after SPA logout
     await page.getByRole('button', { name: 'Lấy từ vựng từ khóa học' }).click();
     await capture;
     expect(writes).toEqual([]);
-    const menu = page.locator('[aria-controls="learner-sidebar"]');
-    if (await menu.isVisible()) await menu.click();
-    await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+    await page.locator('.learner-shell .ui-dropdown-trigger:visible').click();
+    await page.getByRole('menuitem', { name: 'Đăng xuất tài khoản' }).click();
     await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
     // Stay in this document: login() calls goto(), which would mask the original race.
     await page.getByLabel('Email', { exact: true }).fill(accountB.email);

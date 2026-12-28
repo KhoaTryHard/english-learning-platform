@@ -1469,53 +1469,6 @@ html:has(.mock-banner) {
   border-top: 1px solid var(--border);
 }
 
-.sidebar-course-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--primary-subtle);
-  border: 1px solid var(--primary-border);
-  color: var(--text-primary);
-  transition: border-color var(--duration-fast) var(--ease-out);
-}
-
-.sidebar-course-card:hover {
-  border-color: var(--primary);
-}
-
-.sidebar-course-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--primary);
-  color: #ffffff;
-  flex: none;
-}
-
-.sidebar-course-copy {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.sidebar-course-copy small {
-  font-size: 0.7rem;
-  color: var(--text-secondary);
-}
-
-.sidebar-course-copy strong {
-  font-size: 0.8125rem;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .logout {
   display: flex;
   align-items: center;
@@ -4690,6 +4643,16 @@ html:has(.resume-test[open]) {
     padding: 12px 16px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
+  }
+
+  .mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mobile-header-actions .ui-dropdown-trigger {
+    padding: 4px;
   }
 
   .desktop-brand,

@@ -55,9 +55,8 @@ test('LIVE: Register → Login → Profile → Course → Lesson → save/remove
   await expect(page.getByRole('heading', { name: 'Bạn chưa lưu từ nào.' })).toBeVisible();
   await page.goto('/profile');
   await expect(page.getByRole('heading', { name: 'Hồ sơ học viên' })).toBeVisible();
-  const menu = page.getByRole('button', { name: 'Menu', exact: true });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await page.locator('.learner-shell .ui-dropdown-trigger:visible').click();
+  await page.getByRole('menuitem', { name: 'Đăng xuất tài khoản' }).click();
   await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
   expect(
     apiResponses.some((r) => r.path === '/api/v1/auth/register' && r.status === 201),

@@ -127,9 +127,8 @@ test('Quiz deadline and saved FALSE survive refresh and logout/login', async ({ 
   await prompt.getByRole('button', { name: 'Bỏ qua' }).click();
   await expect(prompt).not.toBeVisible();
   await expect(page.getByRole('heading', { name: 'Hồ sơ học viên' })).toBeVisible();
-  const menu = page.getByRole('button', { name: 'Menu', exact: true });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await page.locator('.learner-shell .ui-dropdown-trigger:visible').click();
+  await page.getByRole('menuitem', { name: 'Đăng xuất tài khoản' }).click();
   await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
   await page.goto('/vocabulary');
   await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
